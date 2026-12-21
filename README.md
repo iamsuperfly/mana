@@ -201,17 +201,80 @@ node examples/live-proof.mjs
 
 Every flow below ran live on Stellar testnet on 21 Dec 2026. Full record in [TESTNET.md](TESTNET.md).
 
-| Flow | Result | Key hash |
-|---|---|---|
-| Clawback cure | Deposit 100, issuer clawed back 30, release refused shortfall 30 paid 0, cure top up 30, release paid full 100 | Release `8fbb5ed2fe81ad81aa16014954f21477b8ec1158dfd698f02780a27a535fd51d` |
-| CCTP funding | 10 USDC burned on Base Sepolia, mint landed inside escrow shortfall 0, release paid recipient 10 USDC | Receive `dfa09e4ba24ea18c70d78052bfe0b9511fbe5a30ee9791662e8d9d67dad934be` |
-| Referee split | Deposit 100, dispute, two matching votes 60/40, payout recipient 60 sender 40 | Deciding vote `a0346afbeec341cc5c4d4a09f16c4d01fc66c7f74bad4c0a64e2bda0d5aa92d8` |
-| Referee silence | Deposit 100, dispute, zero votes, 60 second window passed, timeout split paid 50 and 50 | Timeout `cc5f732824646e782ca15eda916a0bfdb70c1eb26faaa81a80ea9a15dcda7fa5` |
-| Nothing stuck sweep | Extra 25 sent by mistake, third party swept 25 back to sender only, escrow back to exactly 100, release paid 100 | Sweep `1be6e57aeb6870a1bc138046d78a6301b0da86ae1f689877f8dacc506913a4dd` |
-| SDK only | Create, accept, deposit 1 MANAUSD, release paid full through JavaScript SDK | Release `0b7a7f351e180eb79d4767f15f17aa0618412e8ca5fd9ed82de5cbccc04f63d4` |
-| Waiting deals | Fresh sender created 100 and 50 MANAUSD deals, factory scan found both waiting for recipient address, recipient accepted one and rejected the other, deposit on rejected deal blocked | Accept `d1799c5ed81390f5c714d612e02d5011ac012871d0289bb5d0be31fe02410e9a`, reject `b2c12de9b814376087bb5a47112c7b1ded692c01847b21dd4fba3dcf4a04a08e` |
-| Dispute, panel, timeout, sweep in app | Extra 25 swept back to sender, dispute opened, referees 1 and 2 voted recipient 60 percent through the server vote action, settled 60 and 40, referees 0. Second deal 60 second window, referees silent, timeout split 50 and 50 | Sweep `0e6c3dc42f44f3d8c4454e9188f9c937d42bff5dc8b601b65d3ed4dd177531ba`, settle `b46ccb88da9f06cb8de018697d6e0ae8f4b07811000b63fa7e84bc6e9424ff22`, timeout `eed54a0607f393ed9a79c42083968eb7b0e0558772af510477a464b9f3bf35eb` |
-| USDC pool | Pool reached 36 test USDC, existing sender and recipient wallets funded 4 each, fresh wallet claimed 4 and a second claim for the same address was refused, 25 USDC remained in the pool at proof time. Wallet creation now claims 4 test USDC for sender and recipient while the pool lasts, one claim per address | Sender claim `f16a0fb8d127f764fc75af10ec20de0a7f40cf5a323b9af97e8cbed6c7be0a22`, recipient claim `94746b90b8d46a552805c4e4c1933d90f03bdea93947eefbc7e4a4a81a2df47f` |
+### Clawback cure
+
+Deposit 100, issuer clawed back 30, release refused shortfall 30 paid 0, cure top up 30, release paid full 100.
+
+Key hash, Release:
+[`8fbb5ed2fe81ad81aa16014954f21477b8ec1158dfd698f02780a27a535fd51d`](https://stellar.expert/explorer/testnet/tx/8fbb5ed2fe81ad81aa16014954f21477b8ec1158dfd698f02780a27a535fd51d)
+
+### CCTP funding
+
+10 USDC burned on Base Sepolia, mint landed inside escrow shortfall 0, release paid recipient 10 USDC.
+
+Key hash, Receive:
+[`dfa09e4ba24ea18c70d78052bfe0b9511fbe5a30ee9791662e8d9d67dad934be`](https://stellar.expert/explorer/testnet/tx/dfa09e4ba24ea18c70d78052bfe0b9511fbe5a30ee9791662e8d9d67dad934be)
+
+### Referee split
+
+Deposit 100, dispute, two matching votes 60/40, payout recipient 60 sender 40.
+
+Key hash, Deciding vote:
+[`a0346afbeec341cc5c4d4a09f16c4d01fc66c7f74bad4c0a64e2bda0d5aa92d8`](https://stellar.expert/explorer/testnet/tx/a0346afbeec341cc5c4d4a09f16c4d01fc66c7f74bad4c0a64e2bda0d5aa92d8)
+
+### Referee silence
+
+Deposit 100, dispute, zero votes, 60 second window passed, timeout split paid 50 and 50.
+
+Key hash, Timeout:
+[`cc5f732824646e782ca15eda916a0bfdb70c1eb26faaa81a80ea9a15dcda7fa5`](https://stellar.expert/explorer/testnet/tx/cc5f732824646e782ca15eda916a0bfdb70c1eb26faaa81a80ea9a15dcda7fa5)
+
+### Nothing stuck sweep
+
+Extra 25 sent by mistake, third party swept 25 back to sender only, escrow back to exactly 100, release paid 100.
+
+Key hash, Sweep:
+[`1be6e57aeb6870a1bc138046d78a6301b0da86ae1f689877f8dacc506913a4dd`](https://stellar.expert/explorer/testnet/tx/1be6e57aeb6870a1bc138046d78a6301b0da86ae1f689877f8dacc506913a4dd)
+
+### SDK only
+
+Create, accept, deposit 1 MANAUSD, release paid full through JavaScript SDK.
+
+Key hash, Release:
+[`0b7a7f351e180eb79d4767f15f17aa0618412e8ca5fd9ed82de5cbccc04f63d4`](https://stellar.expert/explorer/testnet/tx/0b7a7f351e180eb79d4767f15f17aa0618412e8ca5fd9ed82de5cbccc04f63d4)
+
+### Waiting deals
+
+Fresh sender created 100 and 50 MANAUSD deals, factory scan found both waiting for recipient address, recipient accepted one and rejected the other, deposit on rejected deal blocked.
+
+Key hash, Accept:
+[`d1799c5ed81390f5c714d612e02d5011ac012871d0289bb5d0be31fe02410e9a`](https://stellar.expert/explorer/testnet/tx/d1799c5ed81390f5c714d612e02d5011ac012871d0289bb5d0be31fe02410e9a)
+
+Key hash, Reject:
+[`b2c12de9b814376087bb5a47112c7b1ded692c01847b21dd4fba3dcf4a04a08e`](https://stellar.expert/explorer/testnet/tx/b2c12de9b814376087bb5a47112c7b1ded692c01847b21dd4fba3dcf4a04a08e)
+
+### Dispute, panel, timeout, sweep in app
+
+Extra 25 swept back to sender, dispute opened, referees 1 and 2 voted recipient 60 percent through the server vote action, settled 60 and 40, referees 0. Second deal 60 second window, referees silent, timeout split 50 and 50
+
+Key hash, Sweep:
+[`0e6c3dc42f44f3d8c4454e9188f9c937d42bff5dc8b601b65d3ed4dd177531ba`](https://stellar.expert/explorer/testnet/tx/0e6c3dc42f44f3d8c4454e9188f9c937d42bff5dc8b601b65d3ed4dd177531ba)
+
+Key hash, Settle:
+[`b46ccb88da9f06cb8de018697d6e0ae8f4b07811000b63fa7e84bc6e9424ff22`](https://stellar.expert/explorer/testnet/tx/b46ccb88da9f06cb8de018697d6e0ae8f4b07811000b63fa7e84bc6e9424ff22)
+
+Key hash, Timeout:
+[`eed54a0607f393ed9a79c42083968eb7b0e0558772af510477a464b9f3bf35eb`](https://stellar.expert/explorer/testnet/tx/eed54a0607f393ed9a79c42083968eb7b0e0558772af510477a464b9f3bf35eb)
+
+### USDC pool
+
+Pool reached 36 test USDC, existing sender and recipient wallets funded 4 each, fresh wallet claimed 4 and a second claim for the same address was refused, 25 USDC remained in the pool at proof time. Wallet creation now claims 4 test USDC for sender and recipient while the pool lasts, one claim per address.
+
+Key hash, Sender claim:
+[`f16a0fb8d127f764fc75af10ec20de0a7f40cf5a323b9af97e8cbed6c7be0a22`](https://stellar.expert/explorer/testnet/tx/f16a0fb8d127f764fc75af10ec20de0a7f40cf5a323b9af97e8cbed6c7be0a22)
+
+Key hash, Recipient claim:
+[`94746b90b8d46a552805c4e4c1933d90f03bdea93947eefbc7e4a4a81a2df47f`](https://stellar.expert/explorer/testnet/tx/94746b90b8d46a552805c4e4c1933d90f03bdea93947eefbc7e4a4a81a2df47f)
 
 Tests: 35 contract tests pass, 0 failed. SDK unit tests: 4 pass, 0 failed.
 

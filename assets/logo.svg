@@ -1,6 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#101828"/>
-  <path d="M92 420V92h74l90 112 90-112h74v328h-88V238l-76 92-76-92v182z" fill="#0e7490"/>
-  <path d="M216 420v-96a40 40 0 0 1 80 0v96z" fill="#f2c14e"/>
-  <circle cx="256" cy="356" r="10" fill="#101828"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Mana logo">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6d488"/>
+      <stop offset="0.55" stop-color="#e3ae4e"/>
+      <stop offset="1" stop-color="#b97f27"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#161d29"/>
+  <polygon points="72,428 72,104 164,104 256,214 256,380 160,252 160,428" fill="#c8500f"/>
+  <polygon points="440,428 440,104 348,104 256,214 256,380 352,252 352,428" fill="#f3e5c3"/>
+  <polygon points="256,200 308,256 256,312 204,256" fill="url(#gold)" stroke="#161d29" stroke-width="14" stroke-linejoin="round"/>
+  <polyline points="204,256 308,256" fill="none" stroke="#8a5c17" stroke-width="3"/>
+  <polyline points="256,200 256,312" fill="none" stroke="#8a5c17" stroke-width="3"/>
 </svg>

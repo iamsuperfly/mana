@@ -80,6 +80,47 @@ The `testnet-state.json` in this repo is the record of our proof run, with the h
 
 `scripts/cctp.mjs` runs cross chain funding after the testnet script. It is resumable. It needs Base Sepolia test ETH and at least 10 test USDC in the EVM address it prints on first run, claimed from public faucets, then run it again to burn, wait for Circle attestation, mint into the escrow and release.
 
+## SDK and CLI
+
+JavaScript SDK and `mana` command line tool live in `sdk/`, package name `mana-escrow-sdk`. Other developers import it to create escrows, accept terms, deposit, release, dispute, vote, expire a silent panel, cure a clawback shortfall, sweep surplus, read state, and fund cross chain through CCTP. Full method list and quickstart in [sdk/README.md](sdk/README.md).
+
+```sh
+cd sdk
+npm install
+npm test
+node bin/mana.mjs --help
+```
+
+SDK quickstart, keys from environment only:
+
+```sh
+export MANA_SENDER_SECRET="S..."
+export MANA_RECIPIENT_SECRET="S..."
+node examples/quickstart.mjs
+```
+
+CLI reads keys from `MANA_SECRET`, `MANA_KEYS_FILE`, or `--keys path`, and never prints secrets:
+
+```sh
+export MANA_KEYS_FILE=/path/to/keys.json
+node bin/mana.mjs state --escrow C... --signer deployer
+node bin/mana.mjs create --sender sender --recipient recipient --token C... --amount 100
+node bin/mana.mjs accept --escrow C... --signer recipient
+node bin/mana.mjs deposit --escrow C... --signer sender
+node bin/mana.mjs release --escrow C... --signer sender
+node bin/mana.mjs vote --escrow C... --signer referee1 --bps 6000
+node bin/mana.mjs cure --escrow C... --signer sender --amount 30
+node bin/mana.mjs sweep --escrow C... --signer deployer
+```
+
+Live SDK proof, create, accept, deposit, release through SDK only, hashes recorded in `testnet-state.json` under `sdk`:
+
+```sh
+cd sdk
+npm install
+node examples/live-proof.mjs
+```
+
 ## Honest limits
 
 - Testnet only. Not audited. Do not use with real funds.

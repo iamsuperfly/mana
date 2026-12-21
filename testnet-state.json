@@ -415,5 +415,36 @@
     "final_state": 7,
     "final_balance": "0",
     "final_surplus": "0"
+  },
+  "sdk": {
+    "escrow": "CBK7XTM2WXMLMCAFR4DMF3F5FGR7VDUQ3XSAKY7SJS5TI7VRKAVMT3ZG",
+    "steps": {
+      "create": {
+        "hash": "f1ae813cddbbb8fd9923109e0e0f33c579f2337be02ddbaa4dbdf3d27e0a163d",
+        "retval": "CBK7XTM2WXMLMCAFR4DMF3F5FGR7VDUQ3XSAKY7SJS5TI7VRKAVMT3ZG"
+      },
+      "accept": {
+        "hash": "6a001a4be9e09fa6fecb48916735e272e7b7903e319481b9f6594aa89d39d599"
+      },
+      "deposit_1": {
+        "hash": "f6c0487da80e1031519ee501df85b1a9ff8eb3f58f9e4de63c71702aecbbec16"
+      },
+      "release_1": {
+        "hash": "0b7a7f351e180eb79d4767f15f17aa0618412e8ca5fd9ed82de5cbccc04f63d4",
+        "retval": {
+          "code": 0,
+          "paid": "10000000",
+          "shortfall": "0"
+        },
+        "reason": "released 1 to recipient"
+      }
+    },
+    "final_state": {
+      "code": 5,
+      "name": "Released"
+    },
+    "final_balance": "0",
+    "final_shortfall": "0",
+    "final_surplus": "0"
   }
 }

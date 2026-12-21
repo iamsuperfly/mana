@@ -165,3 +165,14 @@ Balances: sender 9580 before, 9480 after deposit, 9530 after timeout settlement 
 | Sender deposits 100 | `4c85a6f02ce4b0312aded714eafad019c47bef5be83b33456ea982e6533d0d25` | state Funded, balance 100 |
 | Recipient opens dispute, no referee votes | `77eff6daabb322f534f681a447f7625f265409d727ee32e5fbe88d8372f5cdfc` | state Disputed, dispute clock started |
 | Timeout settlement triggered by deployer after deadline | `cc5f732824646e782ca15eda916a0bfdb70c1eb26faaa81a80ea9a15dcda7fa5` | paid recipient 500000000 (50), sender 50 back, final balance 0 |
+
+## SDK live proof
+
+Run date: 21 Dec 2026. Script: `sdk/examples/live-proof.mjs`, record in `testnet-state.json` under `sdk`. Escrow `CBK7XTM2WXMLMCAFR4DMF3F5FGR7VDUQ3XSAKY7SJS5TI7VRKAVMT3ZG`, created, accepted, deposited and released through the JavaScript SDK only, 1 MANAUSD. CLI check `node bin/mana.mjs state --escrow CBK7XTM2WXMLMCAFR4DMF3F5FGR7VDUQ3XSAKY7SJS5TI7VRKAVMT3ZG` returned state Released (5), balance 0, shortfall 0, surplus 0, with no key loaded.
+
+| Step | Hash | Result |
+| --- | --- | --- |
+| Create escrow, 1 MANAUSD | `f1ae813cddbbb8fd9923109e0e0f33c579f2337be02ddbaa4dbdf3d27e0a163d` | escrow above |
+| Recipient accepts | `6a001a4be9e09fa6fecb48916735e272e7b7903e319481b9f6594aa89d39d599` | state Accepted |
+| Sender deposits 1 | `f6c0487da80e1031519ee501df85b1a9ff8eb3f58f9e4de63c71702aecbbec16` | state Funded |
+| Release | `0b7a7f351e180eb79d4767f15f17aa0618412e8ca5fd9ed82de5cbccc04f63d4` | code 0, paid 10000000 (1), final balance 0 |

@@ -3,4 +3,5 @@ target/
 *.wasm
 .env
 scripts/node_modules/
+sdk/node_modules/
 assets/*.json

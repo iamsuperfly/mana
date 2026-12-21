@@ -12,7 +12,7 @@ const USDC_SAC="CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
 const USDC_ASSET=new StellarSdk.Asset("USDC",USDC_ISSUER);
 const ASSETS={
  MANAUSD:{code:"MANAUSD",issuer:ISSUER,sac:SAC,defaultAmount:"100",note:"MANAUSD has clawback on. The issuer can claw money back, and Mana gives the deal a cure path."},
- USDC:{code:"USDC",issuer:USDC_ISSUER,sac:USDC_SAC,defaultAmount:"1",note:"Testnet USDC has clawback off, so it cannot be clawed back. Escrow, dispute, timeout and sweep still work. The clawback demo runs on MANAUSD only. 4 test USDC is included at wallet creation while the pool lasts, Circle faucet after that."}
+ USDC:{code:"USDC",issuer:USDC_ISSUER,sac:USDC_SAC,defaultAmount:"1",note:"Testnet USDC has clawback off. Escrow still works. Clawback demo runs on MANAUSD only."}
 };
 let pickedAsset="MANAUSD";
 const dealAsset=d=>ASSETS[d&&d.assetCode]||ASSETS.MANAUSD;
@@ -127,12 +127,11 @@ function renderUsdcAction(){
   $("add-usdc-settings").textContent=label;
   $("settings-usdc-action-text").textContent=wallet.hasUsdcTrustline===false?"Not added yet. One tap adds it and claims 4 test USDC.":"Trustline added. Claim your 4 test USDC here.";
  }
- $("claim-pool").hidden=included;
  $("pool-included").hidden=!included;
 }
 function renderPoolClaim(){renderUsdcAction()}
 function setUsdcStatus(text){
- ["usdc-action-status","get-usdc-status","settings-status"].forEach(id=>{const el=$(id);if(el)el.textContent=text});
+ ["usdc-action-status","settings-status"].forEach(id=>{const el=$(id);if(el)el.textContent=text});
 }
 function showHome(){
  $("welcome").hidden=true;$("shell").hidden=false;
@@ -197,7 +196,7 @@ async function create(){
   wallet.fundingHash=funded.hash;wallet.poolHash=funded.poolHash;wallet.poolError=funded.poolError;wallet.poolClaimed=!!(funded.poolHash||funded.poolAlready);
   if(funded.poolHash)wallet.usdcBalance="4";
   step("pool","done");save();$("status").textContent=funded.poolError?"Wallet ready. "+funded.poolError:"Wallet ready.";showHome();
-  if(funded.poolError)$("get-usdc-status").textContent=funded.poolError;
+  if(funded.poolError)setUsdcStatus(funded.poolError);
  }catch(e){$("status").textContent=e.message||"Something failed. Try again.";btn.disabled=false;$("welcome").classList.remove("creating")}
 }
 $("create").addEventListener("click",create);
@@ -235,7 +234,7 @@ $("fund-dismiss").addEventListener("click",()=>{localStorage.setItem("mana-funde
 async function addUsdcAndClaim(btn){
  if(!wallet||usdcActionBusy)return;
  usdcActionBusy=true;
- const buttons=[$("add-usdc-home"),$("add-usdc-settings"),$("claim-pool")];
+ const buttons=[$("add-usdc-home"),$("add-usdc-settings")];
  buttons.forEach(b=>b.disabled=true);
  let trustlineAdded=false;
  try{
@@ -277,15 +276,11 @@ async function addUsdcAndClaim(btn){
  }finally{
   usdcActionBusy=false;
   buttons.forEach(b=>b.disabled=false);
-  $("claim-pool").textContent="Claim 4 test USDC from pool";
   renderUsdcAction();
  }
 }
 $("add-usdc-home").addEventListener("click",e=>addUsdcAndClaim(e.currentTarget));
 $("add-usdc-settings").addEventListener("click",e=>addUsdcAndClaim(e.currentTarget));
-$("get-usdc-copy").addEventListener("click",e=>{if(wallet)copyText(wallet.publicKey,e.currentTarget)});
-$("claim-pool").addEventListener("click",e=>addUsdcAndClaim(e.currentTarget));
-$("get-usdc-refresh").addEventListener("click",async e=>{const b=e.currentTarget;b.textContent="Refreshing...";await refresh();b.textContent="Refresh balance";$("get-usdc-status").textContent="USDC balance: "+fmtBal(wallet.usdcBalance)+" USDC."});
 
 $("create-recipient").addEventListener("click",async()=>{
  const btn=$("create-recipient");btn.disabled=true;
@@ -719,7 +714,7 @@ async function depositDeal(){
   const asset=dealAsset(d);
   await refresh();
   if(Number(assetBalance(asset.code))<Number(d.amount)){
-   dealStage("sign","Deposit blocked. Your "+asset.code+" balance is "+fmtBal(assetBalance(asset.code))+", this deal needs "+d.amount+" "+asset.code+"."+(asset.code==="USDC"?" Get test USDC from the Circle faucet on the home screen, select Stellar testnet, then refresh balance.":""));
+   dealStage("sign","Deposit blocked. Your "+asset.code+" balance is "+fmtBal(assetBalance(asset.code))+", this deal needs "+d.amount+" "+asset.code+".");
    btn.disabled=false; return;
   }
   dealStage("sign","Sender depositing "+d.amount+" "+asset.code+"...");

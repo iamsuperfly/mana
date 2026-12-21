@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mana, Clawback Aware Escrow on Stellar</title>
 <meta name="description" content="Mana is an escrow for regulated Stellar assets that cannot release money the issuer already clawed back.">
-<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=17"></head>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=18"></head>
 <body>
 <main id="app">
 <section id="welcome" class="welcome">
@@ -35,7 +35,7 @@
 <section id="view-home" class="view">
 <header class="page-head"><div><h2>Your money and deals</h2><p>Deals waiting for your address show here.</p></div><button class="primary small-btn" data-go="new"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New escrow</span></button></header>
 <div class="home-grid">
-<div class="balance-card"><p class="label">Balance</p><p class="balance"><span id="balance">1,000</span> <small>MANAUSD</small></p><p class="balance-usdc"><span id="balance-usdc">0</span> <small>USDC</small></p><p class="sub">Test money only. Fees covered.</p><p class="muted" id="pool-included" hidden>4 test USDC included.</p><p id="usdc-trustline-note" hidden><button id="add-usdc-home" class="ghost" type="button">Add USDC and claim 4 test USDC</button></p><p id="usdc-action-status" class="status" role="status"></p><p class="addr-label">Sender address</p><button id="copy" class="addr" title="Copy wallet address"></button><p><button id="refresh" class="ghost">Refresh balance</button></p><p id="fund-note" class="muted fund-note" hidden>Your test wallet is funded and saved in this browser. <button id="fund-dismiss" class="dismiss" type="button" aria-label="Dismiss">Dismiss</button></p></div>
+<div class="balance-card"><p class="label">Balance</p><p class="balance"><span id="balance">1,000</span> <small>MANAUSD</small></p><p class="balance-usdc"><span id="balance-usdc">0</span> <small>USDC</small></p><p class="sub">Test money only. Fees covered.</p><p class="muted" id="pool-included" hidden>4 test USDC included.</p><p id="usdc-trustline-note" hidden><button id="add-usdc-home" class="ghost" type="button">Add USDC and claim 4 test USDC</button></p><p id="usdc-action-status" class="status" role="status"></p><p><button id="refresh" class="ghost">Refresh balance</button></p><p id="fund-note" class="muted fund-note" hidden>Your test wallet is funded and saved in this browser. <button id="fund-dismiss" class="dismiss" type="button" aria-label="Dismiss">Dismiss</button></p></div>
 <div class="panel deals-panel"><div class="panel-head"><h3>Your deals</h3><button class="ghost" data-go="new"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New escrow</span></button></div><p class="muted scan-status" id="scan-status"></p><div id="deals-list"></div></div>
 </div>
 <div class="panel proof" id="proof-panel"><h3>Proof on Stellar testnet</h3>
@@ -143,5 +143,5 @@
 </section>
 <div id="picker-backdrop" class="picker-backdrop" hidden></div>
 </main>
-<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=17"></script>
+<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=18"></script>
 </body></html>

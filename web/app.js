@@ -135,7 +135,6 @@ function setUsdcStatus(text){
 }
 function showHome(){
  $("welcome").hidden=true;$("shell").hidden=false;
- $("copy").textContent=short(wallet.publicKey)+"  Copy address";
  renderSettings();
  if(wallet.balance)$("balance").textContent=fmtBal(wallet.balance);
  $("balance-usdc").textContent=fmtBal(wallet.usdcBalance);
@@ -200,7 +199,6 @@ async function create(){
  }catch(e){$("status").textContent=e.message||"Something failed. Try again.";btn.disabled=false;$("welcome").classList.remove("creating")}
 }
 $("create").addEventListener("click",create);
-$("copy").addEventListener("click",()=>copyText(wallet.publicKey,$("copy")));
 $("refresh").addEventListener("click",refresh);
 $("settings-copy-sender").addEventListener("click",e=>copyText(wallet.publicKey,e.currentTarget));
 $("settings-copy-recipient").addEventListener("click",e=>{if(recipientWallet)copyText(recipientWallet.publicKey,e.currentTarget)});

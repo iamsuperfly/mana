@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mana, Clawback Aware Escrow on Stellar</title>
 <meta name="description" content="Mana is an escrow for regulated Stellar assets that cannot release money the issuer already clawed back.">
-<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=6"></head>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=7"></head>
 <body>
 <main id="app">
 <section id="welcome" class="welcome">
@@ -12,12 +12,13 @@
 <h1>Escrow that<br>cannot pay<br><span class="grad">clawed back</span><br>money</h1>
 <p class="lead">Money is locked until the deal is done.<br>It can&#8217;t be taken back.</p>
 <button id="create" class="primary">Create test wallet</button>
-<p class="test-pill"><span class="gear" aria-hidden="true">&#9881;</span> Test money included</p>
+<p class="test-pill"><span class="gear" aria-hidden="true">&#9881;</span> Stellar testnet &middot; Test money included</p>
 <div id="progress" class="progress-card" hidden><p id="status" class="status" role="status"></p>
 <ol id="steps" class="steps"><li data-step="wallet">Creating wallet</li><li data-step="friendbot">Funding test XLM</li><li data-step="trustline">Adding MANAUSD</li><li data-step="fund">Sending 1,000 MANAUSD</li></ol></div>
 </section>
 
 <section id="shell" class="shell" hidden>
+<div class="mobile-top"><div class="side-brand"><img class="logo small" src="logo.svg" alt="Mana logo"><span>Mana</span></div><span class="net">Stellar testnet</span></div>
 <aside class="sidebar">
 <div class="side-brand"><img class="logo small" src="logo.svg" alt="Mana logo"><span>Mana</span></div>
 <nav class="side-nav">
@@ -37,7 +38,7 @@
 <div class="balance-card"><p class="label">Balance</p><p class="balance"><span id="balance">1,000</span> <small>MANAUSD</small></p><p class="sub">Test money only. Fees covered.</p><p class="addr-label">Sender address</p><button id="copy" class="addr" title="Copy wallet address"></button><p><button id="refresh" class="ghost">Refresh balance</button></p><p id="fund-note" class="muted fund-note" hidden>Your test wallet is funded and saved in this browser. <button id="fund-dismiss" class="dismiss" type="button" aria-label="Dismiss">Dismiss</button></p></div>
 <div class="panel deals-panel"><div class="panel-head"><h3>Your deals</h3><button class="ghost" data-go="new"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New escrow</span></button></div><div id="deals-list"></div></div>
 </div>
-<div class="panel proof"><h3>Proof on Stellar testnet</h3>
+<div class="panel proof" id="proof-panel"><h3>Proof on Stellar testnet</h3>
 <p>Clawback cure release <code>8fbb5ed2fe81ad81aa16014954f21477b8ec1158dfd698f02780a27a535fd51d</code></p>
 <p>CCTP funding receive <code>dfa09e4ba24ea18c70d78052bfe0b9511fbe5a30ee9791662e8d9d67dad934be</code></p>
 <p>Referee split payout <code>a0346afbeec341cc5c4d4a09f16c4d01fc66c7f74bad4c0a64e2bda0d5aa92d8</code></p>
@@ -47,7 +48,34 @@
 
 <section id="view-deals" class="view" hidden><header class="page-head"><div><h2>Deals</h2><p>Every deal created in this browser.</p></div><button class="primary small-btn" data-go="new"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New escrow</span></button></header><div class="panel"><div id="deals-list-2"></div></div></section>
 <section id="view-activity" class="view" hidden><header class="page-head"><div><h2>Activity</h2><p>Creation hashes for your deals.</p></div></header><div class="panel"><div id="activity-list"></div></div></section>
-<section id="view-settings" class="view" hidden><header class="page-head"><div><h2>Settings</h2><p>Wallet saved only in this browser.</p></div></header><div class="panel"><p class="addr-label">Sender address</p><p><code id="settings-addr"></code></p><p class="muted">Testnet only. Do not use with real funds.</p></div></section>
+<section id="view-settings" class="view" hidden>
+<header class="page-head"><div><h2>Settings</h2><p>Wallet saved only in this browser. No account, no login.</p></div></header>
+<div class="settings-grid">
+<div class="panel set-panel"><h3>Wallet</h3>
+<div class="set-row"><div><span>Sender address</span><strong class="mono" id="settings-sender"></strong></div><button class="ghost copy-chip" id="settings-copy-sender" type="button">Copy</button></div>
+<div class="set-row" id="settings-recipient-row" hidden><div><span>Recipient address</span><strong class="mono" id="settings-recipient"></strong></div><button class="ghost copy-chip" id="settings-copy-recipient" type="button">Copy</button></div>
+<div class="set-row"><div><span>Balance</span><strong><span id="settings-balance">1,000</span> MANAUSD</strong></div><button class="ghost copy-chip" id="settings-refresh" type="button">Refresh balance</button></div>
+<p class="muted">Addresses show short. Copy gives the full address.</p></div>
+<div class="panel set-panel"><h3>Network</h3>
+<div class="set-row"><div><span>Network</span><strong>Stellar testnet</strong></div><span class="net">Stellar testnet</span></div>
+<p class="muted">Test money only. Do not use with real funds. Fees are covered by test XLM.</p></div>
+<div class="panel set-panel"><h3>Contracts</h3>
+<div class="set-row"><div><span>Factory contract address</span><strong class="mono">CBEXC3...3R4</strong></div><button class="ghost copy-chip" type="button" data-copy="CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4">Copy</button></div>
+<div class="set-row"><div><span>Arbiter contract address</span><strong class="mono">CBXQ7V...ZSE6G</strong></div><button class="ghost copy-chip" type="button" data-copy="CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G">Copy</button></div>
+<div class="set-row"><div><span>MANAUSD asset contract address</span><strong class="mono">CDSR64...E2RR</strong></div><button class="ghost copy-chip" type="button" data-copy="CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR">Copy</button></div>
+<div class="set-row"><div><span>Receptionist contract address</span><strong class="mono">CDC34E...CPZF</strong></div><button class="ghost copy-chip" type="button" data-copy="CDC34EJAOKXMR3CBMK6PLC5J5EXYMOU4MNWQ4VPAENKAABCHN3FICPZF">Copy</button></div>
+<p class="muted">Factory creates one escrow contract per deal. Arbiter counts referee votes and holds no money. Receptionist receives CCTP funding into an escrow.</p></div>
+<div class="panel set-panel"><h3>Saved deals</h3>
+<div class="set-row"><div><span>Deals saved in this browser</span><strong id="settings-deals-count">0</strong></div><button class="ghost copy-chip danger-btn" id="clear-deals" type="button">Clear saved deals</button></div>
+<p class="muted">Clearing removes the list from this browser only. Deals on Stellar testnet are not deleted.</p>
+<div class="set-row"><div><span>Reset test wallet</span><strong>Delete wallet, recipient and deals from this browser</strong></div><button class="ghost copy-chip danger-btn" id="reset-wallet" type="button">Reset test wallet</button></div>
+<p class="muted">After reset you return to the welcome screen and can create a fresh test wallet.</p>
+<p id="settings-status" class="status" role="status"></p></div>
+<div class="panel set-panel set-about"><h3>About Mana</h3>
+<p>An escrow for regulated Stellar assets that cannot release money the issuer already clawed back, and gives the deal a cure path instead of a silent failure.</p>
+<div class="about-links"><a class="ghost" href="https://github.com/iamsuperfly/mana" target="_blank" rel="noopener">GitHub repo</a><a class="ghost" href="https://github.com/iamsuperfly/mana/blob/main/TESTNET.md" target="_blank" rel="noopener">Full proof record</a><button class="ghost" id="settings-proof" type="button">View proof hashes</button></div></div>
+</div>
+</section>
 
 <section id="view-new" class="view" hidden>
 <header class="page-head"><div><h2>New escrow</h2><p>Set the terms. Recipient accepts before any deposit.</p></div></header>
@@ -105,5 +133,5 @@
 </nav>
 </section>
 </main>
-<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=6"></script>
+<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=7"></script>
 </body></html>

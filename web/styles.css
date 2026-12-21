@@ -146,3 +146,39 @@ h1 .grad{background:linear-gradient(92deg,#ff6a00 0%,#ffa02e 48%,#ffd98a 100%);-
 #deal-hashes code{overflow-wrap:anywhere;color:#f2c894}
 .open-deal{margin-top:8px}
 @media(max-width:820px){.deal-grid{grid-template-columns:1fr}.deal-amount{font-size:48px}.progress-steps li{min-width:0;padding:10px 4px;font-size:13px}.deal-roles .role{padding:11px 16px}}
+
+/* Settings proper, truncated copy, mobile testnet pill, no sideways scroll */
+html,body{overflow-x:clip;max-width:100%}
+code{overflow-wrap:anywhere;word-break:break-word}
+img,input,select,button{max-width:100%}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;overflow-wrap:anywhere}
+.net{white-space:nowrap}
+.mobile-top{display:none}
+.copy-chip{padding:8px 16px;font-size:14px;white-space:nowrap;flex:0 0 auto}
+.deal .copy-chip{margin-left:6px;padding:5px 12px;font-size:13px}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.set-panel{margin-top:0}
+.set-panel h3{margin:2px 0 8px;color:#fff;font-size:20px}
+.set-about{grid-column:1/-1}
+.set-about p{line-height:1.6;color:#d8cdbc}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #2a2a33;padding:15px 0}
+.set-row:first-of-type{border-top:0}
+.set-row>div{display:grid;gap:5px;min-width:0}
+.set-row span{color:#a99f91;font-size:14px}
+.set-row strong{color:#fff7ea;overflow-wrap:anywhere;line-height:1.4}
+.set-row .net{color:#f2c894;font-size:13px;flex:0 0 auto}
+.danger-btn{border-color:#7a3a30;color:#ffab9c}
+.danger-btn.armed{background:#5a1d14;color:#fff;border-color:#ff7a5c}
+.about-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.about-links a{text-decoration:none}
+#settings-status{color:#f2c894}
+@media(max-width:820px){
+ .mobile-top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}
+ .mobile-top .side-brand{font-size:21px}
+ .mobile-top .logo.small{width:34px;height:34px}
+ .mobile-top .net{margin:0;font-size:12px;padding:6px 11px}
+ .settings-grid{grid-template-columns:1fr;gap:16px}
+ .set-panel{padding:20px}
+ .set-row{gap:12px}
+ .set-row .ghost{padding:9px 14px}
+}

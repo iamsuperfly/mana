@@ -6,6 +6,7 @@ const FUND_URL="https://regcmnrlrohjnwquatgd.supabase.co/functions/v1/mana-fund"
 const FACTORY="CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4";
 const ARBITER="CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G";
 const SAC="CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR";
+const RECEPTIONIST="CDC34EJAOKXMR3CBMK6PLC5J5EXYMOU4MNWQ4VPAENKAABCHN3FICPZF";
 const server=new StellarSdk.Horizon.Server(HORIZON);
 const rpc=new StellarSdk.rpc.Server("https://soroban-testnet.stellar.org");
 const $=id=>document.getElementById(id);
@@ -14,6 +15,23 @@ let wallet=load("mana-wallet",null), recipientWallet=load("mana-recipient",null)
 const short=a=>a?a.slice(0,6)+"..."+a.slice(-6):"";
 const save=()=>{localStorage.setItem("mana-wallet",JSON.stringify(wallet));localStorage.setItem("mana-deals",JSON.stringify(deals));if(recipientWallet)localStorage.setItem("mana-recipient",JSON.stringify(recipientWallet))};
 
+async function copyText(text,btn){
+ try{await navigator.clipboard.writeText(text)}catch{
+  const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
+ if(btn){const old=btn.textContent;btn.textContent="Copied";setTimeout(()=>{btn.textContent=old},1600)}
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-copy]"); if(b)copyText(b.dataset.copy,b);
+});
+function renderSettings(){
+ if(!wallet)return;
+ $("settings-sender").textContent=short(wallet.publicKey);
+ const hasRecipient=!!(recipientWallet&&recipientWallet.publicKey);
+ $("settings-recipient-row").hidden=!hasRecipient;
+ if(hasRecipient)$("settings-recipient").textContent=short(recipientWallet.publicKey);
+ if(wallet.balance)$("settings-balance").textContent=Number(wallet.balance).toLocaleString(undefined,{maximumFractionDigits:7});
+ $("settings-deals-count").textContent=String(deals.length);
+}
 function showView(name){
  document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!=="view-"+name);
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
@@ -23,18 +41,19 @@ document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",(
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.go)));
 // role switcher handled in deal detail below
 
-function dealHtml(d,i){return `<article class="deal"><div><strong>${d.amount} MANAUSD</strong><span class="state">${d.state==="Funded"?"Locked":(d.state||"Proposed")}</span><p>Recipient address ${short(d.recipient)}</p><p>Escrow contract address <code>${d.escrow}</code></p><button class="ghost open-deal" data-deal="${i}">Open deal</button></div></article>`}
+function dealHtml(d,i){return `<article class="deal"><div><strong>${d.amount} MANAUSD</strong><span class="state">${d.state==="Funded"?"Locked":(d.state||"Proposed")}</span><p>Recipient address <span class="mono">${short(d.recipient)}</span> <button class="ghost copy-chip" type="button" data-copy="${d.recipient}">Copy</button></p><p>Escrow contract address <span class="mono">${short(d.escrow)}</span> <button class="ghost copy-chip" type="button" data-copy="${d.escrow}">Copy</button></p><button class="ghost open-deal" data-deal="${i}">Open deal</button></div></article>`}
 function renderDeals(){
  const empty=`<div class="empty"><h3>No deals yet</h3><p>Create your first escrow. Recipient accepts before money locks.</p><button class="primary small-btn" onclick="document.querySelector('[data-view=new]').click()">New escrow</button></div>`;
  const html=deals.length?deals.map((d,i)=>dealHtml(d,i)).join(""):empty;
  $("deals-list").innerHTML=html;$("deals-list-2").innerHTML=html;
  $("activity-list").innerHTML=deals.length?deals.map(d=>`<p>Deal created ${d.amount} MANAUSD<br><code>${d.hash}</code>${d.acceptHash?`<br>Recipient accepted<br><code>${d.acceptHash}</code>`:""}${d.depositHash?`<br>Sender deposited, money locked<br><code>${d.depositHash}</code>`:""}</p>`).join(""):`<p class="muted">No activity yet.</p>`;
+ renderSettings();
  document.querySelectorAll(".open-deal").forEach(b=>b.addEventListener("click",()=>openDeal(Number(b.dataset.deal))));
 }
 function showHome(){
  $("welcome").hidden=true;$("shell").hidden=false;
  $("copy").textContent=short(wallet.publicKey)+"  Copy address";
- $("settings-addr").textContent=wallet.publicKey;
+ renderSettings();
  if(wallet.balance)$("balance").textContent=Number(wallet.balance).toLocaleString();
  if(recipientWallet&&recipientWallet.publicKey){$("recipient").value=recipientWallet.publicKey;$("recipient-status").textContent="Recipient wallet ready, funded 1,000 MANAUSD."}
  $("fund-note").hidden=localStorage.getItem("mana-funded-seen")==="1";
@@ -47,6 +66,7 @@ async function refresh(){
   const m=acct.balances.find(b=>b.asset_code==="MANAUSD"&&b.asset_issuer===ISSUER);
     wallet.balance=m?m.balance:"0";save();
   $("balance").textContent=Number(wallet.balance).toLocaleString(undefined,{maximumFractionDigits:7});
+  renderSettings();
  }catch{}
 }
 function step(name,state){document.querySelectorAll("#steps li").forEach(li=>{if(li.dataset.step===name)li.className=state})}
@@ -77,8 +97,35 @@ async function create(){
  }catch(e){$("status").textContent=e.message||"Something failed. Try again.";btn.disabled=false;$("welcome").classList.remove("creating")}
 }
 $("create").addEventListener("click",create);
-$("copy").addEventListener("click",async()=>{await navigator.clipboard.writeText(wallet.publicKey);$("copy").textContent="Address copied"});
+$("copy").addEventListener("click",()=>copyText(wallet.publicKey,$("copy")));
 $("refresh").addEventListener("click",refresh);
+$("settings-copy-sender").addEventListener("click",e=>copyText(wallet.publicKey,e.currentTarget));
+$("settings-copy-recipient").addEventListener("click",e=>{if(recipientWallet)copyText(recipientWallet.publicKey,e.currentTarget)});
+$("settings-refresh").addEventListener("click",async e=>{const b=e.currentTarget;b.textContent="Refreshing...";await refresh();b.textContent="Refresh balance"});
+$("settings-proof").addEventListener("click",()=>{showView("home");setTimeout(()=>$("proof-panel").scrollIntoView({behavior:"smooth",block:"start"}),60)});
+let clearArmed=false,resetArmed=false;
+$("clear-deals").addEventListener("click",e=>{
+ const b=e.currentTarget;
+ if(!clearArmed){clearArmed=true;b.textContent="Tap again to clear";b.classList.add("armed");
+  $("settings-status").textContent="This clears the saved deal list from this browser only. Deals on Stellar testnet stay on chain.";
+  setTimeout(()=>{clearArmed=false;b.textContent="Clear saved deals";b.classList.remove("armed")},5000);return;}
+ clearArmed=false;deals=[];save();renderDeals();renderSettings();
+ b.textContent="Clear saved deals";b.classList.remove("armed");
+ $("settings-status").textContent="Saved deals cleared from this browser.";
+});
+$("reset-wallet").addEventListener("click",e=>{
+ const b=e.currentTarget;
+ if(!resetArmed){resetArmed=true;b.textContent="Tap again to reset";b.classList.add("armed");
+  $("settings-status").textContent="Reset deletes the test wallet, recipient wallet and saved deals from this browser. Test money only, nothing real is lost.";
+  setTimeout(()=>{resetArmed=false;b.textContent="Reset test wallet";b.classList.remove("armed")},5000);return;}
+ resetArmed=false;
+ ["mana-wallet","mana-recipient","mana-deals","mana-funded-seen"].forEach(k=>localStorage.removeItem(k));
+ wallet=null;recipientWallet=null;deals=[];
+ $("shell").hidden=true;$("welcome").hidden=false;$("welcome").classList.remove("creating");
+ $("progress").hidden=true;$("status").textContent="";$("create").disabled=false;
+ document.querySelectorAll("#steps li").forEach(li=>li.className="");
+ showView("home");window.scrollTo(0,0);
+});
 $("fund-dismiss").addEventListener("click",()=>{localStorage.setItem("mana-funded-seen","1");$("fund-note").hidden=true});
 
 $("create-recipient").addEventListener("click",async()=>{
@@ -90,7 +137,7 @@ $("create-recipient").addEventListener("click",async()=>{
   recipientWallet.fundingHash=await fundWallet(kp);save();
   $("recipient").value=kp.publicKey();
   $("recipient-status").textContent="Recipient wallet ready, funded 1,000 MANAUSD. Address filled in.";
-  summary();
+  renderSettings();summary();
  }catch(e){$("recipient-status").textContent=e.message||"Recipient wallet failed. Try again."}
  btn.disabled=false;
 });

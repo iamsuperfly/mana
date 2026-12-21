@@ -128,3 +128,21 @@ h1 .grad{background:linear-gradient(92deg,#ff6a00 0%,#ffa02e 48%,#ffd98a 100%);-
 }
 .fund-note{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .dismiss{background:transparent;border:1px solid #6b4a2a;color:#f2c894;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;font-size:13px}
+
+/* Step 3 deal detail */
+.deal-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+.deal-main,.deal-terms{margin-top:0}
+.deal-amount{font-size:clamp(44px,5vw,68px);font-weight:850;margin:8px 0;white-space:nowrap}
+.deal-amount small{font-size:.28em;color:#f2c894}
+.deal-roles{justify-content:flex-start;margin:6px 0 4px}
+.progress-steps{display:flex;gap:8px;list-style:none;padding:0;margin:20px 0;flex-wrap:wrap}
+.progress-steps li{flex:1;min-width:92px;text-align:center;border:1px solid #33333f;border-radius:999px;padding:11px 8px;color:#a99f91;font-weight:700}
+.progress-steps li.active{background:#ef6200;color:#180a00;border-color:#ef6200}
+.progress-steps li.done{border-color:#28543a;color:#7ee2a8}
+.deal-terms p{display:grid;gap:5px;border-top:1px solid #2a2a33;padding:12px 0;margin:0}
+.deal-terms span{color:#a99f91}.deal-terms code{overflow-wrap:anywhere;color:#f2c894;font-size:13px}
+.inline-progress{width:100%;margin-top:18px}
+.locked-note{border:1px solid #28543a;color:#7ee2a8;border-radius:16px;padding:16px;font-weight:700}
+#deal-hashes code{overflow-wrap:anywhere;color:#f2c894}
+.open-deal{margin-top:8px}
+@media(max-width:820px){.deal-grid{grid-template-columns:1fr}.deal-amount{font-size:48px}.progress-steps li{min-width:0;padding:10px 4px;font-size:13px}.deal-roles .role{padding:11px 16px}}

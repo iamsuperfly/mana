@@ -21,14 +21,15 @@ function showView(name){
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.go)));
-document.querySelectorAll(".role").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".role").forEach(x=>x.classList.remove("active"));b.classList.add("active")}));
+// role switcher handled in deal detail below
 
-function dealHtml(d){return `<article class="deal"><div><strong>${d.amount} MANAUSD</strong><span class="state">${d.state||"Proposed"}</span><p>Recipient address ${short(d.recipient)}</p><p>Escrow contract address <code>${d.escrow}</code></p></div></article>`}
+function dealHtml(d,i){return `<article class="deal"><div><strong>${d.amount} MANAUSD</strong><span class="state">${d.state==="Funded"?"Locked":(d.state||"Proposed")}</span><p>Recipient address ${short(d.recipient)}</p><p>Escrow contract address <code>${d.escrow}</code></p><button class="ghost open-deal" data-deal="${i}">Open deal</button></div></article>`}
 function renderDeals(){
  const empty=`<div class="empty"><h3>No deals yet</h3><p>Create your first escrow. Recipient accepts before money locks.</p><button class="primary small-btn" onclick="document.querySelector('[data-view=new]').click()">New escrow</button></div>`;
- const html=deals.length?deals.map(dealHtml).join(""):empty;
+ const html=deals.length?deals.map((d,i)=>dealHtml(d,i)).join(""):empty;
  $("deals-list").innerHTML=html;$("deals-list-2").innerHTML=html;
- $("activity-list").innerHTML=deals.length?deals.map(d=>`<p>Deal created ${d.amount} MANAUSD<br><code>${d.hash}</code></p>`).join(""):`<p class="muted">No activity yet.</p>`;
+ $("activity-list").innerHTML=deals.length?deals.map(d=>`<p>Deal created ${d.amount} MANAUSD<br><code>${d.hash}</code>${d.acceptHash?`<br>Recipient accepted<br><code>${d.acceptHash}</code>`:""}${d.depositHash?`<br>Sender deposited, money locked<br><code>${d.depositHash}</code>`:""}</p>`).join(""):`<p class="muted">No activity yet.</p>`;
+ document.querySelectorAll(".open-deal").forEach(b=>b.addEventListener("click",()=>openDeal(Number(b.dataset.deal))));
 }
 function showHome(){
  $("welcome").hidden=true;$("shell").hidden=false;
@@ -107,10 +108,10 @@ function summary(){
 ["recipient","amount","cure","dispute","timeout-rule"].forEach(id=>$(id).addEventListener("input",summary));
 
 function parseUnits(v){const [w,f=""]=String(v).trim().split(".");if(!/^\d+$/.test(w)||!/^\d*$/.test(f)||f.length>7)throw new Error("Amount is not valid.");return BigInt(w)*10000000n+BigInt(f.padEnd(7,"0")||"0")}
-async function invokeFactory(args,kp){
+async function invoke(contractId,method,args,kp,onStage){
  const account=await rpc.getAccount(kp.publicKey());
  const tx=new StellarSdk.TransactionBuilder(account,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
-  .addOperation(new StellarSdk.Contract(FACTORY).call("create_escrow",...args)).setTimeout(120).build();
+  .addOperation(new StellarSdk.Contract(contractId).call(method,...args)).setTimeout(120).build();
  const sim=await rpc.simulateTransaction(tx);
  if(StellarSdk.rpc.Api.isSimulationError(sim))throw new Error(sim.error);
  const assembled=StellarSdk.rpc.assembleTransaction(tx,sim).build();
@@ -124,9 +125,11 @@ async function invokeFactory(args,kp){
    op.auth[i]=await StellarSdk.authorizeEntry(entry,kp,validUntil,StellarSdk.Networks.TESTNET);
   }
  }
- assembled.sign(kp);
+ onStage&&onStage("sign");
+ assembled.sign(kp); onStage&&onStage("send");
  const sent=await rpc.sendTransaction(assembled);
  if(sent.status==="ERROR")throw new Error("Send failed. Try again.");
+ onStage&&onStage("confirm");
  let got=await rpc.getTransaction(sent.hash);
  while(got.status==="NOT_FOUND"){await new Promise(r=>setTimeout(r,2000));got=await rpc.getTransaction(sent.hash)}
  if(got.status!=="SUCCESS")throw new Error("Transaction failed: "+got.status);
@@ -144,7 +147,7 @@ $("new-form").addEventListener("submit",async e=>{
   $("new-status").textContent="Creating escrow on Stellar testnet...";
   const addr=a=>StellarSdk.nativeToScVal(a,{type:"address"});
   const salt=crypto.getRandomValues(new Uint8Array(32));
-  const out=await invokeFactory([
+  const out=await invoke(FACTORY,"create_escrow",[
    addr(wallet.publicKey),addr(recipient),addr(ARBITER),addr(SAC),
    StellarSdk.nativeToScVal(units,{type:"i128"}),
    StellarSdk.nativeToScVal(BigInt($("cure").value),{type:"u64"}),
@@ -154,7 +157,7 @@ $("new-form").addEventListener("submit",async e=>{
    StellarSdk.nativeToScVal(Number($("timeout-rule").value),{type:"u32"}),
    StellarSdk.xdr.ScVal.scvBytes(salt)
   ],StellarSdk.Keypair.fromSecret(wallet.secret));
-  const deal={escrow:String(out.value),hash:out.hash,recipient,amount,state:"Proposed",createdAt:Date.now()};
+  const deal={escrow:String(out.value),hash:out.hash,recipient,sender:wallet.publicKey,amount,state:"Proposed",cure:$("cure").selectedOptions[0].textContent,dispute:$("dispute").selectedOptions[0].textContent,timeoutRule:timeoutNames[Number($("timeout-rule").value)],createdAt:Date.now()};
   deals.unshift(deal);save();renderDeals();
   $("success-escrow").textContent=deal.escrow;$("success-hash").textContent=deal.hash;
   $("new-status").textContent="";showView("success");
@@ -164,3 +167,94 @@ $("new-form").addEventListener("submit",async e=>{
 if(wallet&&wallet.publicKey)showHome();
 
 $("amount").addEventListener("wheel",e=>{if(document.activeElement===e.target)e.target.blur()},{passive:true});
+
+// Step 3 deal detail
+let currentDeal=0, currentRole="sender";
+const REFEREES=["GC334CANC7QQ2KMHR3ROSHRTRR6JPZNTK6QTCGWDLHPN46LXSR5FKLZW","GA2ORXRD7ETDRSXZEPWOCUB6GQP36HWVTSEGED637XYC4XEWFHZ23A55","GBSYNHJQZBRJW3WESHUA3TKNMFACMW4TKC3XB6QP7HFHTFJL3QRIN7NC"];
+const stateNames=["Proposed","Accepted","Funded","Cure","Disputed","Released","Refunded","Settled","Cancelled"];
+const fmtUnits=u=>{try{return (Number(BigInt(u))/1e7).toLocaleString(undefined,{maximumFractionDigits:7})}catch{return "0"}};
+async function readContract(contractId,method){
+ const account=await rpc.getAccount(wallet.publicKey);
+ const tx=new StellarSdk.TransactionBuilder(account,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
+  .addOperation(new StellarSdk.Contract(contractId).call(method)).setTimeout(60).build();
+ const sim=await rpc.simulateTransaction(tx);
+ if(StellarSdk.rpc.Api.isSimulationError(sim))throw new Error(sim.error);
+ return StellarSdk.scValToNative(sim.result.retval);
+}
+function openDeal(i){currentDeal=i;renderDeal();showView("deal");refreshDealOnchain();}
+function hashRow(label,hash){return hash?`<p class="addr-label">${label}</p><p><code>${hash}</code> <button class="ghost copy-hash" data-hash="${hash}">Copy hash</button></p>`:""}
+function renderDeal(){
+ const d=deals[currentDeal]; if(!d)return;
+ document.querySelectorAll("#view-deal .role").forEach(b=>b.classList.toggle("active",b.dataset.role===currentRole));
+ $("role-note").textContent={sender:"Viewing as Sender. You proposed the terms and deposit after recipient accepts.",recipient:"Viewing as Recipient. You accept the terms before sender can deposit.",referee:"Viewing as Referee. Read only in this step. Referees vote only if a dispute opens."}[currentRole];
+ $("deal-amount").textContent=d.amount;
+ const shown=d.state==="Funded"?"Locked":(d.state||"Proposed");
+ $("deal-state").textContent=shown;
+ const order=["Proposed","Accepted","Funded"]; const idx=Math.max(0,order.indexOf(d.state||"Proposed"));
+ document.querySelectorAll("#deal-steps li").forEach((li,j)=>{li.className=j<idx?"done":(j===idx?"active":"")});
+ $("deal-escrow-balance").textContent=(d.escrowBalance|| (d.state==="Funded"?d.amount:"0"))+" MANAUSD";
+ $("deal-sender-balance").textContent=(wallet.balance?Number(wallet.balance).toLocaleString(undefined,{maximumFractionDigits:7}):"1,000")+" MANAUSD";
+ const terms=[
+  ["Sender address",d.sender||wallet.publicKey],["Recipient address",d.recipient],
+  ["Escrow contract address",d.escrow],["Amount",d.amount+" MANAUSD"],
+  ["Cure window",d.cure||"1 day"],["Dispute window",d.dispute||"1 day"],
+  ["If referees stay silent",d.timeoutRule||"Split 50/50"],
+  ["Referee 1 address",REFEREES[0]],["Referee 2 address",REFEREES[1]],["Referee 3 address",REFEREES[2]],
+  ["Arbiter contract address",ARBITER]];
+ $("deal-terms").innerHTML=terms.map(([k,v])=>`<p><span>${k}</span><strong><code>${v}</code></strong></p>`).join("")+`<p class="muted">Arbiter contract counts referee votes. It holds no money.</p>`;
+ let action="";
+ const hasRecipientKey=recipientWallet&&recipientWallet.publicKey===d.recipient;
+ if(currentRole==="recipient"&&d.state==="Proposed"){
+  action=hasRecipientKey?`<button id="accept-btn" class="primary form-btn">Accept terms</button><p class="muted">Accepting signs on Stellar testnet with recipient wallet. No money moves yet.</p>`
+   :`<button class="primary form-btn" disabled>Accept terms</button><p class="muted">Recipient wallet is not in this browser, so this page cannot sign for recipient.</p>`;
+ }else if(currentRole==="sender"&&d.state==="Proposed"){
+  action=`<button class="primary form-btn" disabled>Deposit ${d.amount} MANAUSD</button><p class="muted">Waiting for recipient to accept. Deposit is locked until recipient accepts the terms.</p>`;
+ }else if(currentRole==="sender"&&d.state==="Accepted"){
+  action=`<button id="deposit-btn" class="primary form-btn">Deposit ${d.amount} MANAUSD</button><p class="muted">Recipient accepted. Deposit locks the money in the escrow contract.</p>`;
+ }else if(d.state==="Funded"){
+  action=`<p class="locked-note">Money locked in escrow. Release and dispute come next.</p>`;
+ }else if(currentRole==="referee"){
+  action=`<p class="muted">Referee view is read only here. No dispute is open.</p>`;
+ }else{
+  action=`<p class="muted">Nothing for ${currentRole} to do in state ${shown}.</p>`;
+ }
+ $("deal-action").innerHTML=action;
+ $("deal-hashes").innerHTML=hashRow("Creation hash",d.hash)+hashRow("Accept hash",d.acceptHash)+hashRow("Deposit hash",d.depositHash);
+ document.querySelectorAll(".copy-hash").forEach(b=>b.addEventListener("click",async()=>{await navigator.clipboard.writeText(b.dataset.hash);b.textContent="Copied"}));
+ const ab=$("accept-btn"); if(ab)ab.addEventListener("click",acceptDeal);
+ const db=$("deposit-btn"); if(db)db.addEventListener("click",depositDeal);
+}
+async function refreshDealOnchain(){
+ const d=deals[currentDeal]; if(!d||!wallet)return;
+ try{
+  const [st,bal]=await Promise.all([readContract(d.escrow,"get_state"),readContract(d.escrow,"get_balance")]);
+  d.state=stateNames[Number(st)]||d.state; d.escrowBalance=fmtUnits(bal); save(); renderDeals(); renderDeal();
+ }catch{}
+ refresh().then(()=>{if(!$("view-deal").hidden)renderDeal()});
+}
+function dealStage(stage,label){
+ $("deal-progress").hidden=false; $("deal-status").textContent=label;
+ const order=["sign","send","confirm","done"]; const idx=order.indexOf(stage);
+ document.querySelectorAll("[data-dstep]").forEach(li=>{const j=order.indexOf(li.dataset.dstep);li.className=j<idx?"done":(j===idx?"active":"")});
+}
+async function acceptDeal(){
+ const d=deals[currentDeal]; const btn=$("accept-btn"); btn.disabled=true;
+ try{
+  dealStage("sign","Recipient accepting terms...");
+  const out=await invoke(d.escrow,"accept",[],StellarSdk.Keypair.fromSecret(recipientWallet.secret),s=>dealStage(s,{sign:"Signing accept...",send:"Sending accept to Stellar testnet...",confirm:"Confirming accept..."}[s]));
+  d.acceptHash=out.hash; d.state="Accepted"; save(); dealStage("done","Recipient accepted. Sender can deposit now.");
+  renderDeals(); renderDeal(); $("deal-progress").hidden=false;
+ }catch(e){dealStage("sign",e.message||"Accept failed. Try again."); btn.disabled=false;}
+}
+async function depositDeal(){
+ const d=deals[currentDeal]; const btn=$("deposit-btn"); btn.disabled=true;
+ try{
+  dealStage("sign","Sender depositing "+d.amount+" MANAUSD...");
+  const out=await invoke(d.escrow,"deposit",[],StellarSdk.Keypair.fromSecret(wallet.secret),s=>dealStage(s,{sign:"Signing deposit...",send:"Sending deposit to Stellar testnet...",confirm:"Confirming deposit..."}[s]));
+  d.depositHash=out.hash; d.state="Funded"; d.escrowBalance=d.amount; save();
+  dealStage("done","Deposit confirmed. Money locked in escrow.");
+  await refresh(); renderDeals(); renderDeal(); $("deal-progress").hidden=false;
+ }catch(e){dealStage("sign",e.message||"Deposit failed. Try again."); btn.disabled=false;}
+}
+document.querySelectorAll("#view-deal .role").forEach(b=>b.addEventListener("click",()=>{currentRole=b.dataset.role;renderDeal()}));
+$("success-open").addEventListener("click",()=>openDeal(0));

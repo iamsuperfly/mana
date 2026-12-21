@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mana, Clawback Aware Escrow on Stellar</title>
 <meta name="description" content="Mana is an escrow for regulated Stellar assets that cannot release money the issuer already clawed back.">
-<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=8"></head>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=9"></head>
 <body>
 <main id="app">
 <section id="welcome" class="welcome">
@@ -127,12 +127,12 @@
 <div class="panel deal-main">
 <p class="label">Amount locked in deal</p><p class="deal-amount"><span id="deal-amount"></span> <small id="deal-asset">MANAUSD</small></p>
 <p>State <span id="deal-state" class="state"></span></p>
-<ol class="progress-steps" id="deal-steps"><li data-s="Proposed">Proposed</li><li data-s="Accepted">Accepted</li><li data-s="Funded">Locked</li></ol>
+<ol class="progress-steps" id="deal-steps"><li data-s="Proposed">Proposed</li><li data-s="Accepted">Accepted</li><li data-s="Funded">Locked</li><li data-s="Released">Released</li></ol>
 <p>Escrow balance <strong id="deal-escrow-balance">0</strong></p>
 <p>Sender balance <strong id="deal-sender-balance"></strong></p>
 <div id="deal-action"></div>
 <div id="deal-progress" class="progress-card inline-progress" hidden><p id="deal-status" class="status" role="status"></p><ol class="steps"><li data-dstep="sign">Signing</li><li data-dstep="send">Sending to Stellar testnet</li><li data-dstep="confirm">Confirming</li><li data-dstep="done">Done</li></ol></div>
-<div id="deal-hashes"></div>
+<div id="deal-receipt"></div><div id="deal-hashes"></div>
 </div>
 <aside class="panel deal-terms"><h3>Terms</h3><div id="deal-terms"></div></aside>
 </div>
@@ -144,5 +144,5 @@
 </nav>
 </section>
 </main>
-<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=8"></script>
+<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=9"></script>
 </body></html>

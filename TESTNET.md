@@ -1,0 +1,167 @@
+# Mana testnet proof
+
+Network: Stellar testnet. Run date: 21 Dec 2026. Script: `scripts/testnet.mjs`. Public state file: `testnet-state.json`.
+
+MANAUSD is test money only, issued by us on testnet so the clawback step can be shown. No stablecoin launch claim. Stellar protocol does clawback itself; Mana handles the consequence inside escrow.
+
+## Addresses
+
+| Role | Address |
+| --- | --- |
+| Issuer | `GDSAAANA337M2MZ6OGBJHZAACWQHK7ZVPTJH5RZGIZ2NKLNBCGVLLRSO` |
+| Sender | `GAEZOF3DCUQVMQOL3V37XIBP6L6UR6P46NVE3LT2IB725AAIIML7A3IJ` |
+| Recipient | `GDGC45XWFAS4XUPUIFU5VPABE52XC3DWXVWFLYBHMC6L6OEZDPZSWMSN` |
+| Referee 1 | `GC334CANC7QQ2KMHR3ROSHRTRR6JPZNTK6QTCGWDLHPN46LXSR5FKLZW` |
+| Referee 2 | `GA2ORXRD7ETDRSXZEPWOCUB6GQP36HWVTSEGED637XYC4XEWFHZ23A55` |
+| Referee 3 | `GBSYNHJQZBRJW3WESHUA3TKNMFACMW4TKC3XB6QP7HFHTFJL3QRIN7NC` |
+| Deployer | `GA6YN3Y3AJSVAUNTMLZ3EEDYNFZOV7ZSUA54QRO7IDKPU6BCSTROO7BG` |
+
+## Contracts
+
+| Contract | ID |
+| --- | --- |
+| MANAUSD SAC | `CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR` |
+| Arbiter panel | `CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G` |
+| Factory | `CC7RAOCC3X7ROUIYSWIFVNHX4L2XM3CAVKEWMD5BDM3ITAHM3HWQHR6W` |
+| Escrow deal | `CABKNV7UHNXHRRXUNT4SBW3TE7DYOJNWZAZYZXC5OS2PVH3YOJPU7CCN` |
+
+Wasm hashes: escrow `487f27c9c7ed0f0189b2d043c803cbb1303acc4d5c5f8a7e98ac40c4fdbf517b`, arbiter `05c7c8e46c3da82c0815f4d001884cb3ea03ec223141071dd5027631d8c758b1`, factory `6ac38ca8f82d934214685aa15d67a9908e6884b9894e8a04e8d1bb3ee4e423a9`.
+
+## Transactions, in order
+
+Asset setup, flags first before any trustline, per https://developers.stellar.org/docs/build/guides/transactions/clawbacks
+
+| Step | Hash |
+| --- | --- |
+| Issuer sets revocable plus clawback flags | `349fe37c2b2c62e39646a9eea3ed94ec013cbf045140dfbf9d84aae1c5544465` |
+| Sender trustline MANAUSD | `2d3a8c52a869635b309d4f35a7671212531a90d80de445875053a6a4868120f4` |
+| Recipient trustline MANAUSD | `210a74c9ea1c2424fdaf3fa94e3997eeecdfffeb62b04e57520eb6342e44bf5a` |
+| Issue 10000 MANAUSD to sender | `b0e629565c479957a9009f866dad7bda91ddcac8259f277eac2cefbdd808beb0` |
+| Deploy MANAUSD SAC | `18e4f4f61739d8bcb77bace3ef4b0557a8fc146301dd1c6453c64573624da2f0` |
+
+Contracts:
+
+| Step | Hash |
+| --- | --- |
+| Upload escrow wasm | `a38f83905571dda4a3b210da36eb618e295cc14acbf5c4356c304a6860368a7b` |
+| Upload arbiter wasm | `0636d6241a97bbd59e13f299c63cb35f2a62904ce9b435a5799b6662352ac848` |
+| Upload factory wasm | `f25edd60deff82f70a856a8c56272408c7bf61c068d3a5ed61d7cfdb65411090` |
+| Deploy arbiter panel | `7bcb2b969603cfdae25ae88b02587aa0ced5b91e232c85cd522d098cab4ba9d9` |
+| Deploy factory | `ac0cb7be554ef451c56dd5c269873d288f15ca05c278549a05110da809771fb8` |
+
+Escrow deal, 100 MANAUSD, cure window 3600 seconds, refund rule sender:
+
+| Step | Hash | Result |
+| --- | --- | --- |
+| Create escrow via factory | `77c3e481f584af139fc807b12fde6a98d08502bf97ae85b4b69a0df726ee65d6` | escrow `CABKNV7UHNXHRRXUNT4SBW3TE7DYOJNWZAZYZXC5OS2PVH3YOJPU7CCN` |
+| Recipient accepts terms | `745424e96502c4aadb1f52c3698f1952606df8decd19be00918de376f9b080fa` | state Accepted |
+| Sender deposits 100 | `e568007173f430bbb9931944bf1ef6a341f46d9e1ad063e5545b493bac81bfd0` | state Funded |
+| Issuer claws back 30 from escrow | `17bfcf8eddeada8f9cb0824333e422b60f1464178960de7ade944e9a28490829` | escrow balance 70 |
+| Release attempt | `334b70fa022a8e891de1bb672d18a43762dd4b5605af4ed76068580ac83558d0` | refused, code 1, shortfall 300000000, paid 0, state Cure |
+| Sender cures, top up 30 | `7fc519234f4a970db65f03000885e2f50c86ab58da0b18a07ae4d7389b3b05ae` | remaining shortfall 0, state Funded |
+| Release after cure | `8fbb5ed2fe81ad81aa16014954f21477b8ec1158dfd698f02780a27a535fd51d` | code 0, paid 1000000000 (100 MANAUSD) |
+
+Final views after release: get_state 5 (Released), get_balance 0, get_shortfall 0. Recipient MANAUSD balance 200.0000000, which includes 100 from an earlier run of the same flow against a previous escrow wasm build (factory `CB47BY27XOG7JK6JXQJOASKP6FN4HFEB4ABBSUIK335HC7NY3UGQL5LE`, escrow `CBCS5XHZUL4VGW4UFBOWTAAZHTHTIXHIUGA4MMUYSBWVAY73ZLPEX55F`, hashes in `testnet-state.json` under `v1`). The flow above is the current source build.
+
+## Key custody
+
+7 keypairs generated locally (issuer, sender, recipient, 3 referees, deployer). Every secret key is stored in `.keys/keys.json` with a second copy in `.keys/keys.backup.json`, both mode 600, directory mode 700, `.keys/` gitignored. Each secret was loaded and verified against its public address before funding, 7 of 7 matched. No secret appears in this file, the README, or any report.
+
+## Docs this rests on
+
+- Clawbacks, flags order, SAC clawback: https://developers.stellar.org/docs/build/guides/transactions/clawbacks
+- SAC token interface from a contract: https://developers.stellar.org/docs/build/guides/tokens/stellar-asset-contract
+- Contract setup, Rust and CLI versions: https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup
+- Friendbot funding: https://developers.stellar.org/docs/build/guides/transactions/funding-an-account
+
+## CCTP cross chain funding
+
+Run date: 21 Dec 2026. Script: `scripts/cctp.mjs`, resumable through `testnet-state.json` under `cctp`.
+
+Circle testnet contracts verified from https://developers.circle.com/cctp/references/stellar-contracts on 21 Dec 2026: CctpForwarder `CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ`, TokenMessengerMinter `CDNG7HXAPBWICI2E3AUBP3YZWZELJLYSB6F5CC7WLDTLTHVM74SLRTHP`, MessageTransmitter `CBJ6MTCKKZG73PMDZCJMSFRD7DQEMI4FKDH7CGDSV4W6FHCRBCQAVVJY`, Stellar domain 27. USDC SAC `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`, checked against issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`. Hook format and trailing integrator payload per https://developers.circle.com/cctp/references/stellar
+
+| Item | Value |
+| --- | --- |
+| Receptionist | `CDC34EJAOKXMR3CBMK6PLC5J5EXYMOU4MNWQ4VPAENKAABCHN3FICPZF` |
+| Factory v2 | `CBVM4UUZ3QQDYZT2KNEL47UGJ2NQP77MTG4CKUXBXCDKONIWTPWVFE3W` |
+| USDC escrow, 10 USDC, accepted | `CCAXAKOAZAHZX2VV6N6SWBHCQNIUWF3NGJCH5Y67ENCN7MIWUM5HJNXO` |
+| Base Sepolia sender address | `0xe855a83c942BbC8349F5BdBbF670dD2BF9a3d3d1` |
+
+| Step | Hash |
+| --- | --- |
+| Upload escrow wasm v2 | `a243115e59b0216ccb7a65d655414af55ee2f761bc6886a72efd6afc34dca914` |
+| Upload receptionist wasm | `e9b7bc112107dd33a003f87eba7cadb4e018aa389450f30f85ae59ab6cebd722` |
+| Deploy receptionist | `1f48dba7db73e88115c43b930b27b6dbe83c792c0d826710bfb04f792128e47e` |
+| Deploy factory v2 | `e345897c5749e46852b1f0c19d47bf8cbf6ad89734c36fabd0973e807e521fcf` |
+| Recipient USDC trustline | `5c59428375674a0e0df03d3a79890dc64728de655ed1f78aed695e243f8f9a63` |
+| Create USDC escrow | `b18ddfd4719b4476fe564ea52f235372242ce580918fe7bcdc8b6067c9374a33` |
+| Recipient accepts terms | `3376365e7cb8070ed70331c975cab77840cca76616624a07aae37efd91a25ac6` |
+
+Faucet claims landed, then the live run finished end to end on 21 Dec 2026. Balances verified onchain before burn: 0.012 Base Sepolia ETH and 20 test USDC at the sender address, recipient Stellar USDC balance 0.0000000.
+
+| Step | Hash | Result |
+| --- | --- | --- |
+| Base Sepolia ETH faucet, 0.012 ETH | `0xfce3b87b1cf93c797b4d398d1330e1ca304e5b8c2394fccd8493e2b2967452fc` | gas funded |
+| Circle faucet, 20 test USDC | claimed to sender address, balance verified onchain | 20 USDC before burn |
+| Base approve 10 USDC | `0x58c61e1a72ce073c75553ff28c764ff14d507b43565464ffa519e0df35022004` | allowance set |
+| Base burn 10 USDC with hook naming receptionist and escrow | `0x6bce16fa785762bf5a786ce39670af90547d15beb03dd04952f27e5b7cd3cbbf` | burned, 10 USDC left on Base |
+| Iris sandbox attestation | complete after pending_confirmations polling | message and attestation recorded in testnet-state.json |
+| Receptionist receive on Stellar testnet, mint into escrow | `dfa09e4ba24ea18c70d78052bfe0b9511fbe5a30ee9791662e8d9d67dad934be` | arrived 100000000 (10 USDC), funding_code 0, shortfall 0, escrow funded |
+| Release to recipient | `58decf334e0af765e561aaa8c367dad647d43c33297ed3d5ab7ed9163496d51c` | code 0, paid 100000000 (10 USDC), shortfall 0 |
+
+Final views after release: get_state 5 (Released), get_balance 0, get_shortfall 0. Recipient Stellar USDC balance 10.0000000, up from 0.0000000 before the run. Cross chain funding is proven end to end on testnet: Base burn, Circle attestation, Stellar mint into escrow, release.
+
+EVM key custody: 1 EVM keypair generated locally, private key in `.keys/evm.json` with second copy `.keys/evm.backup.json`, both mode 600, verified against its address before use. Total custody now 8 keypairs: 7 Stellar, 1 EVM. No secret printed.
+
+## Surplus sweep, nothing stays stuck
+
+Run date: 21 Dec 2026. Script: `scripts/sweep.mjs`, record in `testnet-state.json` under `sweep`. Updated escrow wasm hash `9bfc3d47fb68572c1d3bb88f74acb0a2b5a81f08aacdaf702ec8993d14f00baa`, factory v3 `CCHBP6NROOVZJTWDK3W6TKRQI5UDMF6XN3QY22BQ6UZANIVCJV662QHS`, escrow `CCMXKUJJ6GDNNEIKKPJZ6UOD2GID5BJZRH4UXINLBANN7HX7Q5256QTI`.
+
+Deal agreed 100 MANAUSD. Sender deposited 100, then an extra 25 was sent to the escrow by mistake. Escrow balance 125, surplus 25. The deployer, a third party, triggered `sweep`: 25 went back to the stored sender address only, sender MANAUSD 9615 to 9640, escrow back to exactly 100. Release then paid the agreed 100 to the recipient, recipient MANAUSD 200 to 300. Final views: state 5 (Released), balance 0, surplus 0.
+
+| Step | Hash | Result |
+| --- | --- | --- |
+| Upload escrow wasm v3 | `c4d108393a327a561ad9b16f7cef5a7ff66c3cdd730052b04c7a47843629dcee` | wasm hash above |
+| Deploy factory v3 | `e2b868f1c5fa6bf1d556d70a4702ec0db4048c33363423b445441321ffa1e5f5` | factory v3 above |
+| Create escrow, 100 MANAUSD | `69b2ccff57054f215b401acdf02357c0182d3092d279bc9e724efd4a50861df9` | escrow above |
+| Recipient accepts | `210c1767029aa3942a4f9e23b719e97b4720fc95bb9837c625adc701485d3330` | state Accepted |
+| Sender deposits 100 | `656cf07f311cb7f950c1a2620aa9cb421c4bada9c141f5074eea2bfeadd70947` | state Funded |
+| Extra 25 sent by mistake | `da6533aa5b29bfd32c2e6dad431f590de9fcc31c7471fe5a1c9abd6ec44409bf` | balance 125, surplus 25 |
+| Sweep triggered by deployer | `1be6e57aeb6870a1bc138046d78a6301b0da86ae1f689877f8dacc506913a4dd` | returned 250000000 to sender only, escrow back to 100 |
+| Release agreed 100 | `acb9d8d0fdf226a91eb601a2394581d86104c05ae2ccaf6effa2e972217c67fb` | code 0, paid 1000000000, final balance 0 |
+
+## Referee panel split, live
+
+Run date: 21 Dec 2026. Script: `scripts/panel.mjs`, record in `testnet-state.json` under `panel`. Factory v3 `CCHBP6NROOVZJTWDK3W6TKRQI5UDMF6XN3QY22BQ6UZANIVCJV662QHS`, arbiter panel `CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G`, escrow `CBS2SPSDXSYGOIX25YZJYWAE5STA4SUTB6FXECILMGB7GGKPQDNAMCIB`.
+
+Deal agreed 100 MANAUSD. Recipient accepted terms, sender deposited 100. Recipient opened a dispute. Referee 1 voted split 60 percent recipient and 40 percent sender (6000 basis points), not decided yet. Referee 2 voted the same split, second matching vote decided and executed payout in the same transaction: 60 MANAUSD to recipient, 40 MANAUSD back to sender. Split means the locked 100 is divided between the two sides by the panel decision, not everyone getting their money back in full.
+
+Balances: sender 9640 before, 9540 after deposit, 9580 after payout (net minus 60). Recipient 300 before, 360 after payout (net plus 60). Final views: state 7 (Settled), balance 0, surplus 0.
+
+| Step | Hash | Result |
+| --- | --- | --- |
+| Create escrow, 100 MANAUSD | `45df6c7e5ed75135723c38640c6a277615a078ddd13255efc57a08b9bcdb732b` | escrow above |
+| Recipient accepts | `16d76ea2f3ca6736d57474c6a4e4cfd6a59fe80853f0a547a2709c02b682922a` | state Accepted |
+| Sender deposits 100 | `bd289d6819d30272f830c4ebd67faa4f6186c5093c5952b1fb8f29b4af5b081c` | state Funded, balance 100 |
+| Recipient opens dispute | `02f856a017bf56ed7ce4c4d23703bde5b320c890d18567a9805326042139d69f` | state Disputed |
+| Referee 1 votes split 60/40 | `1d489d343b2c2760b03820cb24496521337d095620b733f3b65eb09775f27b3a` | decided false, one vote |
+| Referee 2 votes split 60/40, payout executes | `a0346afbeec341cc5c4d4a09f16c4d01fc66c7f74bad4c0a64e2bda0d5aa92d8` | decided true, paid 60 recipient and 40 sender, final balance 0 |
+
+## Referee silence timeout, live
+
+Run date: 21 Dec 2026. Script: `scripts/timeout.mjs`, record in `testnet-state.json` under `timeout`. Escrow wasm hash `836564314d747bf911c3ea0dbc7486dc0b8c568acf14574c1344124a5035d197`, factory v4 `CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4`, arbiter panel `CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G`, escrow `CBMIS33P3FTNAFHIUU5GSDVES2VSSF7U2N6II3K5AR6HZ4ESE5V7VAYS`.
+
+Deal agreed 100 MANAUSD with a short 60 second dispute window and timeout rule split 50/50, both accepted by the recipient in the terms before deposit. Recipient accepted, sender deposited 100, recipient opened a dispute, and no referee voted at all. After the dispute deadline passed, the deployer, a third party, triggered `expire_dispute` and the agreed default executed: 50 MANAUSD to recipient, 50 MANAUSD back to sender. Referees cannot hold money hostage by silence.
+
+Balances: sender 9580 before, 9480 after deposit, 9530 after timeout settlement (net minus 50). Recipient 360 before, 410 after (net plus 50). Final views: state 7 (Settled), balance 0, surplus 0.
+
+| Step | Hash | Result |
+| --- | --- | --- |
+| Upload escrow wasm v4 | `8f27808b581b25d2ebfda6ba6f24e79a72e44579b52d014167fadca5e7822c7c` | wasm hash above |
+| Upload factory wasm v4 | `c094996c8e87b564a71a8c3c7392157053cf68467ccc8c121ffbf3cf136b5ba9` | factory wasm hash `af5137082cbc06fb19ea246fc060203ef9f1ee652a92468e0990a505a3dc5c23` |
+| Deploy factory v4 | `c608b86947797f0164836be8cab752d9b2e4ff22dfee35cd9e51e03a4d2587a5` | factory v4 above |
+| Create escrow, 100 MANAUSD, 60 second dispute window, timeout split | `a90bbc5761273ebc40cd2579fc4e45f850a55312ee248ff4a8ab7e801dc2acad` | escrow above |
+| Recipient accepts terms | `71b481d65666cee51e43fd578c79caa1976cece7d3252d75b6f13840b2987119` | state Accepted |
+| Sender deposits 100 | `4c85a6f02ce4b0312aded714eafad019c47bef5be83b33456ea982e6533d0d25` | state Funded, balance 100 |
+| Recipient opens dispute, no referee votes | `77eff6daabb322f534f681a447f7625f265409d727ee32e5fbe88d8372f5cdfc` | state Disputed, dispute clock started |
+| Timeout settlement triggered by deployer after deadline | `cc5f732824646e782ca15eda916a0bfdb70c1eb26faaa81a80ea9a15dcda7fa5` | paid recipient 500000000 (50), sender 50 back, final balance 0 |

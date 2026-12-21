@@ -1,0 +1,419 @@
+{
+  "steps": {
+    "issuer_set_flags": "349fe37c2b2c62e39646a9eea3ed94ec013cbf045140dfbf9d84aae1c5544465",
+    "trustline_sender": "2d3a8c52a869635b309d4f35a7671212531a90d80de445875053a6a4868120f4",
+    "trustline_recipient": "210a74c9ea1c2424fdaf3fa94e3997eeecdfffeb62b04e57520eb6342e44bf5a",
+    "issue_manausd_to_sender": "b0e629565c479957a9009f866dad7bda91ddcac8259f277eac2cefbdd808beb0",
+    "deploy_sac": "18e4f4f61739d8bcb77bace3ef4b0557a8fc146301dd1c6453c64573624da2f0",
+    "upload_arbiter": {
+      "hash": "0636d6241a97bbd59e13f299c63cb35f2a62904ce9b435a5799b6662352ac848",
+      "hashHex": "05c7c8e46c3da82c0815f4d001884cb3ea03ec223141071dd5027631d8c758b1"
+    },
+    "upload_factory": {
+      "hash": "f25edd60deff82f70a856a8c56272408c7bf61c068d3a5ed61d7cfdb65411090",
+      "hashHex": "6ac38ca8f82d934214685aa15d67a9908e6884b9894e8a04e8d1bb3ee4e423a9"
+    },
+    "deploy_arbiter": "7bcb2b969603cfdae25ae88b02587aa0ced5b91e232c85cd522d098cab4ba9d9",
+    "upload_escrow": {
+      "hash": "a38f83905571dda4a3b210da36eb618e295cc14acbf5c4356c304a6860368a7b",
+      "hashHex": "487f27c9c7ed0f0189b2d043c803cbb1303acc4d5c5f8a7e98ac40c4fdbf517b"
+    },
+    "deploy_factory": "ac0cb7be554ef451c56dd5c269873d288f15ca05c278549a05110da809771fb8",
+    "create_escrow": {
+      "hash": "77c3e481f584af139fc807b12fde6a98d08502bf97ae85b4b69a0df726ee65d6",
+      "retval": "CABKNV7UHNXHRRXUNT4SBW3TE7DYOJNWZAZYZXC5OS2PVH3YOJPU7CCN"
+    },
+    "accept": {
+      "hash": "745424e96502c4aadb1f52c3698f1952606df8decd19be00918de376f9b080fa",
+      "retval": null
+    },
+    "deposit": {
+      "hash": "e568007173f430bbb9931944bf1ef6a341f46d9e1ad063e5545b493bac81bfd0",
+      "retval": null
+    },
+    "clawback_30": {
+      "hash": "17bfcf8eddeada8f9cb0824333e422b60f1464178960de7ade944e9a28490829",
+      "retval": null
+    },
+    "release_refused_shortfall": {
+      "hash": "334b70fa022a8e891de1bb672d18a43762dd4b5605af4ed76068580ac83558d0",
+      "retval": {
+        "code": 1,
+        "paid": "0",
+        "shortfall": "300000000"
+      }
+    },
+    "cure_top_up_30": {
+      "hash": "7fc519234f4a970db65f03000885e2f50c86ab58da0b18a07ae4d7389b3b05ae",
+      "retval": "0"
+    },
+    "release_after_cure": {
+      "hash": "8fbb5ed2fe81ad81aa16014954f21477b8ec1158dfd698f02780a27a535fd51d",
+      "retval": {
+        "code": 0,
+        "paid": "1000000000",
+        "shortfall": "0"
+      }
+    }
+  },
+  "addresses": {
+    "issuer": "GDSAAANA337M2MZ6OGBJHZAACWQHK7ZVPTJH5RZGIZ2NKLNBCGVLLRSO",
+    "sender": "GAEZOF3DCUQVMQOL3V37XIBP6L6UR6P46NVE3LT2IB725AAIIML7A3IJ",
+    "recipient": "GDGC45XWFAS4XUPUIFU5VPABE52XC3DWXVWFLYBHMC6L6OEZDPZSWMSN",
+    "referee1": "GC334CANC7QQ2KMHR3ROSHRTRR6JPZNTK6QTCGWDLHPN46LXSR5FKLZW",
+    "referee2": "GA2ORXRD7ETDRSXZEPWOCUB6GQP36HWVTSEGED637XYC4XEWFHZ23A55",
+    "referee3": "GBSYNHJQZBRJW3WESHUA3TKNMFACMW4TKC3XB6QP7HFHTFJL3QRIN7NC",
+    "deployer": "GA6YN3Y3AJSVAUNTMLZ3EEDYNFZOV7ZSUA54QRO7IDKPU6BCSTROO7BG"
+  },
+  "sac": "CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR",
+  "deploy_arbiter": "CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G",
+  "deadline": 1798457561,
+  "final_get_state": 5,
+  "final_get_balance": "0",
+  "final_get_shortfall": "0",
+  "recipient_manausd_balance": "200.0000000",
+  "v1": {
+    "factory": "CB47BY27XOG7JK6JXQJOASKP6FN4HFEB4ABBSUIK335HC7NY3UGQL5LE",
+    "escrow": "CBCS5XHZUL4VGW4UFBOWTAAZHTHTIXHIUGA4MMUYSBWVAY73ZLPEX55F",
+    "steps": {
+      "issuer_set_flags": "349fe37c2b2c62e39646a9eea3ed94ec013cbf045140dfbf9d84aae1c5544465",
+      "trustline_sender": "2d3a8c52a869635b309d4f35a7671212531a90d80de445875053a6a4868120f4",
+      "trustline_recipient": "210a74c9ea1c2424fdaf3fa94e3997eeecdfffeb62b04e57520eb6342e44bf5a",
+      "issue_manausd_to_sender": "b0e629565c479957a9009f866dad7bda91ddcac8259f277eac2cefbdd808beb0",
+      "deploy_sac": "18e4f4f61739d8bcb77bace3ef4b0557a8fc146301dd1c6453c64573624da2f0",
+      "upload_escrow": {
+        "hash": "283f16df42a8dc38f6e5a2d4f62e24281760676af18c4a25fd346f9a92c40ee5",
+        "hashHex": "e69a474ff5ff98c2efcf9a151915fd4383fa5d644cd3ee8084a8df911d92402f"
+      },
+      "upload_arbiter": {
+        "hash": "0636d6241a97bbd59e13f299c63cb35f2a62904ce9b435a5799b6662352ac848",
+        "hashHex": "05c7c8e46c3da82c0815f4d001884cb3ea03ec223141071dd5027631d8c758b1"
+      },
+      "upload_factory": {
+        "hash": "f25edd60deff82f70a856a8c56272408c7bf61c068d3a5ed61d7cfdb65411090",
+        "hashHex": "6ac38ca8f82d934214685aa15d67a9908e6884b9894e8a04e8d1bb3ee4e423a9"
+      },
+      "deploy_arbiter": "7bcb2b969603cfdae25ae88b02587aa0ced5b91e232c85cd522d098cab4ba9d9",
+      "deploy_factory": "e5e258dce5c724a7d1239cb0b45a5c005859c6bac14c7a50907744858b209662",
+      "create_escrow": {
+        "hash": "4bac12f101989130c02d21dcd78ca981a83b6e627018cdde76cc03999d1e595f",
+        "retval": "CBCS5XHZUL4VGW4UFBOWTAAZHTHTIXHIUGA4MMUYSBWVAY73ZLPEX55F"
+      },
+      "accept": {
+        "hash": "1bff3622e253335309e31c74cb3207ac3b9951d915c154f41dc7f10329b7d89d",
+        "retval": null
+      },
+      "deposit": {
+        "hash": "870a644c7135966bcca4eb40a5704534f75ef18360a24095303d067c453f1f87",
+        "retval": null
+      },
+      "clawback_30": {
+        "hash": "63da8f425049876ea1cb21818f2e973db0c361988b4c4d32a353283427968f92",
+        "retval": null
+      },
+      "release_refused_shortfall": {
+        "hash": "cc14fb527ab5e7e227d2edfc16a09bc552de6ad9984af5990b64998d22c031f5",
+        "retval": {
+          "code": 1,
+          "paid": "0",
+          "shortfall": "300000000"
+        }
+      },
+      "cure_top_up_30": {
+        "hash": "e2cebf83a44c69ee25d56850e10042a4a7a5c0a7499a21696c8681b42aa2fb5e",
+        "retval": "0"
+      },
+      "release_after_cure": {
+        "hash": "dee93dc6c9b9779ccb2f2bced310d4f92ab2b2da879cc72206472cc692fee796",
+        "retval": {
+          "code": 0,
+          "paid": "1000000000",
+          "shortfall": "0"
+        }
+      }
+    }
+  },
+  "deploy_factory": "CC7RAOCC3X7ROUIYSWIFVNHX4L2XM3CAVKEWMD5BDM3ITAHM3HWQHR6W",
+  "escrow": "CABKNV7UHNXHRRXUNT4SBW3TE7DYOJNWZAZYZXC5OS2PVH3YOJPU7CCN",
+  "cctp": {
+    "steps": {
+      "upload_escrow": {
+        "hash": "a243115e59b0216ccb7a65d655414af55ee2f761bc6886a72efd6afc34dca914",
+        "hashHex": "c79aa9cedaa17c2ed7f740da3814e5394fd7020517c4084f7876d6436b672161"
+      },
+      "upload_receptionist": {
+        "hash": "e9b7bc112107dd33a003f87eba7cadb4e018aa389450f30f85ae59ab6cebd722",
+        "hashHex": "98ea6fe811e5fd7ad4f006e2fddd0a0baa0411f318dc3f8082d588451d665aa0"
+      },
+      "upload_factory": {
+        "hash": "6118d3a6aa5aa57a76e77853bce75653e68697edd47b85a05cda65fa981a1eaa",
+        "hashHex": "6ac38ca8f82d934214685aa15d67a9908e6884b9894e8a04e8d1bb3ee4e423a9"
+      },
+      "deploy_receptionist": "1f48dba7db73e88115c43b930b27b6dbe83c792c0d826710bfb04f792128e47e",
+      "deploy_factory": "e345897c5749e46852b1f0c19d47bf8cbf6ad89734c36fabd0973e807e521fcf",
+      "trustline_recipient_usdc": "5c59428375674a0e0df03d3a79890dc64728de655ed1f78aed695e243f8f9a63",
+      "create_escrow": {
+        "hash": "b18ddfd4719b4476fe564ea52f235372242ce580918fe7bcdc8b6067c9374a33",
+        "retval": "CCAXAKOAZAHZX2VV6N6SWBHCQNIUWF3NGJCH5Y67ENCN7MIWUM5HJNXO"
+      },
+      "accept": {
+        "hash": "3376365e7cb8070ed70331c975cab77840cca76616624a07aae37efd91a25ac6",
+        "retval": null
+      },
+      "base_approve": "0x58c61e1a72ce073c75553ff28c764ff14d507b43565464ffa519e0df35022004",
+      "base_burn": "0x6bce16fa785762bf5a786ce39670af90547d15beb03dd04952f27e5b7cd3cbbf",
+      "cctp_receive": {
+        "hash": "dfa09e4ba24ea18c70d78052bfe0b9511fbe5a30ee9791662e8d9d67dad934be",
+        "retval": {
+          "arrived": "100000000",
+          "escrow": "CCAXAKOAZAHZX2VV6N6SWBHCQNIUWF3NGJCH5Y67ENCN7MIWUM5HJNXO",
+          "funding_code": 0,
+          "shortfall": "0"
+        }
+      },
+      "release": {
+        "hash": "58decf334e0af765e561aaa8c367dad647d43c33297ed3d5ab7ed9163496d51c",
+        "retval": {
+          "code": 0,
+          "paid": "100000000",
+          "shortfall": "0"
+        }
+      }
+    },
+    "evmAddress": "0xe855a83c942BbC8349F5BdBbF670dD2BF9a3d3d1",
+    "receptionistSalt": "b6b2368417b03913a22bb607a6c278c8a079be81fe4f2cdac2f3668ead62b17a",
+    "receptionist": "CDC34EJAOKXMR3CBMK6PLC5J5EXYMOU4MNWQ4VPAENKAABCHN3FICPZF",
+    "factory": "CBVM4UUZ3QQDYZT2KNEL47UGJ2NQP77MTG4CKUXBXCDKONIWTPWVFE3W",
+    "escrow": "CCAXAKOAZAHZX2VV6N6SWBHCQNIUWF3NGJCH5Y67ENCN7MIWUM5HJNXO",
+    "baseEthWei": "11998975721997935",
+    "baseUsdc6": "10000000",
+    "message": "0x00000001000000060000001b9829799dafe9397aff57def7232a4aca6f84b1525b05681905b606b60d4c42230000000000000000000000008fe6b999dc680ccfdd5bf7eb0974218be2542daada6f9ee0786c812344d82817ef19b648b4af120f8bd10bf658e6b99eacff24b83de86ac50b47eaf2840fe23e48179551660fd1072fba6f445d4a6bd7af4ab93e000007d0000007d000000001000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e3de86ac50b47eaf2840fe23e48179551660fd1072fba6f445d4a6bd7af4ab93e0000000000000000000000000000000000000000000000000000000000989680000000000000000000000000e855a83c942bbc8349f5bdbbf670dd2bf9a3d3d100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000384344433334454a414f4b584d523343424d4b36504c43354a354558594d4f55344d4e575134565041454e4b41414243484e33464943505a464d414e4143434158414b4f415a41485a58325656364e365357424843514e49555746334e474a434835593637454e434e374d4957554d35484a4e584f",
+    "attestation": "0x9e7ba47e12abcbd4c338e54008594ed1b8a861b9eeaa98d2ba7f9018ff9eb51932f32d3264aa03081e740ad171252dbba0f45ce7557f0a702f54b0c233ddc8211c3731aea3bbf410e34c646da07c1190f8f90f2c5661a18e66047e60058da0d8d135cdc5043982dbf1544dafeaff10624b56e5ea9ee00e09cf9ef2d3a0d5b3827d1b",
+    "final_get_state": 5,
+    "final_get_balance": "0",
+    "final_get_shortfall": "0",
+    "recipient_usdc_balance": "10.0000000",
+    "faucet": {
+      "baseUsdcClaimed": "20",
+      "baseEthClaimed": "0.012",
+      "baseEthTx": "0xfce3b87b1cf93c797b4d398d1330e1ca304e5b8c2394fccd8493e2b2967452fc",
+      "verifiedBeforeBurn": {
+        "ethWei": "12000000000000000",
+        "usdc6": "20000000",
+        "recipientStellarUsdc": "0.0000000"
+      }
+    },
+    "amounts": {
+      "burnedBaseUsdc": "10",
+      "arrivedStellarUsdc": "10",
+      "releasedUsdc": "10"
+    }
+  },
+  "sweep": {
+    "steps": {
+      "upload_escrow_v3": {
+        "hash": "c4d108393a327a561ad9b16f7cef5a7ff66c3cdd730052b04c7a47843629dcee",
+        "hashHex": "9bfc3d47fb68572c1d3bb88f74acb0a2b5a81f08aacdaf702ec8993d14f00baa"
+      },
+      "deploy_factory_v3": "e2b868f1c5fa6bf1d556d70a4702ec0db4048c33363423b445441321ffa1e5f5",
+      "create_escrow": {
+        "hash": "69b2ccff57054f215b401acdf02357c0182d3092d279bc9e724efd4a50861df9",
+        "retval": "CCMXKUJJ6GDNNEIKKPJZ6UOD2GID5BJZRH4UXINLBANN7HX7Q5256QTI"
+      },
+      "accept": {
+        "hash": "210c1767029aa3942a4f9e23b719e97b4720fc95bb9837c625adc701485d3330",
+        "retval": null
+      },
+      "deposit_100": {
+        "hash": "656cf07f311cb7f950c1a2620aa9cb421c4bada9c141f5074eea2bfeadd70947",
+        "retval": null
+      },
+      "extra_25_mistake": {
+        "hash": "da6533aa5b29bfd32c2e6dad431f590de9fcc31c7471fe5a1c9abd6ec44409bf",
+        "retval": null
+      },
+      "sweep_extra_by_deployer": {
+        "hash": "1be6e57aeb6870a1bc138046d78a6301b0da86ae1f689877f8dacc506913a4dd",
+        "retval": "250000000"
+      },
+      "release_100": {
+        "hash": "acb9d8d0fdf226a91eb601a2394581d86104c05ae2ccaf6effa2e972217c67fb",
+        "retval": {
+          "code": 0,
+          "paid": "1000000000",
+          "shortfall": "0"
+        }
+      }
+    },
+    "factory": "CCHBP6NROOVZJTWDK3W6TKRQI5UDMF6XN3QY22BQ6UZANIVCJV662QHS",
+    "escrow": "CCMXKUJJ6GDNNEIKKPJZ6UOD2GID5BJZRH4UXINLBANN7HX7Q5256QTI",
+    "sender_before_extra": "9640.0000000",
+    "sender_before_sweep": "9615.0000000",
+    "sender_after_sweep": "9640.0000000",
+    "recipient_before_release": "200.0000000",
+    "recipient_after_release": "300.0000000",
+    "final_state": 5,
+    "final_balance": "0",
+    "final_surplus": "0"
+  },
+  "panel": {
+    "steps": {
+      "create_escrow": {
+        "hash": "45df6c7e5ed75135723c38640c6a277615a078ddd13255efc57a08b9bcdb732b",
+        "retval": "CBS2SPSDXSYGOIX25YZJYWAE5STA4SUTB6FXECILMGB7GGKPQDNAMCIB"
+      },
+      "accept": {
+        "hash": "16d76ea2f3ca6736d57474c6a4e4cfd6a59fe80853f0a547a2709c02b682922a",
+        "retval": null
+      },
+      "deposit_100": {
+        "hash": "bd289d6819d30272f830c4ebd67faa4f6186c5093c5952b1fb8f29b4af5b081c",
+        "retval": null
+      },
+      "dispute": {
+        "hash": "02f856a017bf56ed7ce4c4d23703bde5b320c890d18567a9805326042139d69f",
+        "retval": null
+      },
+      "vote1_referee1_split_60_40": {
+        "hash": "1d489d343b2c2760b03820cb24496521337d095620b733f3b65eb09775f27b3a",
+        "retval": false
+      },
+      "vote2_referee2_split_60_40": {
+        "hash": "a0346afbeec341cc5c4d4a09f16c4d01fc66c7f74bad4c0a64e2bda0d5aa92d8",
+        "retval": true
+      },
+      "payout_execution": {
+        "hash": "a0346afbeec341cc5c4d4a09f16c4d01fc66c7f74bad4c0a64e2bda0d5aa92d8",
+        "retval": true,
+        "note": "second matching vote executes decision and pays 60 recipient, 40 sender in same transaction"
+      }
+    },
+    "factory": "CCHBP6NROOVZJTWDK3W6TKRQI5UDMF6XN3QY22BQ6UZANIVCJV662QHS",
+    "arbiter": "CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G",
+    "sender_before": "9640.0000000",
+    "recipient_before": "300.0000000",
+    "escrow": "CBS2SPSDXSYGOIX25YZJYWAE5STA4SUTB6FXECILMGB7GGKPQDNAMCIB",
+    "sender_after_deposit": "9540.0000000",
+    "sender_after": "9580.0000000",
+    "recipient_after": "360.0000000",
+    "final_state": 7,
+    "final_balance": "0",
+    "final_surplus": "0"
+  },
+  "timeout": {
+    "steps": {
+      "upload_escrow_v4": {
+        "hash": "8f27808b581b25d2ebfda6ba6f24e79a72e44579b52d014167fadca5e7822c7c",
+        "retval": {
+          "0": 131,
+          "1": 101,
+          "2": 100,
+          "3": 49,
+          "4": 77,
+          "5": 116,
+          "6": 123,
+          "7": 249,
+          "8": 17,
+          "9": 195,
+          "10": 234,
+          "11": 13,
+          "12": 188,
+          "13": 116,
+          "14": 134,
+          "15": 220,
+          "16": 11,
+          "17": 140,
+          "18": 86,
+          "19": 138,
+          "20": 207,
+          "21": 20,
+          "22": 87,
+          "23": 76,
+          "24": 19,
+          "25": 68,
+          "26": 18,
+          "27": 74,
+          "28": 80,
+          "29": 53,
+          "30": 209,
+          "31": 151
+        },
+        "hashHex": "836564314d747bf911c3ea0dbc7486dc0b8c568acf14574c1344124a5035d197"
+      },
+      "upload_factory_v4": {
+        "hash": "c094996c8e87b564a71a8c3c7392157053cf68467ccc8c121ffbf3cf136b5ba9",
+        "retval": {
+          "0": 175,
+          "1": 81,
+          "2": 55,
+          "3": 8,
+          "4": 44,
+          "5": 188,
+          "6": 6,
+          "7": 251,
+          "8": 25,
+          "9": 234,
+          "10": 36,
+          "11": 111,
+          "12": 192,
+          "13": 96,
+          "14": 32,
+          "15": 62,
+          "16": 249,
+          "17": 241,
+          "18": 238,
+          "19": 101,
+          "20": 42,
+          "21": 146,
+          "22": 70,
+          "23": 142,
+          "24": 9,
+          "25": 144,
+          "26": 165,
+          "27": 5,
+          "28": 163,
+          "29": 220,
+          "30": 92,
+          "31": 35
+        },
+        "hashHex": "af5137082cbc06fb19ea246fc060203ef9f1ee652a92468e0990a505a3dc5c23"
+      },
+      "deploy_factory_v4": {
+        "hash": "c608b86947797f0164836be8cab752d9b2e4ff22dfee35cd9e51e03a4d2587a5",
+        "retval": "CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4"
+      },
+      "create_escrow": {
+        "hash": "a90bbc5761273ebc40cd2579fc4e45f850a55312ee248ff4a8ab7e801dc2acad",
+        "retval": "CBMIS33P3FTNAFHIUU5GSDVES2VSSF7U2N6II3K5AR6HZ4ESE5V7VAYS"
+      },
+      "accept": {
+        "hash": "71b481d65666cee51e43fd578c79caa1976cece7d3252d75b6f13840b2987119",
+        "retval": null
+      },
+      "deposit_100": {
+        "hash": "4c85a6f02ce4b0312aded714eafad019c47bef5be83b33456ea982e6533d0d25",
+        "retval": null
+      },
+      "dispute_no_votes": {
+        "hash": "77eff6daabb322f534f681a447f7625f265409d727ee32e5fbe88d8372f5cdfc",
+        "retval": null
+      },
+      "expire_dispute_by_deployer": {
+        "hash": "cc5f732824646e782ca15eda916a0bfdb70c1eb26faaa81a80ea9a15dcda7fa5",
+        "retval": "500000000"
+      }
+    },
+    "arbiter": "CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G",
+    "factory": "CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4",
+    "sender_before": "9580.0000000",
+    "recipient_before": "360.0000000",
+    "escrow": "CBMIS33P3FTNAFHIUU5GSDVES2VSSF7U2N6II3K5AR6HZ4ESE5V7VAYS",
+    "sender_after_deposit": "9480.0000000",
+    "dispute_deadline": 1797857406,
+    "sender_after": "9530.0000000",
+    "recipient_after": "410.0000000",
+    "final_state": 7,
+    "final_balance": "0",
+    "final_surplus": "0"
+  }
+}

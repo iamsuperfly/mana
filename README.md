@@ -18,16 +18,16 @@ Built for **Stellar Hacks: Full Orbit**
 
 ## Table of contents
 
-- Overview
-- How a deal works
-- Contracts
-- Cross chain funding with CCTP
-- SDK and CLI
-- Run it
-- Judge proof
-- Honest limits
-- Hackathon alignment
-- License
+- [Overview](#overview)
+- [How a deal works](#how-a-deal-works)
+- [Contracts](#contracts)
+- [Cross chain funding with CCTP](#cross-chain-funding-with-cctp)
+- [SDK and CLI](#sdk-and-cli)
+- [Run it](#run-it)
+- [Judge proof](#judge-proof)
+- [Honest limits](#honest-limits)
+- [Hackathon alignment](#hackathon-alignment)
+- [License](#license)
 
 ---
 

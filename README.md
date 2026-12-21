@@ -10,13 +10,14 @@
 
 Built for **Stellar Hacks: Full Orbit**
 
-### [GitHub](https://github.com/iamsuperfly/mana) · [Testnet proof](TESTNET.md) · [SDK](sdk/README.md) · [Contracts](contracts)
+### [Live app](https://mana-escrow.vercel.app) · [GitHub](https://github.com/iamsuperfly/mana) · [Testnet proof](TESTNET.md) · [SDK](sdk/README.md) · [Contracts](contracts)
 
 ---
 
 ## Table of contents
 
 - [Overview](#overview)
+- [Judge path](#judge-path)
 - [How a deal works](#how-a-deal-works)
 - [Contracts](#contracts)
 - [Cross chain funding with CCTP](#cross-chain-funding-with-cctp)
@@ -45,6 +46,20 @@ Proof on Stellar testnet, full hashes in [TESTNET.md](TESTNET.md):
 Any Stellar asset works. The asset is a creation parameter: pass the Stellar Asset Contract address of the asset you want to escrow. Nothing in the contract logic is tied to MANAUSD. Judges can test with other assets, and the test suite includes a second asset with no clawback flag covering deposit, dispute split and release.
 
 The clawback and cure path applies to clawback enabled assets. MANAUSD is our test money only, issued by us on testnet so the clawback step can be shown honestly. It is not a stablecoin launch and makes no claim to be one. Only its issuer, us, can claw it back, which is exactly why it is the demo asset.
+
+---
+
+## Judge path
+
+Open the live app: https://mana-escrow.vercel.app
+
+1. Create test wallet. The wallet is funded with 1,000 MANAUSD and 4 test USDC while the pool lasts. No wallet connect and no account.
+2. Open New escrow. Create recipient wallet, or paste a recipient address. Pick MANAUSD for the clawback demo or USDC for a normal escrow, set the amount, cure window, dispute window, and timeout rule, then create the escrow.
+3. Open the deal. A recipient in the same browser switches to Recipient and accepts. A recipient on another phone opens Mana, sees the deal under Waiting for you, and accepts or rejects it there. No deal link.
+4. Switch to Sender and deposit. The deal locks and the escrow balance shows on the deal screen.
+5. Release for the normal path, or run the clawback demo on MANAUSD: simulate issuer clawback, try release and see the exact shortfall refusal with 0 paid, cure the shortfall, then release the full amount.
+6. For a dispute, open dispute on a locked deal, switch to Referee, vote a recipient share with two referees, and read the settlement receipt. A 60 second dispute window shows the silence timeout path.
+7. Check the receipt. Contract addresses and hashes on the deal screen open on Stellar testnet explorer, and the proof panel on the home screen links the recorded flows.
 
 ---
 
@@ -110,7 +125,9 @@ Status: proven end to end on testnet on 21 Dec 2026. 10 USDC burned on Base Sepo
 
 ## Quick start
 
-Browser page is static only. Vercel serves the `web/` folder, root directory is this repo, output directory is `web`, clean URLs are on, and there are no Vercel serverless functions, no cron, and no polling server. The browser talks directly to Stellar testnet RPC and Friendbot. Test wallets and deal addresses live in browser local storage, first paint is real content, and chain state refreshes behind it. Issuer funding of 1,000 MANAUSD will run through a Supabase Edge Function, so judging traffic does not touch Vercel CPU.
+Live app: https://mana-escrow.vercel.app
+
+Browser page is static only. Vercel serves the `web/` folder, root directory is this repo, output directory is `web`, clean URLs are on, and there are no Vercel serverless functions, no cron, and no polling server. The browser talks directly to Stellar testnet RPC and Friendbot. Test wallets and deal addresses live in browser local storage, first paint is real content, and chain state refreshes behind it. Issuer funding of 1,000 MANAUSD, the 4 test USDC pool claim, the clawback demo, and referee votes run through a Supabase Edge Function, so judging traffic does not touch Vercel CPU.
 
 Contracts need Rust 1.91 or higher, the `wasm32v1-none` target, and Stellar CLI 30 or higher. Setup guide: https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup
 
@@ -194,6 +211,7 @@ Every flow below ran live on Stellar testnet on 21 Dec 2026. Full record in [TES
 | SDK only | Create, accept, deposit 1 MANAUSD, release paid full through JavaScript SDK | Release `0b7a7f351e180eb79d4767f15f17aa0618412e8ca5fd9ed82de5cbccc04f63d4` |
 | Waiting deals | Fresh sender created 100 and 50 MANAUSD deals, factory scan found both waiting for recipient address, recipient accepted one and rejected the other, deposit on rejected deal blocked | Accept `d1799c5ed81390f5c714d612e02d5011ac012871d0289bb5d0be31fe02410e9a`, reject `b2c12de9b814376087bb5a47112c7b1ded692c01847b21dd4fba3dcf4a04a08e` |
 | Dispute, panel, timeout, sweep in app | Extra 25 swept back to sender, dispute opened, referees 1 and 2 voted recipient 60 percent through the server vote action, settled 60 and 40, referees 0. Second deal 60 second window, referees silent, timeout split 50 and 50 | Sweep `0e6c3dc42f44f3d8c4454e9188f9c937d42bff5dc8b601b65d3ed4dd177531ba`, settle `b46ccb88da9f06cb8de018697d6e0ae8f4b07811000b63fa7e84bc6e9424ff22`, timeout `eed54a0607f393ed9a79c42083968eb7b0e0558772af510477a464b9f3bf35eb` |
+| USDC pool | Pool reached 36 test USDC, existing sender and recipient wallets funded 4 each, fresh wallet claimed 4 and a second claim for the same address was refused, 25 USDC remained in the pool at proof time. Wallet creation now claims 4 test USDC for sender and recipient while the pool lasts, one claim per address | Sender claim `f16a0fb8d127f764fc75af10ec20de0a7f40cf5a323b9af97e8cbed6c7be0a22`, recipient claim `94746b90b8d46a552805c4e4c1933d90f03bdea93947eefbc7e4a4a81a2df47f` |
 
 Tests: 35 contract tests pass, 0 failed. SDK unit tests: 4 pass, 0 failed.
 
@@ -206,7 +224,7 @@ Tests: 35 contract tests pass, 0 failed. SDK unit tests: 4 pass, 0 failed.
 - The asset must be a Stellar classic asset used through its Stellar Asset Contract, because release checks `authorized` on the SAC. Any such asset works; the clawback path only triggers for clawback enabled assets.
 - Referees are trusted by both sides who chose them. The contract limits what they can do, it cannot make them honest. It does stop them holding money hostage by silence: an undecided dispute settles by the timeout rule in the terms once the dispute deadline passes, proven live on testnet with no votes at all, hashes in [TESTNET.md](TESTNET.md).
 - Nothing stays stuck by design: surplus above the locked amount, post settlement remainders, and mistaken other assets all sweep back to the sender. The one exception is issuer power: if the issuer freezes the escrow or the sender, transfers fail until the freeze lifts. That is the issuer control Mana cannot override, stated above.
-- No frontend yet. Contracts and testnet proof first, browser test wallet next.
+- Browser test wallet keys live in browser local storage on the judge device. That is a testnet judge path, not custody for real money. The USDC pool is small test money and can run out, then the Circle faucet route on the home screen applies.
 - CCTP funding is proven end to end on testnet with real Base Sepolia burn, Circle attestation, Stellar mint and release hashes in [TESTNET.md](TESTNET.md). Unit tests also cover short arrival, over arrival, wrong escrow and replay with a mock forwarder.
 - Cure window and dispute window bounds are both 60 seconds to 30 days. The cure demo used 1 hour, the silence timeout proof used 60 seconds.
 

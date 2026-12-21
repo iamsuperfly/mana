@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mana, Clawback Aware Escrow on Stellar</title>
 <meta name="description" content="Mana is an escrow for regulated Stellar assets that cannot release money the issuer already clawed back.">
-<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=14"></head>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=15"></head>
 <body>
 <main id="app">
 <section id="welcome" class="welcome">
@@ -41,7 +41,7 @@
 <div class="panel get-usdc"><h3>Get test USDC</h3>
 <p class="muted">4 test USDC is included when you create sender and recipient wallets, while the pool lasts. One claim per wallet address. Pool empty or need more: Circle faucet, select Stellar testnet, paste your sender address, request USDC, then refresh your balance here. This page cannot mint USDC.</p>
 <p class="muted">Testnet USDC has clawback off, so it cannot be clawed back. The clawback demo runs on MANAUSD only.</p>
-<div class="about-links"><button class="ghost" id="claim-pool" type="button">Claim 4 test USDC from pool</button><button class="ghost" id="get-usdc-copy" type="button">Copy sender address</button><a class="ghost" href="https://faucet.circle.com" target="_blank" rel="noopener">Open Circle faucet</a><button class="ghost" id="get-usdc-refresh" type="button">Refresh balance</button></div>
+<p class="muted" id="pool-included" hidden>4 test USDC included.</p><div class="about-links"><button class="ghost" id="claim-pool" type="button">Claim 4 test USDC from pool</button><button class="ghost" id="get-usdc-copy" type="button">Copy sender address</button><a class="ghost" href="https://faucet.circle.com" target="_blank" rel="noopener">Open Circle faucet</a><button class="ghost" id="get-usdc-refresh" type="button">Refresh balance</button></div>
 <p id="get-usdc-status" class="status" role="status"></p></div>
 <div class="panel proof" id="proof-panel"><h3>Proof on Stellar testnet</h3>
 <p>Clawback cure release <a class="xlink" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/8fbb5ed2fe81ad81aa16014954f21477b8ec1158dfd698f02780a27a535fd51d"><code>8fbb5ed2fe81ad81aa16014954f21477b8ec1158dfd698f02780a27a535fd51d</code></a></p>
@@ -148,5 +148,5 @@
 </section>
 <div id="picker-backdrop" class="picker-backdrop" hidden></div>
 </main>
-<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=14"></script>
+<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=15"></script>
 </body></html>

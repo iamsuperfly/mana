@@ -114,12 +114,19 @@ async function scanDeals(){
  scanning=false;
 }
 const fmtWindow=secs=>{secs=Number(secs);if(secs>=86400)return Math.round(secs/86400)+" day"+(secs>=172800?"s":"");if(secs>=3600)return Math.round(secs/3600)+" hour"+(secs>=7200?"s":"");return Math.max(1,Math.round(secs/60))+" minutes"};
+function renderPoolClaim(){
+ if(!wallet)return;
+ const included=Number(wallet.usdcBalance||0)>=4||wallet.poolClaimed===true||!!wallet.poolHash;
+ $("claim-pool").hidden=included;
+ $("pool-included").hidden=!included;
+}
 function showHome(){
  $("welcome").hidden=true;$("shell").hidden=false;
  $("copy").textContent=short(wallet.publicKey)+"  Copy address";
  renderSettings();
  if(wallet.balance)$("balance").textContent=fmtBal(wallet.balance);
  $("balance-usdc").textContent=fmtBal(wallet.usdcBalance);
+ renderPoolClaim();
  $("usdc-trustline-note").hidden=wallet.hasUsdcTrustline!==false;
  if(recipientWallet&&recipientWallet.publicKey){$("recipient").value=recipientWallet.publicKey;$("recipient-status").textContent="Recipient wallet ready, funded 1,000 MANAUSD and 4 test USDC while pool lasts, USDC trustline added."}
  $("fund-note").hidden=localStorage.getItem("mana-funded-seen")==="1";
@@ -138,6 +145,7 @@ async function refresh(){
   $("balance").textContent=fmtBal(wallet.balance);
   $("balance-usdc").textContent=fmtBal(wallet.usdcBalance);
   $("usdc-trustline-note").hidden=wallet.hasUsdcTrustline;
+  renderPoolClaim();
   renderSettings();
  }catch{}
 }
@@ -164,7 +172,7 @@ async function fundWallet(kp,onStep,claimUsdc=false){
  if(!res.ok)throw new Error(data.error||"Test money funding failed.");
  let pool=null,poolError=null;
  if(claimUsdc){onStep&&onStep("pool");try{pool=await claimPool(kp.publicKey())}catch(e){poolError=e.message||"USDC pool claim failed."}}
- return {hash:data.hash||null,poolHash:pool&&pool.hash||null,poolError};
+ return {hash:data.hash||null,poolHash:pool&&pool.hash||null,poolAlready:!!(pool&&pool.already),poolError};
 }
 async function create(){
  const btn=$("create");btn.disabled=true;$("welcome").classList.add("creating");$("progress").hidden=false;
@@ -174,7 +182,7 @@ async function create(){
   wallet={publicKey:kp.publicKey(),secret:kp.secret(),balance:"1000",usdcBalance:"0",hasUsdcTrustline:true};save();step("wallet","done");
   const stages=["friendbot","trustline","fund","pool"];let i=0;
   const funded=await fundWallet(kp,s=>{step(s,"active");$("status").textContent={friendbot:"Funding test XLM...",trustline:"Adding MANAUSD and USDC to your wallet...",fund:"Sending 1,000 MANAUSD test money...",pool:"Sending 4 test USDC from the pool..."}[s];if(i>0)step(stages[i-1],"done");i++},true);
-  wallet.fundingHash=funded.hash;wallet.poolHash=funded.poolHash;wallet.poolError=funded.poolError;
+  wallet.fundingHash=funded.hash;wallet.poolHash=funded.poolHash;wallet.poolError=funded.poolError;wallet.poolClaimed=!!(funded.poolHash||funded.poolAlready);
   if(funded.poolHash)wallet.usdcBalance="4";
   step("pool","done");save();$("status").textContent=funded.poolError?"Wallet ready. "+funded.poolError:"Wallet ready.";showHome();
   if(funded.poolError)$("get-usdc-status").textContent=funded.poolError;
@@ -228,7 +236,7 @@ async function addUsdcTrustline(btn,statusEl){
 $("add-usdc-home").addEventListener("click",e=>addUsdcTrustline(e.currentTarget,$("get-usdc-status")));
 $("add-usdc-settings").addEventListener("click",e=>addUsdcTrustline(e.currentTarget,$("settings-status")));
 $("get-usdc-copy").addEventListener("click",e=>{if(wallet)copyText(wallet.publicKey,e.currentTarget)});
-$("claim-pool").addEventListener("click",async e=>{const b=e.currentTarget;if(!wallet)return;b.disabled=true;b.textContent="Claiming 4 test USDC...";try{const data=await claimPool(wallet.publicKey);$("get-usdc-status").textContent=data.already?"This wallet already has at least 4 USDC.":"4 test USDC sent from the pool. Hash "+data.hash;await refresh()}catch(err){$("get-usdc-status").textContent=err.message||"USDC pool claim failed."}b.disabled=false;b.textContent="Claim 4 test USDC from pool"});
+$("claim-pool").addEventListener("click",async e=>{const b=e.currentTarget;if(!wallet)return;b.disabled=true;b.textContent="Claiming 4 test USDC...";try{const data=await claimPool(wallet.publicKey);wallet.poolClaimed=true;if(data.hash)wallet.poolHash=data.hash;save();$("get-usdc-status").textContent=data.already?"4 test USDC included.":"4 test USDC sent from the pool. Hash "+data.hash;await refresh()}catch(err){if(/already/i.test(err.message||"")){wallet.poolClaimed=true;save();$("get-usdc-status").textContent="4 test USDC included."}else $("get-usdc-status").textContent=err.message||"USDC pool claim failed."}renderPoolClaim();b.disabled=false;b.textContent="Claim 4 test USDC from pool"});
 $("get-usdc-refresh").addEventListener("click",async e=>{const b=e.currentTarget;b.textContent="Refreshing...";await refresh();b.textContent="Refresh balance";$("get-usdc-status").textContent="USDC balance: "+fmtBal(wallet.usdcBalance)+" USDC."});
 
 $("create-recipient").addEventListener("click",async()=>{
@@ -237,7 +245,7 @@ $("create-recipient").addEventListener("click",async()=>{
   $("recipient-status").textContent="Creating recipient wallet, adding MANAUSD and USDC trustlines, funding 1,000 MANAUSD and 4 test USDC...";
   const kp=StellarSdk.Keypair.random();
   recipientWallet={publicKey:kp.publicKey(),secret:kp.secret(),balance:"1000",usdcBalance:"0",hasUsdcTrustline:true};save();
-  const funded=await fundWallet(kp,null,true);recipientWallet.fundingHash=funded.hash;recipientWallet.poolHash=funded.poolHash;recipientWallet.poolError=funded.poolError;if(funded.poolHash)recipientWallet.usdcBalance="4";save();
+  const funded=await fundWallet(kp,null,true);recipientWallet.fundingHash=funded.hash;recipientWallet.poolHash=funded.poolHash;recipientWallet.poolError=funded.poolError;recipientWallet.poolClaimed=!!(funded.poolHash||funded.poolAlready);if(funded.poolHash)recipientWallet.usdcBalance="4";save();
   $("recipient").value=kp.publicKey();
   $("recipient-status").textContent="Recipient wallet ready, funded 1,000 MANAUSD and 4 test USDC while pool lasts, USDC trustline added. Address filled in.";
   renderSettings();summary();

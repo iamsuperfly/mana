@@ -68,11 +68,12 @@ function loadOrCreateEvm() {
 }
 const evm = loadOrCreateEvm();
 if (state.cctp.evmAddress && state.cctp.evmAddress.toLowerCase() !== evm.address.toLowerCase()) {
-  throw new Error(
+  console.error(
     "testnet-state.json belongs to a different EVM key (our recorded proof run). " +
       "For a fresh run, move testnet-state.json aside and run scripts/testnet.mjs first, then run this again. " +
       "Nothing was changed."
   );
+  process.exit(1);
 }
 state.cctp.evmAddress = evm.address;
 save();

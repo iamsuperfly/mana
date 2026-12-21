@@ -70,11 +70,12 @@ const state = loadState();
 if (state.addresses) {
   const mismatch = ROLES.filter((r) => state.addresses[r] && state.addresses[r] !== keys[r].publicKey);
   if (mismatch.length) {
-    throw new Error(
+    console.error(
       "testnet-state.json belongs to a different set of keys (our recorded proof run). " +
         "For a fresh run, move testnet-state.json aside first, then run again. " +
         "Nothing was changed."
     );
+    process.exit(1);
   }
 }
 state.addresses = Object.fromEntries(ROLES.map((r) => [r, keys[r].publicKey]));

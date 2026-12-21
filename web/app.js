@@ -36,6 +36,7 @@ function showHome(){
  $("settings-addr").textContent=wallet.publicKey;
  if(wallet.balance)$("balance").textContent=Number(wallet.balance).toLocaleString();
  if(recipientWallet&&recipientWallet.publicKey){$("recipient").value=recipientWallet.publicKey;$("recipient-status").textContent="Recipient wallet ready, funded 1,000 MANAUSD."}
+ $("fund-note").hidden=localStorage.getItem("mana-funded-seen")==="1";
  renderDeals();summary();refresh();
 }
 async function refresh(){
@@ -43,11 +44,9 @@ async function refresh(){
  try{
   const acct=await server.loadAccount(wallet.publicKey);
   const m=acct.balances.find(b=>b.asset_code==="MANAUSD"&&b.asset_issuer===ISSUER);
-  const x=acct.balances.find(b=>b.asset_type==="native");
-  wallet.balance=m?m.balance:"0";save();
+    wallet.balance=m?m.balance:"0";save();
   $("balance").textContent=Number(wallet.balance).toLocaleString(undefined,{maximumFractionDigits:7});
-  if(x)$("xlm").textContent=Number(x.balance).toFixed(2)+" test XLM for fees.";
- }catch{$("fund-note").textContent="Wallet saved in this browser. Balance refresh will retry."}
+ }catch{}
 }
 function step(name,state){document.querySelectorAll("#steps li").forEach(li=>{if(li.dataset.step===name)li.className=state})}
 async function fundWallet(kp,onStep){
@@ -66,7 +65,7 @@ async function fundWallet(kp,onStep){
  return data.hash||null;
 }
 async function create(){
- const btn=$("create");btn.disabled=true;$("steps").hidden=false;
+ const btn=$("create");btn.disabled=true;$("welcome").classList.add("creating");$("progress").hidden=false;
  try{
   step("wallet","active");$("status").textContent="Creating your test wallet...";
   const kp=StellarSdk.Keypair.random();
@@ -74,11 +73,12 @@ async function create(){
   const stages=["friendbot","trustline","fund"];let i=0;
   wallet.fundingHash=await fundWallet(kp,s=>{step(s,"active");$("status").textContent={friendbot:"Funding test XLM...",trustline:"Adding MANAUSD to your wallet...",fund:"Sending 1,000 MANAUSD test money..."}[s];if(i>0)step(stages[i-1],"done");i++});
   step("fund","done");save();$("status").textContent="Wallet ready.";showHome();
- }catch(e){$("status").textContent=e.message||"Something failed. Try again.";btn.disabled=false}
+ }catch(e){$("status").textContent=e.message||"Something failed. Try again.";btn.disabled=false;$("welcome").classList.remove("creating")}
 }
 $("create").addEventListener("click",create);
 $("copy").addEventListener("click",async()=>{await navigator.clipboard.writeText(wallet.publicKey);$("copy").textContent="Address copied"});
 $("refresh").addEventListener("click",refresh);
+$("fund-dismiss").addEventListener("click",()=>{localStorage.setItem("mana-funded-seen","1");$("fund-note").hidden=true});
 
 $("create-recipient").addEventListener("click",async()=>{
  const btn=$("create-recipient");btn.disabled=true;
@@ -162,3 +162,5 @@ $("new-form").addEventListener("submit",async e=>{
  btn.disabled=false;
 });
 if(wallet&&wallet.publicKey)showHome();
+
+$("amount").addEventListener("wheel",e=>{if(document.activeElement===e.target)e.target.blur()},{passive:true});

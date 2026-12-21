@@ -12,9 +12,9 @@ main{min-height:100svh;max-width:1120px;margin:auto;padding:28px 20px}
 h1{font-size:clamp(46px,9.5vw,92px);line-height:1.04;font-weight:800;letter-spacing:-.015em;margin:0;color:#fff}
 h1 .grad{background:linear-gradient(92deg,#ff6a00 0%,#ffa02e 48%,#ffd98a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead{color:#a8a29a;font-size:clamp(17px,3.4vw,23px);line-height:1.45;margin:24px 0 30px;font-weight:450}
-.primary{display:flex;align-items:center;justify-content:space-between;gap:24px;width:min(680px,92vw);background:linear-gradient(92deg,#ff7a00,#ff9500 55%,#ffa51f);color:#140900;border:0;border-radius:999px;padding:26px 38px;font-size:clamp(20px,4vw,27px);font-weight:650;cursor:pointer;box-shadow:0 0 34px rgba(255,122,0,.5),0 14px 44px rgba(255,106,0,.28);transition:transform .15s ease,box-shadow .15s ease}
-.primary:hover{transform:translateY(-1px);box-shadow:0 0 48px rgba(255,122,0,.65),0 18px 52px rgba(255,106,0,.34)}
-.primary .arrow{font-weight:500}
+.primary{display:block;width:min(360px,80vw);margin:0 auto;background:#ef6200;color:#180a00;border:0;border-radius:20px;padding:20px 28px;text-align:center;font-size:clamp(19px,3.6vw,23px);font-weight:700;letter-spacing:.01em;cursor:pointer;box-shadow:0 10px 26px rgba(239,98,0,.30);transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
+.primary:hover{transform:translateY(-1px);background:#f56d08;box-shadow:0 12px 30px rgba(239,98,0,.36)}
+.primary:active{transform:translateY(0);box-shadow:0 6px 18px rgba(239,98,0,.30)}
 .primary:disabled{opacity:.6;cursor:wait}
 .test-pill{margin:20px 0 0;border:1px solid #33302c;background:rgba(255,255,255,.03);color:#e8e2d9;border-radius:999px;padding:12px 26px;font-size:17px}
 .test-pill .gear{color:#ff9500;margin-right:8px}
@@ -40,7 +40,7 @@ h1 .grad{background:linear-gradient(92deg,#ff6a00 0%,#ffa02e 48%,#ffd98a 100%);-
   .logo{width:min(52vw,215px)}
   .brand-sub{margin-bottom:22px}
   h1{font-size:clamp(40px,12vw,54px)}
-  .primary{padding:24px 32px}
+  .primary{width:min(290px,78vw);padding:19px 24px}
   .balance-card{padding:24px}.actions{gap:10px}.actions button,.actions a{padding:16px 4px}
 }
 @media(min-width:900px){

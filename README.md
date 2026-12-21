@@ -72,14 +72,28 @@ One contract per deal is the isolation guarantee. A clawback against one escrow 
 
 ## Contracts
 
-| Contract | Code | What it does | Testnet address |
-|---|---|---|---|
-| Escrow | [contracts/escrow/src/lib.rs](contracts/escrow/src/lib.rs) | One instance per deal. States: Proposed, Accepted, Funded, Cure, Disputed, Released, Refunded, Settled, Cancelled. | Example deal `CBMIS33P3FTNAFHIUU5GSDVES2VSSF7U2N6II3K5AR6HZ4ESE5V7VAYS` |
-| Arbiter | [contracts/arbiter/src/lib.rs](contracts/arbiter/src/lib.rs) | Three referee panel, two matching votes execute on the escrow. Holds no money. | `CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G` |
-| Factory | [contracts/factory/src/lib.rs](contracts/factory/src/lib.rs) | Deploys a fresh escrow per deal and records escrow addresses. | `CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4` |
-| Receptionist | [contracts/receptionist/src/lib.rs](contracts/receptionist/src/lib.rs) | Finishes CCTP delivery into a named escrow, short arrival enters cure. | `CDC34EJAOKXMR3CBMK6PLC5J5EXYMOU4MNWQ4VPAENKAABCHN3FICPZF` |
+**Escrow**, [contracts/escrow/src/lib.rs](contracts/escrow/src/lib.rs)
+One instance per deal. States: Proposed, Accepted, Funded, Cure, Disputed, Released, Refunded, Settled, Cancelled.
+Example deal address:
+`CBMIS33P3FTNAFHIUU5GSDVES2VSSF7U2N6II3K5AR6HZ4ESE5V7VAYS`
 
-MANAUSD test asset SAC: `CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR`
+**Arbiter**, [contracts/arbiter/src/lib.rs](contracts/arbiter/src/lib.rs)
+Three referee panel, two matching votes execute on the escrow. Holds no money.
+Testnet address:
+`CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G`
+
+**Factory**, [contracts/factory/src/lib.rs](contracts/factory/src/lib.rs)
+Deploys a fresh escrow per deal and records escrow addresses.
+Testnet address:
+`CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4`
+
+**Receptionist**, [contracts/receptionist/src/lib.rs](contracts/receptionist/src/lib.rs)
+Finishes CCTP delivery into a named escrow, short arrival enters cure.
+Testnet address:
+`CDC34EJAOKXMR3CBMK6PLC5J5EXYMOU4MNWQ4VPAENKAABCHN3FICPZF`
+
+MANAUSD test asset SAC:
+`CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR`
 
 Token calls use the Stellar Asset Contract interface: `balance`, `transfer`, `authorized`, `clawback`. Docs: https://developers.stellar.org/docs/build/guides/tokens/stellar-asset-contract
 

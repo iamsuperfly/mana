@@ -1,26 +1,40 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mana, Clawback Aware Escrow on Stellar</title>
-  <meta name="description" content="Mana is an escrow for regulated Stellar assets that cannot release money the issuer already clawed back.">
-  <link rel="icon" href="logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mana, Clawback Aware Escrow on Stellar</title>
+<meta name="description" content="Mana is an escrow for regulated Stellar assets that cannot release money the issuer already clawed back.">
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"></head>
 <body>
-  <main class="shell">
-    <img class="logo" src="logo.svg" alt="Mana logo" width="96" height="96">
-    <h1>Mana</h1>
-    <p class="lead">Escrow that cannot pay clawed back money.</p>
-    <p class="note">Build in progress. The browser test wallet is being built next.</p>
-    <button type="button" disabled>Create test wallet</button>
-    <p class="small">One wallet path. Test money included when the page opens.</p>
-    <nav aria-label="Mana links">
-      <a href="https://github.com/iamsuperfly/mana">GitHub</a>
-      <a href="https://github.com/iamsuperfly/mana/blob/main/TESTNET.md">Testnet proof</a>
-      <a href="https://github.com/iamsuperfly/mana/tree/main/contracts">Contracts</a>
-    </nav>
-  </main>
-</body>
-</html>
+<main id="app">
+<section id="welcome" class="welcome">
+<img class="logo" src="logo.svg" alt="Mana logo">
+<p class="brand">Mana</p>
+<h1>Escrow that cannot pay clawed back money.</h1>
+<p class="lead">Create a test wallet, get 1,000 MANAUSD test money, and try escrow on Stellar testnet.</p>
+<button id="create" class="primary">Create test wallet</button>
+<p id="status" class="status" role="status"></p>
+<ol id="steps" class="steps" hidden>
+<li data-step="wallet">Creating wallet</li>
+<li data-step="friendbot">Funding test XLM</li>
+<li data-step="trustline">Adding MANAUSD</li>
+<li data-step="fund">Sending 1,000 MANAUSD</li>
+</ol>
+</section>
+<section id="home" class="home" hidden>
+<header><img class="logo small" src="logo.svg" alt="Mana logo"><span>Mana</span><span class="net">Stellar testnet</span></header>
+<div class="balance-card">
+<p class="label">Balance</p>
+<p class="balance"><span id="balance">0</span> <small>MANAUSD</small></p>
+<p class="sub">Test money. <span id="xlm"></span></p>
+<button id="copy" class="addr" title="Copy wallet address"></button>
+</div>
+<nav class="actions">
+<button disabled><span class="round">+</span>New escrow<small>Next step</small></button>
+<button disabled><span class="round">=</span>My deals<small>Next step</small></button>
+<a href="https://github.com/iamsuperfly/mana/blob/main/TESTNET.md"><span class="round">#</span>Proof<small>Hashes</small></a>
+</nav>
+<div class="panel"><h2>Wallet ready</h2><p id="fund-note">Your test wallet is funded and saved in this browser.</p>
+<button id="refresh" class="ghost">Refresh balance</button></div>
+</section>
+</main>
+<script src="vendor/stellar-sdk.min.js"></script><script src="app.js"></script>
+</body></html>

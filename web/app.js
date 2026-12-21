@@ -6,6 +6,17 @@ const FUND_URL="https://regcmnrlrohjnwquatgd.supabase.co/functions/v1/mana-fund"
 const FACTORY="CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4";
 const ARBITER="CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G";
 const SAC="CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR";
+const USDC_ISSUER="GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
+const USDC_SAC="CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
+const USDC_ASSET=new StellarSdk.Asset("USDC",USDC_ISSUER);
+const ASSETS={
+ MANAUSD:{code:"MANAUSD",issuer:ISSUER,sac:SAC,defaultAmount:"100",note:"MANAUSD has clawback on. The issuer can claw money back, and Mana gives the deal a cure path."},
+ USDC:{code:"USDC",issuer:USDC_ISSUER,sac:USDC_SAC,defaultAmount:"1",note:"Testnet USDC has clawback off, so it cannot be clawed back. Escrow, dispute, timeout and sweep still work. The clawback demo runs on MANAUSD only. Get test USDC from the Circle faucet on the home screen."}
+};
+let pickedAsset="MANAUSD";
+const dealAsset=d=>ASSETS[d&&d.assetCode]||ASSETS.MANAUSD;
+const assetBalance=code=>code==="USDC"?(wallet&&wallet.usdcBalance||"0"):(wallet&&wallet.balance||"0");
+const fmtBal=v=>Number(v||0).toLocaleString(undefined,{maximumFractionDigits:7});
 const RECEPTIONIST="CDC34EJAOKXMR3CBMK6PLC5J5EXYMOU4MNWQ4VPAENKAABCHN3FICPZF";
 const server=new StellarSdk.Horizon.Server(HORIZON);
 const rpc=new StellarSdk.rpc.Server("https://soroban-testnet.stellar.org");
@@ -29,7 +40,9 @@ function renderSettings(){
  const hasRecipient=!!(recipientWallet&&recipientWallet.publicKey);
  $("settings-recipient-row").hidden=!hasRecipient;
  if(hasRecipient)$("settings-recipient").textContent=short(recipientWallet.publicKey);
- if(wallet.balance)$("settings-balance").textContent=Number(wallet.balance).toLocaleString(undefined,{maximumFractionDigits:7});
+ if(wallet.balance)$("settings-balance").textContent=fmtBal(wallet.balance);
+ $("settings-balance-usdc").textContent=fmtBal(wallet.usdcBalance);
+ $("settings-usdc-trustline-row").hidden=wallet.hasUsdcTrustline!==false;
  $("settings-deals-count").textContent=String(deals.length);
 }
 function showView(name){
@@ -41,12 +54,12 @@ document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",(
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.go)));
 // role switcher handled in deal detail below
 
-function dealHtml(d,i){return `<article class="deal"><div><strong>${d.amount} MANAUSD</strong><span class="state">${d.state==="Funded"?"Locked":(d.state||"Proposed")}</span><p>Recipient address <span class="mono">${short(d.recipient)}</span> <button class="ghost copy-chip" type="button" data-copy="${d.recipient}">Copy</button></p><p>Escrow contract address <span class="mono">${short(d.escrow)}</span> <button class="ghost copy-chip" type="button" data-copy="${d.escrow}">Copy</button></p><button class="ghost open-deal" data-deal="${i}">Open deal</button></div></article>`}
+function dealHtml(d,i){return `<article class="deal"><div><strong>${d.amount} ${dealAsset(d).code}</strong><span class="state">${d.state==="Funded"?"Locked":(d.state||"Proposed")}</span><p>Recipient address <span class="mono">${short(d.recipient)}</span> <button class="ghost copy-chip" type="button" data-copy="${d.recipient}">Copy</button></p><p>Escrow contract address <span class="mono">${short(d.escrow)}</span> <button class="ghost copy-chip" type="button" data-copy="${d.escrow}">Copy</button></p><button class="ghost open-deal" data-deal="${i}">Open deal</button></div></article>`}
 function renderDeals(){
  const empty=`<div class="empty"><h3>No deals yet</h3><p>Create your first escrow. Recipient accepts before money locks.</p><button class="primary small-btn" onclick="document.querySelector('[data-view=new]').click()">New escrow</button></div>`;
  const html=deals.length?deals.map((d,i)=>dealHtml(d,i)).join(""):empty;
  $("deals-list").innerHTML=html;$("deals-list-2").innerHTML=html;
- $("activity-list").innerHTML=deals.length?deals.map(d=>`<p>Deal created ${d.amount} MANAUSD<br><code>${d.hash}</code>${d.acceptHash?`<br>Recipient accepted<br><code>${d.acceptHash}</code>`:""}${d.depositHash?`<br>Sender deposited, money locked<br><code>${d.depositHash}</code>`:""}</p>`).join(""):`<p class="muted">No activity yet.</p>`;
+ $("activity-list").innerHTML=deals.length?deals.map(d=>`<p>Deal created ${d.amount} ${dealAsset(d).code}<br><code>${d.hash}</code>${d.acceptHash?`<br>Recipient accepted<br><code>${d.acceptHash}</code>`:""}${d.depositHash?`<br>Sender deposited, money locked<br><code>${d.depositHash}</code>`:""}</p>`).join(""):`<p class="muted">No activity yet.</p>`;
  renderSettings();
  document.querySelectorAll(".open-deal").forEach(b=>b.addEventListener("click",()=>openDeal(Number(b.dataset.deal))));
 }
@@ -54,8 +67,10 @@ function showHome(){
  $("welcome").hidden=true;$("shell").hidden=false;
  $("copy").textContent=short(wallet.publicKey)+"  Copy address";
  renderSettings();
- if(wallet.balance)$("balance").textContent=Number(wallet.balance).toLocaleString();
- if(recipientWallet&&recipientWallet.publicKey){$("recipient").value=recipientWallet.publicKey;$("recipient-status").textContent="Recipient wallet ready, funded 1,000 MANAUSD."}
+ if(wallet.balance)$("balance").textContent=fmtBal(wallet.balance);
+ $("balance-usdc").textContent=fmtBal(wallet.usdcBalance);
+ $("usdc-trustline-note").hidden=wallet.hasUsdcTrustline!==false;
+ if(recipientWallet&&recipientWallet.publicKey){$("recipient").value=recipientWallet.publicKey;$("recipient-status").textContent="Recipient wallet ready, funded 1,000 MANAUSD, USDC trustline added."}
  $("fund-note").hidden=localStorage.getItem("mana-funded-seen")==="1";
  renderDeals();summary();refresh();
 }
@@ -64,8 +79,14 @@ async function refresh(){
  try{
   const acct=await server.loadAccount(wallet.publicKey);
   const m=acct.balances.find(b=>b.asset_code==="MANAUSD"&&b.asset_issuer===ISSUER);
-    wallet.balance=m?m.balance:"0";save();
-  $("balance").textContent=Number(wallet.balance).toLocaleString(undefined,{maximumFractionDigits:7});
+  const u=acct.balances.find(b=>b.asset_code==="USDC"&&b.asset_issuer===USDC_ISSUER);
+  wallet.balance=m?m.balance:"0";
+  wallet.usdcBalance=u?u.balance:"0";
+  wallet.hasUsdcTrustline=!!u;
+  save();
+  $("balance").textContent=fmtBal(wallet.balance);
+  $("balance-usdc").textContent=fmtBal(wallet.usdcBalance);
+  $("usdc-trustline-note").hidden=wallet.hasUsdcTrustline;
   renderSettings();
  }catch{}
 }
@@ -77,7 +98,8 @@ async function fundWallet(kp,onStep){
  onStep&&onStep("trustline");
  const acct=await server.loadAccount(kp.publicKey());
  const tx=new StellarSdk.TransactionBuilder(acct,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
-  .addOperation(StellarSdk.Operation.changeTrust({asset:ASSET})).setTimeout(60).build();
+  .addOperation(StellarSdk.Operation.changeTrust({asset:ASSET}))
+  .addOperation(StellarSdk.Operation.changeTrust({asset:USDC_ASSET})).setTimeout(60).build();
  tx.sign(kp);await server.submitTransaction(tx);
  onStep&&onStep("fund");
  const res=await fetch(FUND_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({address:kp.publicKey()})});
@@ -90,9 +112,9 @@ async function create(){
  try{
   step("wallet","active");$("status").textContent="Creating your test wallet...";
   const kp=StellarSdk.Keypair.random();
-  wallet={publicKey:kp.publicKey(),secret:kp.secret(),balance:"1000"};save();step("wallet","done");
+  wallet={publicKey:kp.publicKey(),secret:kp.secret(),balance:"1000",usdcBalance:"0",hasUsdcTrustline:true};save();step("wallet","done");
   const stages=["friendbot","trustline","fund"];let i=0;
-  wallet.fundingHash=await fundWallet(kp,s=>{step(s,"active");$("status").textContent={friendbot:"Funding test XLM...",trustline:"Adding MANAUSD to your wallet...",fund:"Sending 1,000 MANAUSD test money..."}[s];if(i>0)step(stages[i-1],"done");i++});
+  wallet.fundingHash=await fundWallet(kp,s=>{step(s,"active");$("status").textContent={friendbot:"Funding test XLM...",trustline:"Adding MANAUSD and USDC to your wallet...",fund:"Sending 1,000 MANAUSD test money..."}[s];if(i>0)step(stages[i-1],"done");i++});
   step("fund","done");save();$("status").textContent="Wallet ready.";showHome();
  }catch(e){$("status").textContent=e.message||"Something failed. Try again.";btn.disabled=false;$("welcome").classList.remove("creating")}
 }
@@ -128,15 +150,33 @@ $("reset-wallet").addEventListener("click",e=>{
 });
 $("fund-dismiss").addEventListener("click",()=>{localStorage.setItem("mana-funded-seen","1");$("fund-note").hidden=true});
 
+async function addUsdcTrustline(btn,statusEl){
+ if(!wallet)return; btn.disabled=true; const old=btn.textContent; btn.textContent="Adding USDC trustline...";
+ try{
+  const kp=StellarSdk.Keypair.fromSecret(wallet.secret);
+  const acct=await server.loadAccount(kp.publicKey());
+  const tx=new StellarSdk.TransactionBuilder(acct,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
+   .addOperation(StellarSdk.Operation.changeTrust({asset:USDC_ASSET})).setTimeout(60).build();
+  tx.sign(kp); await server.submitTransaction(tx);
+  wallet.hasUsdcTrustline=true; save(); await refresh();
+  if(statusEl)statusEl.textContent="USDC trustline added. You can now receive and deposit test USDC.";
+ }catch(e){ if(statusEl)statusEl.textContent=e.message||"Adding USDC trustline failed. Try again."; }
+ btn.disabled=false; btn.textContent=old;
+}
+$("add-usdc-home").addEventListener("click",e=>addUsdcTrustline(e.currentTarget,$("get-usdc-status")));
+$("add-usdc-settings").addEventListener("click",e=>addUsdcTrustline(e.currentTarget,$("settings-status")));
+$("get-usdc-copy").addEventListener("click",e=>{if(wallet)copyText(wallet.publicKey,e.currentTarget)});
+$("get-usdc-refresh").addEventListener("click",async e=>{const b=e.currentTarget;b.textContent="Refreshing...";await refresh();b.textContent="Refresh balance";$("get-usdc-status").textContent="USDC balance: "+fmtBal(wallet.usdcBalance)+" USDC."});
+
 $("create-recipient").addEventListener("click",async()=>{
  const btn=$("create-recipient");btn.disabled=true;
  try{
-  $("recipient-status").textContent="Creating recipient wallet and funding 1,000 MANAUSD...";
+  $("recipient-status").textContent="Creating recipient wallet, adding MANAUSD and USDC trustlines, funding 1,000 MANAUSD...";
   const kp=StellarSdk.Keypair.random();
-  recipientWallet={publicKey:kp.publicKey(),secret:kp.secret(),balance:"1000"};save();
+  recipientWallet={publicKey:kp.publicKey(),secret:kp.secret(),balance:"1000",usdcBalance:"0",hasUsdcTrustline:true};save();
   recipientWallet.fundingHash=await fundWallet(kp);save();
   $("recipient").value=kp.publicKey();
-  $("recipient-status").textContent="Recipient wallet ready, funded 1,000 MANAUSD. Address filled in.";
+  $("recipient-status").textContent="Recipient wallet ready, funded 1,000 MANAUSD, USDC trustline added. Address filled in.";
   renderSettings();summary();
  }catch(e){$("recipient-status").textContent=e.message||"Recipient wallet failed. Try again."}
  btn.disabled=false;
@@ -144,16 +184,28 @@ $("create-recipient").addEventListener("click",async()=>{
 
 const timeoutNames=["Refund sender","Release recipient","Split 50/50"];
 function summary(){
- const r=$("recipient").value.trim(),amt=$("amount").value||"0";
+ const r=$("recipient").value.trim(),amt=$("amount").value||"0",asset=ASSETS[pickedAsset];
+ const bal=Number(assetBalance(asset.code)),amtNum=Number(amt);
+ const balLine=isNaN(amtNum)?"":(amtNum>bal?`Your ${asset.code} balance is ${fmtBal(bal)}. Deposit will be blocked until you hold at least ${amt} ${asset.code}.`:`Your ${asset.code} balance is ${fmtBal(bal)}. Enough to deposit.`);
  $("summary").innerHTML=`<p><span>Sender address</span><strong>${wallet?short(wallet.publicKey):""}</strong></p>
  <p><span>Recipient address</span><strong>${r?short(r):"Not set"}</strong></p>
- <p><span>Amount</span><strong>${amt} MANAUSD</strong></p>
+ <p><span>Asset</span><strong>${asset.code}</strong></p>
+ <p><span>Amount</span><strong>${amt} ${asset.code}</strong></p>
  <p><span>Cure window</span><strong>${$("cure").selectedOptions[0].textContent}</strong></p>
  <p><span>Dispute window</span><strong>${$("dispute").selectedOptions[0].textContent}</strong></p>
- <p><span>Referees silent</span><strong>${timeoutNames[Number($("timeout-rule").value)]}</strong></p>`;
+ <p><span>Referees silent</span><strong>${timeoutNames[Number($("timeout-rule").value)]}</strong></p>
+ <p><span>Your balance</span><strong>${balLine}</strong></p>`;
 }
 ["recipient","amount","cure","dispute","timeout-rule"].forEach(id=>$(id).addEventListener("input",summary));
 
+document.querySelectorAll(".asset-option").forEach(b=>b.addEventListener("click",()=>{
+ pickedAsset=b.dataset.asset;
+ document.querySelectorAll(".asset-option").forEach(x=>{const on=x.dataset.asset===pickedAsset;x.classList.toggle("active",on);x.setAttribute("aria-checked",on?"true":"false")});
+ $("amount-label").textContent="Amount in "+pickedAsset;
+ $("amount").value=ASSETS[pickedAsset].defaultAmount;
+ $("asset-note").textContent=ASSETS[pickedAsset].note;
+ summary();
+}));
 function parseUnits(v){const [w,f=""]=String(v).trim().split(".");if(!/^\d+$/.test(w)||!/^\d*$/.test(f)||f.length>7)throw new Error("Amount is not valid.");return BigInt(w)*10000000n+BigInt(f.padEnd(7,"0")||"0")}
 async function invoke(contractId,method,args,kp,onStage){
  const account=await rpc.getAccount(kp.publicKey());
@@ -191,11 +243,12 @@ $("new-form").addEventListener("submit",async e=>{
   if(recipient===wallet.publicKey)throw new Error("Recipient address must be different from sender address.");
   const amount=$("amount").value,units=parseUnits(amount);
   if(units<=0n)throw new Error("Amount must be above zero.");
-  $("new-status").textContent="Creating escrow on Stellar testnet...";
+  const asset=ASSETS[pickedAsset];
+  $("new-status").textContent="Creating "+asset.code+" escrow on Stellar testnet...";
   const addr=a=>StellarSdk.nativeToScVal(a,{type:"address"});
   const salt=crypto.getRandomValues(new Uint8Array(32));
   const out=await invoke(FACTORY,"create_escrow",[
-   addr(wallet.publicKey),addr(recipient),addr(ARBITER),addr(SAC),
+   addr(wallet.publicKey),addr(recipient),addr(ARBITER),addr(asset.sac),
    StellarSdk.nativeToScVal(units,{type:"i128"}),
    StellarSdk.nativeToScVal(BigInt($("cure").value),{type:"u64"}),
    StellarSdk.nativeToScVal(BigInt(Math.floor(Date.now()/1000)+7*86400),{type:"u64"}),
@@ -204,9 +257,10 @@ $("new-form").addEventListener("submit",async e=>{
    StellarSdk.nativeToScVal(Number($("timeout-rule").value),{type:"u32"}),
    StellarSdk.xdr.ScVal.scvBytes(salt)
   ],StellarSdk.Keypair.fromSecret(wallet.secret));
-  const deal={escrow:String(out.value),hash:out.hash,recipient,sender:wallet.publicKey,amount,state:"Proposed",cure:$("cure").selectedOptions[0].textContent,dispute:$("dispute").selectedOptions[0].textContent,timeoutRule:timeoutNames[Number($("timeout-rule").value)],createdAt:Date.now()};
+  const deal={escrow:String(out.value),hash:out.hash,recipient,sender:wallet.publicKey,amount,assetCode:asset.code,assetIssuer:asset.issuer,assetContract:asset.sac,state:"Proposed",cure:$("cure").selectedOptions[0].textContent,dispute:$("dispute").selectedOptions[0].textContent,timeoutRule:timeoutNames[Number($("timeout-rule").value)],createdAt:Date.now()};
   deals.unshift(deal);save();renderDeals();
   $("success-escrow").textContent=deal.escrow;$("success-hash").textContent=deal.hash;
+  $("success-deal").textContent=deal.amount+" "+deal.assetCode+" to recipient "+short(deal.recipient);
   $("new-status").textContent="";showView("success");
  }catch(err){$("new-status").textContent=err.message||"Create escrow failed. Try again."}
  btn.disabled=false;
@@ -234,16 +288,17 @@ function renderDeal(){
  const d=deals[currentDeal]; if(!d)return;
  document.querySelectorAll("#view-deal .role").forEach(b=>b.classList.toggle("active",b.dataset.role===currentRole));
  $("role-note").textContent={sender:"Viewing as Sender. You proposed the terms and deposit after recipient accepts.",recipient:"Viewing as Recipient. You accept the terms before sender can deposit.",referee:"Viewing as Referee. Read only in this step. Referees vote only if a dispute opens."}[currentRole];
- $("deal-amount").textContent=d.amount;
+ const asset=dealAsset(d);
+ $("deal-amount").textContent=d.amount; $("deal-asset").textContent=asset.code;
  const shown=d.state==="Funded"?"Locked":(d.state||"Proposed");
  $("deal-state").textContent=shown;
  const order=["Proposed","Accepted","Funded"]; const idx=Math.max(0,order.indexOf(d.state||"Proposed"));
  document.querySelectorAll("#deal-steps li").forEach((li,j)=>{li.className=j<idx?"done":(j===idx?"active":"")});
- $("deal-escrow-balance").textContent=(d.escrowBalance|| (d.state==="Funded"?d.amount:"0"))+" MANAUSD";
- $("deal-sender-balance").textContent=(wallet.balance?Number(wallet.balance).toLocaleString(undefined,{maximumFractionDigits:7}):"1,000")+" MANAUSD";
+ $("deal-escrow-balance").textContent=(d.escrowBalance|| (d.state==="Funded"?d.amount:"0"))+" "+asset.code;
+ $("deal-sender-balance").textContent=fmtBal(assetBalance(asset.code))+" "+asset.code;
  const terms=[
   ["Sender address",d.sender||wallet.publicKey],["Recipient address",d.recipient],
-  ["Escrow contract address",d.escrow],["Amount",d.amount+" MANAUSD"],
+  ["Escrow contract address",d.escrow],["Asset",asset.code],["Asset contract address",asset.sac],["Asset issuer address",asset.issuer],["Amount",d.amount+" "+asset.code],
   ["Cure window",d.cure||"1 day"],["Dispute window",d.dispute||"1 day"],
   ["If referees stay silent",d.timeoutRule||"Split 50/50"],
   ["Referee 1 address",REFEREES[0]],["Referee 2 address",REFEREES[1]],["Referee 3 address",REFEREES[2]],
@@ -255,9 +310,9 @@ function renderDeal(){
   action=hasRecipientKey?`<button id="accept-btn" class="primary form-btn">Accept terms</button><p class="muted">Accepting signs on Stellar testnet with recipient wallet. No money moves yet.</p>`
    :`<button class="primary form-btn" disabled>Accept terms</button><p class="muted">Recipient wallet is not in this browser, so this page cannot sign for recipient.</p>`;
  }else if(currentRole==="sender"&&d.state==="Proposed"){
-  action=`<button class="primary form-btn" disabled>Deposit ${d.amount} MANAUSD</button><p class="muted">Waiting for recipient to accept. Deposit is locked until recipient accepts the terms.</p>`;
+  action=`<button class="primary form-btn" disabled>Deposit ${d.amount} ${asset.code}</button><p class="muted">Waiting for recipient to accept. Deposit is locked until recipient accepts the terms.</p>`;
  }else if(currentRole==="sender"&&d.state==="Accepted"){
-  action=`<button id="deposit-btn" class="primary form-btn">Deposit ${d.amount} MANAUSD</button><p class="muted">Recipient accepted. Deposit locks the money in the escrow contract.</p>`;
+  action=`<button id="deposit-btn" class="primary form-btn">Deposit ${d.amount} ${asset.code}</button><p class="muted">Recipient accepted. Deposit locks the money in the escrow contract.</p>`;
  }else if(d.state==="Funded"){
   action=`<p class="locked-note">Money locked in escrow. Release and dispute come next.</p>`;
  }else if(currentRole==="referee"){
@@ -296,7 +351,13 @@ async function acceptDeal(){
 async function depositDeal(){
  const d=deals[currentDeal]; const btn=$("deposit-btn"); btn.disabled=true;
  try{
-  dealStage("sign","Sender depositing "+d.amount+" MANAUSD...");
+  const asset=dealAsset(d);
+  await refresh();
+  if(Number(assetBalance(asset.code))<Number(d.amount)){
+   dealStage("sign","Deposit blocked. Your "+asset.code+" balance is "+fmtBal(assetBalance(asset.code))+", this deal needs "+d.amount+" "+asset.code+"."+(asset.code==="USDC"?" Get test USDC from the Circle faucet on the home screen, select Stellar testnet, then refresh balance.":""));
+   btn.disabled=false; return;
+  }
+  dealStage("sign","Sender depositing "+d.amount+" "+asset.code+"...");
   const out=await invoke(d.escrow,"deposit",[],StellarSdk.Keypair.fromSecret(wallet.secret),s=>dealStage(s,{sign:"Signing deposit...",send:"Sending deposit to Stellar testnet...",confirm:"Confirming deposit..."}[s]));
   d.depositHash=out.hash; d.state="Funded"; d.escrowBalance=d.amount; save();
   dealStage("done","Deposit confirmed. Money locked in escrow.");

@@ -182,3 +182,17 @@ img,input,select,button{max-width:100%}
  .set-row{gap:12px}
  .set-row .ghost{padding:9px 14px}
 }
+
+/* USDC support: asset picker, balances, get test USDC */
+.balance-usdc{font-size:clamp(26px,3vw,38px);font-weight:800;margin:2px 0 6px;color:#fff7ea}
+.balance-usdc small{font-size:.45em;color:#f2c894}
+.get-usdc .status{color:#f2c894}
+.asset-picker{display:grid;gap:10px}
+.picker-label{font-weight:700}
+.asset-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.asset-option{background:#0d0d12;color:#cfc6b8;border:1px solid #33333f;border-radius:16px;padding:16px;text-align:left;font:inherit;cursor:pointer;display:grid;gap:6px}
+.asset-option strong{font-size:18px;color:#fff}
+.asset-option small{color:#a99f91;line-height:1.45}
+.asset-option.active{border-color:#ef6200;background:#2a180c;box-shadow:0 0 0 1px #ef6200 inset}
+.asset-option.active strong{color:#ffb15e}
+@media(max-width:820px){.asset-options{grid-template-columns:1fr 1fr}.asset-option{padding:14px}.balance-usdc{font-size:28px}}

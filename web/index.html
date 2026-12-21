@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mana, Clawback Aware Escrow on Stellar</title>
 <meta name="description" content="Mana is an escrow for regulated Stellar assets that cannot release money the issuer already clawed back.">
-<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=7"></head>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=8"></head>
 <body>
 <main id="app">
 <section id="welcome" class="welcome">
@@ -14,7 +14,7 @@
 <button id="create" class="primary">Create test wallet</button>
 <p class="test-pill"><span class="gear" aria-hidden="true">&#9881;</span> Stellar testnet &middot; Test money included</p>
 <div id="progress" class="progress-card" hidden><p id="status" class="status" role="status"></p>
-<ol id="steps" class="steps"><li data-step="wallet">Creating wallet</li><li data-step="friendbot">Funding test XLM</li><li data-step="trustline">Adding MANAUSD</li><li data-step="fund">Sending 1,000 MANAUSD</li></ol></div>
+<ol id="steps" class="steps"><li data-step="wallet">Creating wallet</li><li data-step="friendbot">Funding test XLM</li><li data-step="trustline">Adding MANAUSD and USDC</li><li data-step="fund">Sending 1,000 MANAUSD</li></ol></div>
 </section>
 
 <section id="shell" class="shell" hidden>
@@ -35,9 +35,14 @@
 <section id="view-home" class="view">
 <header class="page-head"><div><h2>Your money and deals</h2><p>Test money only. Deals are saved in this browser.</p></div><button class="primary small-btn" data-go="new"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New escrow</span></button></header>
 <div class="home-grid">
-<div class="balance-card"><p class="label">Balance</p><p class="balance"><span id="balance">1,000</span> <small>MANAUSD</small></p><p class="sub">Test money only. Fees covered.</p><p class="addr-label">Sender address</p><button id="copy" class="addr" title="Copy wallet address"></button><p><button id="refresh" class="ghost">Refresh balance</button></p><p id="fund-note" class="muted fund-note" hidden>Your test wallet is funded and saved in this browser. <button id="fund-dismiss" class="dismiss" type="button" aria-label="Dismiss">Dismiss</button></p></div>
+<div class="balance-card"><p class="label">Balance</p><p class="balance"><span id="balance">1,000</span> <small>MANAUSD</small></p><p class="balance-usdc"><span id="balance-usdc">0</span> <small>USDC</small></p><p class="sub">Test money only. Fees covered.</p><p id="usdc-trustline-note" hidden><button id="add-usdc-home" class="ghost" type="button">Add USDC trustline</button></p><p class="addr-label">Sender address</p><button id="copy" class="addr" title="Copy wallet address"></button><p><button id="refresh" class="ghost">Refresh balance</button></p><p id="fund-note" class="muted fund-note" hidden>Your test wallet is funded and saved in this browser. <button id="fund-dismiss" class="dismiss" type="button" aria-label="Dismiss">Dismiss</button></p></div>
 <div class="panel deals-panel"><div class="panel-head"><h3>Your deals</h3><button class="ghost" data-go="new"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New escrow</span></button></div><div id="deals-list"></div></div>
 </div>
+<div class="panel get-usdc"><h3>Get test USDC</h3>
+<p class="muted">USDC is Circle test money on Stellar testnet. This page cannot mint it. Get it free from the Circle faucet: open the faucet, select Stellar testnet, paste your sender address, request USDC. Then refresh your balance here.</p>
+<p class="muted">Testnet USDC has clawback off, so it cannot be clawed back. The clawback demo runs on MANAUSD only.</p>
+<div class="about-links"><button class="ghost" id="get-usdc-copy" type="button">Copy sender address</button><a class="ghost" href="https://faucet.circle.com" target="_blank" rel="noopener">Open Circle faucet</a><button class="ghost" id="get-usdc-refresh" type="button">Refresh balance</button></div>
+<p id="get-usdc-status" class="status" role="status"></p></div>
 <div class="panel proof" id="proof-panel"><h3>Proof on Stellar testnet</h3>
 <p>Clawback cure release <code>8fbb5ed2fe81ad81aa16014954f21477b8ec1158dfd698f02780a27a535fd51d</code></p>
 <p>CCTP funding receive <code>dfa09e4ba24ea18c70d78052bfe0b9511fbe5a30ee9791662e8d9d67dad934be</code></p>
@@ -54,7 +59,9 @@
 <div class="panel set-panel"><h3>Wallet</h3>
 <div class="set-row"><div><span>Sender address</span><strong class="mono" id="settings-sender"></strong></div><button class="ghost copy-chip" id="settings-copy-sender" type="button">Copy</button></div>
 <div class="set-row" id="settings-recipient-row" hidden><div><span>Recipient address</span><strong class="mono" id="settings-recipient"></strong></div><button class="ghost copy-chip" id="settings-copy-recipient" type="button">Copy</button></div>
-<div class="set-row"><div><span>Balance</span><strong><span id="settings-balance">1,000</span> MANAUSD</strong></div><button class="ghost copy-chip" id="settings-refresh" type="button">Refresh balance</button></div>
+<div class="set-row"><div><span>MANAUSD balance</span><strong><span id="settings-balance">1,000</span> MANAUSD</strong></div><button class="ghost copy-chip" id="settings-refresh" type="button">Refresh balance</button></div>
+<div class="set-row"><div><span>USDC balance</span><strong><span id="settings-balance-usdc">0</span> USDC</strong></div><a class="ghost copy-chip" href="https://faucet.circle.com" target="_blank" rel="noopener">Get test USDC</a></div>
+<div class="set-row" id="settings-usdc-trustline-row" hidden><div><span>USDC trustline</span><strong>Not added yet. Needed to hold and deposit USDC.</strong></div><button class="ghost copy-chip" id="add-usdc-settings" type="button">Add USDC trustline</button></div>
 <p class="muted">Addresses show short. Copy gives the full address.</p></div>
 <div class="panel set-panel"><h3>Network</h3>
 <div class="set-row"><div><span>Network</span><strong>Stellar testnet</strong></div><span class="net">Stellar testnet</span></div>
@@ -63,7 +70,9 @@
 <div class="set-row"><div><span>Factory contract address</span><strong class="mono">CBEXC3...3R4</strong></div><button class="ghost copy-chip" type="button" data-copy="CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4">Copy</button></div>
 <div class="set-row"><div><span>Arbiter contract address</span><strong class="mono">CBXQ7V...ZSE6G</strong></div><button class="ghost copy-chip" type="button" data-copy="CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G">Copy</button></div>
 <div class="set-row"><div><span>MANAUSD asset contract address</span><strong class="mono">CDSR64...E2RR</strong></div><button class="ghost copy-chip" type="button" data-copy="CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR">Copy</button></div>
+<div class="set-row"><div><span>USDC asset contract address</span><strong class="mono">CBIELT...QDAMA</strong></div><button class="ghost copy-chip" type="button" data-copy="CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA">Copy</button></div>
 <div class="set-row"><div><span>Receptionist contract address</span><strong class="mono">CDC34E...CPZF</strong></div><button class="ghost copy-chip" type="button" data-copy="CDC34EJAOKXMR3CBMK6PLC5J5EXYMOU4MNWQ4VPAENKAABCHN3FICPZF">Copy</button></div>
+<p class="muted">Testnet USDC has clawback off. The clawback demo runs on MANAUSD only.</p>
 <p class="muted">Factory creates one escrow contract per deal. Arbiter counts referee votes and holds no money. Receptionist receives CCTP funding into an escrow.</p></div>
 <div class="panel set-panel"><h3>Saved deals</h3>
 <div class="set-row"><div><span>Deals saved in this browser</span><strong id="settings-deals-count">0</strong></div><button class="ghost copy-chip danger-btn" id="clear-deals" type="button">Clear saved deals</button></div>
@@ -84,7 +93,8 @@
 <label>Recipient address<input id="recipient" required placeholder="G..." autocomplete="off" spellcheck="false"></label>
 <button type="button" id="create-recipient" class="ghost">Create recipient wallet</button>
 <p id="recipient-status" class="muted" role="status"></p>
-<label>Amount in MANAUSD<input id="amount" type="text" inputmode="decimal" pattern="[0-9]*[.]?[0-9]{0,7}" autocomplete="off" value="100" required></label>
+<div class="asset-picker" role="radiogroup" aria-label="Asset"><span class="picker-label">Asset</span><div class="asset-options"><button type="button" class="asset-option active" data-asset="MANAUSD" role="radio" aria-checked="true"><strong>MANAUSD</strong><small>Clawback demo asset. Funded 1,000 free.</small></button><button type="button" class="asset-option" data-asset="USDC" role="radio" aria-checked="false"><strong>USDC</strong><small>Circle test USDC. Clawback off on testnet.</small></button></div><p id="asset-note" class="muted">MANAUSD has clawback on. The issuer can claw money back, and Mana gives the deal a cure path.</p></div>
+<label><span id="amount-label">Amount in MANAUSD</span><input id="amount" type="text" inputmode="decimal" pattern="[0-9]*[.]?[0-9]{0,7}" autocomplete="off" value="100" required></label>
 <label>Cure window<select id="cure"><option value="3600">1 hour</option><option value="86400" selected>1 day</option><option value="604800">7 days</option><option value="2592000">30 days</option></select></label>
 <label>Dispute window<select id="dispute"><option value="3600">1 hour</option><option value="86400" selected>1 day</option><option value="604800">7 days</option><option value="2592000">30 days</option></select></label>
 <label>If referees stay silent<select id="timeout-rule"><option value="0">Refund sender</option><option value="1">Release recipient</option><option value="2" selected>Split 50/50</option></select></label>
@@ -102,6 +112,7 @@
 <section id="view-success" class="view" hidden>
 <div class="panel success"><img class="logo small" src="logo.svg" alt="Mana logo"><h2>Deal created</h2>
 <p>Recipient must accept the terms next. No money has moved yet.</p>
+<p class="addr-label">Deal</p><p id="success-deal"></p>
 <p class="addr-label">Escrow contract address</p><p><code id="success-escrow"></code></p>
 <p class="addr-label">Creation hash</p><p><code id="success-hash"></code></p>
 <div class="role-switch" role="group" aria-label="Viewing as"><button class="role active">Sender</button><button class="role">Recipient</button><button class="role">Referee</button></div>
@@ -114,10 +125,10 @@
 <p id="role-note" class="muted"></p>
 <div class="deal-grid">
 <div class="panel deal-main">
-<p class="label">Amount locked in deal</p><p class="deal-amount"><span id="deal-amount"></span> <small>MANAUSD</small></p>
+<p class="label">Amount locked in deal</p><p class="deal-amount"><span id="deal-amount"></span> <small id="deal-asset">MANAUSD</small></p>
 <p>State <span id="deal-state" class="state"></span></p>
 <ol class="progress-steps" id="deal-steps"><li data-s="Proposed">Proposed</li><li data-s="Accepted">Accepted</li><li data-s="Funded">Locked</li></ol>
-<p>Escrow balance <strong id="deal-escrow-balance">0 MANAUSD</strong></p>
+<p>Escrow balance <strong id="deal-escrow-balance">0</strong></p>
 <p>Sender balance <strong id="deal-sender-balance"></strong></p>
 <div id="deal-action"></div>
 <div id="deal-progress" class="progress-card inline-progress" hidden><p id="deal-status" class="status" role="status"></p><ol class="steps"><li data-dstep="sign">Signing</li><li data-dstep="send">Sending to Stellar testnet</li><li data-dstep="confirm">Confirming</li><li data-dstep="done">Done</li></ol></div>
@@ -133,5 +144,5 @@
 </nav>
 </section>
 </main>
-<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=7"></script>
+<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=8"></script>
 </body></html>

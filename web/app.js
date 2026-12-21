@@ -417,6 +417,7 @@ $("amount").addEventListener("wheel",e=>{if(document.activeElement===e.target)e.
 
 // Step 3 deal detail
 let currentDeal=0, currentRole="sender";
+let votePick={escrow:null,referee:1,pct:60};
 const REFEREES=["GC334CANC7QQ2KMHR3ROSHRTRR6JPZNTK6QTCGWDLHPN46LXSR5FKLZW","GA2ORXRD7ETDRSXZEPWOCUB6GQP36HWVTSEGED637XYC4XEWFHZ23A55","GBSYNHJQZBRJW3WESHUA3TKNMFACMW4TKC3XB6QP7HFHTFJL3QRIN7NC"];
 const stateNames=["Proposed","Accepted","Funded","Cure","Disputed","Released","Refunded","Settled","Cancelled"];
 const fmtUnits=u=>{try{return (Number(BigInt(u))/1e7).toLocaleString(undefined,{maximumFractionDigits:7})}catch{return "0"}};
@@ -602,7 +603,8 @@ document.querySelectorAll("#view-deal .role").forEach(b=>b.classList.toggle("act
   const votes=(d.votes||[]).map(v=>`<div class="vote-line"><span>Referee ${esc(v.referee)} voted</span><strong>Recipient ${esc(v.bps/100)}%, sender ${esc(100-v.bps/100)}%</strong></div>`).join("");
   const banner=`<div class="banner warn">Dispute open. Referee panel decides the split. Two matching votes settle it. Referees get 0.</div>${left!==null&&left>0?`<p>Referees have <span class="countdown" data-deadline="${esc(d.disputeDeadline)}">${esc(fmtCountdown(left))}</span> left to vote.</p>`:`<p>Dispute window closed.</p>`}<p class="muted">If referees stay silent: ${esc(d.timeoutRule||"Split 50/50")}.</p>${votes||`<p class="muted">No votes yet.</p>`}`;
   if(currentRole==="referee"&&left!==null&&left>0){
-   action=`<div class="action-stack">${banner}<h3>Vote the split</h3><p>Recipient gets <strong id="split-recipient">60%</strong>, sender gets back <strong id="split-sender">40%</strong></p><p class="muted" id="split-amounts"></p><input id="split-slider" class="split-slider" type="range" min="0" max="100" step="5" value="60" aria-label="Recipient percent"><div class="referee-row">${[1,2,3].map(n=>`<button type="button" class="referee-pick${n===1?" active":""}" data-referee="${n}">Referee ${n}</button>`).join("")}</div><button id="vote-btn" class="primary form-btn">Vote as referee 1</button><p class="muted">Demo panel: referee keys sign server side on Stellar testnet. Vote again as another referee with the same split to settle.</p></div>`;
+   if(votePick.escrow!==d.escrow)votePick={escrow:d.escrow,referee:1,pct:60};
+   action=`<div class="action-stack">${banner}<h3>Vote the split</h3><p>Recipient gets <strong id="split-recipient">${votePick.pct}%</strong>, sender gets back <strong id="split-sender">${100-votePick.pct}%</strong></p><p class="muted" id="split-amounts"></p><input id="split-slider" class="split-slider" type="range" min="0" max="100" step="5" value="${votePick.pct}" aria-label="Recipient percent"><div class="referee-row">${[1,2,3].map(n=>`<button type="button" class="referee-pick${n===votePick.referee?" active":""}" data-referee="${n}">Referee ${n}</button>`).join("")}</div><button id="vote-btn" class="primary form-btn">Vote as referee ${votePick.referee}, recipient ${votePick.pct}%</button><p class="muted">Demo panel: referee keys sign server side on Stellar testnet. Vote again as another referee with the same split to settle.</p></div>`;
   }else if(left!==null&&left<=0){
    action=`<div class="action-stack">${banner}<button id="expire-btn" class="primary form-btn">Settle by timeout rule, ${esc(d.timeoutRule||"Split 50/50")}</button><p class="muted">Referees stayed silent. Anyone can trigger the agreed rule. Money goes only to sender and recipient.</p></div>`;
   }else{
@@ -655,8 +657,8 @@ document.querySelectorAll("#view-deal .role").forEach(b=>b.classList.toggle("act
  const kb=$("clawback-btn"); if(kb)kb.addEventListener("click",clawbackDemo);
  const ub=$("cure-btn"); if(ub)ub.addEventListener("click",cureDeal);
  const xb=$("dispute-btn"); if(xb)xb.addEventListener("click",openDispute);
- const vb=$("vote-btn"); if(vb){let ref=1;const slider=$("split-slider");
-  const paint=()=>{const pct=Number(slider.value);$("split-recipient").textContent=pct+"%";$("split-sender").textContent=(100-pct)+"%";$("split-amounts").textContent="On "+d.amount+" "+asset.code+": recipient "+unitsText(parseUnits(d.amount)*BigInt(pct)/100n)+" "+asset.code+", sender back "+unitsText(parseUnits(d.amount)*BigInt(100-pct)/100n)+" "+asset.code+", referees 0.";vb.textContent="Vote as referee "+ref+", recipient "+pct+"%"};
+ const vb=$("vote-btn"); if(vb){let ref=votePick.referee;const slider=$("split-slider");
+  const paint=()=>{const pct=Number(slider.value);votePick={escrow:d.escrow,referee:ref,pct};$("split-recipient").textContent=pct+"%";$("split-sender").textContent=(100-pct)+"%";$("split-amounts").textContent="On "+d.amount+" "+asset.code+": recipient "+unitsText(parseUnits(d.amount)*BigInt(pct)/100n)+" "+asset.code+", sender back "+unitsText(parseUnits(d.amount)*BigInt(100-pct)/100n)+" "+asset.code+", referees 0.";vb.textContent="Vote as referee "+ref+", recipient "+pct+"%"};
   slider.addEventListener("input",paint);paint();
   document.querySelectorAll(".referee-pick").forEach(b=>b.addEventListener("click",()=>{ref=Number(b.dataset.referee);document.querySelectorAll(".referee-pick").forEach(x=>x.classList.toggle("active",x===b));paint()}));
   vb.addEventListener("click",()=>voteDeal(ref,Number(slider.value)*100));}

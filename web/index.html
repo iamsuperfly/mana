@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mana, Clawback Aware Escrow on Stellar</title>
 <meta name="description" content="Mana is an escrow for regulated Stellar assets that cannot release money the issuer already clawed back.">
-<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=10"></head>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=12"></head>
 <body>
 <main id="app">
 <section id="welcome" class="welcome">
@@ -33,10 +33,10 @@
 
 <div class="content">
 <section id="view-home" class="view">
-<header class="page-head"><div><h2>Your money and deals</h2><p>Test money only. Deals are saved in this browser.</p></div><button class="primary small-btn" data-go="new"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New escrow</span></button></header>
+<header class="page-head"><div><h2>Your money and deals</h2><p>Test money only. Deals waiting for your address show here.</p></div><button class="primary small-btn" data-go="new"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New escrow</span></button></header>
 <div class="home-grid">
-<div class="balance-card"><p class="label">Balance</p><p class="balance"><span id="balance">1,000</span> <small>MANAUSD</small></p><p class="balance-usdc"><span id="balance-usdc">0</span> <small>USDC</small></p><p class="sub">Test money only. Fees covered.</p><p id="usdc-trustline-note" hidden><button id="add-usdc-home" class="ghost" type="button">Add USDC trustline</button></p><p class="addr-label">Sender address</p><button id="copy" class="addr" title="Copy wallet address"></button><p><button id="refresh" class="ghost">Refresh balance</button></p><p id="fund-note" class="muted fund-note" hidden>Your test wallet is funded and saved in this browser. <button id="fund-dismiss" class="dismiss" type="button" aria-label="Dismiss">Dismiss</button></p></div>
-<div class="panel deals-panel"><div class="panel-head"><h3>Your deals</h3><button class="ghost" data-go="new"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New escrow</span></button></div><div id="deals-list"></div></div>
+<div class="balance-card"><p class="label">Balance</p><p class="balance"><span id="balance">1,000</span> <small>MANAUSD</small></p><p class="balance-usdc"><span id="balance-usdc">0</span> <small>USDC</small></p><p class="sub">Test money only. Fees covered.</p><p id="usdc-trustline-note" hidden><button id="add-usdc-home" class="ghost" type="button">Add USDC trustline</button></p><p class="addr-label">Sender address</p><button id="copy" class="addr" title="Copy wallet address"></button> <a class="ghost copy-chip xlink-chip" id="home-explorer" target="_blank" rel="noopener" href="#">Explorer</a><p><button id="refresh" class="ghost">Refresh balance</button></p><p id="fund-note" class="muted fund-note" hidden>Your test wallet is funded and saved in this browser. <button id="fund-dismiss" class="dismiss" type="button" aria-label="Dismiss">Dismiss</button></p></div>
+<div class="panel deals-panel"><div class="panel-head"><h3>Your deals</h3><button class="ghost" data-go="new"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New escrow</span></button></div><p class="muted scan-status" id="scan-status"></p><div id="deals-list"></div></div>
 </div>
 <div class="panel get-usdc"><h3>Get test USDC</h3>
 <p class="muted">USDC is Circle test money on Stellar testnet. This page cannot mint it. Get it free from the Circle faucet: open the faucet, select Stellar testnet, paste your sender address, request USDC. Then refresh your balance here.</p>
@@ -44,21 +44,21 @@
 <div class="about-links"><button class="ghost" id="get-usdc-copy" type="button">Copy sender address</button><a class="ghost" href="https://faucet.circle.com" target="_blank" rel="noopener">Open Circle faucet</a><button class="ghost" id="get-usdc-refresh" type="button">Refresh balance</button></div>
 <p id="get-usdc-status" class="status" role="status"></p></div>
 <div class="panel proof" id="proof-panel"><h3>Proof on Stellar testnet</h3>
-<p>Clawback cure release <code>8fbb5ed2fe81ad81aa16014954f21477b8ec1158dfd698f02780a27a535fd51d</code></p>
-<p>CCTP funding receive <code>dfa09e4ba24ea18c70d78052bfe0b9511fbe5a30ee9791662e8d9d67dad934be</code></p>
-<p>Referee split payout <code>a0346afbeec341cc5c4d4a09f16c4d01fc66c7f74bad4c0a64e2bda0d5aa92d8</code></p>
-<p>Referee silence timeout <code>cc5f732824646e782ca15eda916a0bfdb70c1eb26faaa81a80ea9a15dcda7fa5</code></p>
+<p>Clawback cure release <a class="xlink" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/8fbb5ed2fe81ad81aa16014954f21477b8ec1158dfd698f02780a27a535fd51d"><code>8fbb5ed2fe81ad81aa16014954f21477b8ec1158dfd698f02780a27a535fd51d</code></a></p>
+<p>CCTP funding receive <a class="xlink" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/dfa09e4ba24ea18c70d78052bfe0b9511fbe5a30ee9791662e8d9d67dad934be"><code>dfa09e4ba24ea18c70d78052bfe0b9511fbe5a30ee9791662e8d9d67dad934be</code></a></p>
+<p>Referee split payout <a class="xlink" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/a0346afbeec341cc5c4d4a09f16c4d01fc66c7f74bad4c0a64e2bda0d5aa92d8"><code>a0346afbeec341cc5c4d4a09f16c4d01fc66c7f74bad4c0a64e2bda0d5aa92d8</code></a></p>
+<p>Referee silence timeout <a class="xlink" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/cc5f732824646e782ca15eda916a0bfdb70c1eb26faaa81a80ea9a15dcda7fa5"><code>cc5f732824646e782ca15eda916a0bfdb70c1eb26faaa81a80ea9a15dcda7fa5</code></a></p>
 <p><a href="https://github.com/iamsuperfly/mana/blob/main/TESTNET.md">Full proof record</a></p></div>
 </section>
 
-<section id="view-deals" class="view" hidden><header class="page-head"><div><h2>Deals</h2><p>Every deal created in this browser.</p></div><button class="primary small-btn" data-go="new"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New escrow</span></button></header><div class="panel"><div id="deals-list-2"></div></div></section>
+<section id="view-deals" class="view" hidden><header class="page-head"><div><h2>Deals</h2><p>Deals waiting for your address show here. No link needed.</p></div><button class="primary small-btn" data-go="new"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New escrow</span></button></header><div class="panel"><p class="muted scan-status" id="scan-status-2"></p><div id="deals-list-2"></div></div></section>
 <section id="view-activity" class="view" hidden><header class="page-head"><div><h2>Activity</h2><p>Creation hashes for your deals.</p></div></header><div class="panel"><div id="activity-list"></div></div></section>
 <section id="view-settings" class="view" hidden>
 <header class="page-head"><div><h2>Settings</h2><p>Wallet saved only in this browser. No account, no login.</p></div></header>
 <div class="settings-grid">
 <div class="panel set-panel"><h3>Wallet</h3>
-<div class="set-row"><div><span>Sender address</span><strong class="mono" id="settings-sender"></strong></div><button class="ghost copy-chip" id="settings-copy-sender" type="button">Copy</button></div>
-<div class="set-row" id="settings-recipient-row" hidden><div><span>Recipient address</span><strong class="mono" id="settings-recipient"></strong></div><button class="ghost copy-chip" id="settings-copy-recipient" type="button">Copy</button></div>
+<div class="set-row"><div><span>Sender address</span><a class="xlink mono" id="settings-sender" target="_blank" rel="noopener" href="#"></a></div><button class="ghost copy-chip" id="settings-copy-sender" type="button">Copy</button></div>
+<div class="set-row" id="settings-recipient-row" hidden><div><span>Recipient address</span><a class="xlink mono" id="settings-recipient" target="_blank" rel="noopener" href="#"></a></div><button class="ghost copy-chip" id="settings-copy-recipient" type="button">Copy</button></div>
 <div class="set-row"><div><span>MANAUSD balance</span><strong><span id="settings-balance">1,000</span> MANAUSD</strong></div><button class="ghost copy-chip" id="settings-refresh" type="button">Refresh balance</button></div>
 <div class="set-row"><div><span>USDC balance</span><strong><span id="settings-balance-usdc">0</span> USDC</strong></div><a class="ghost copy-chip" href="https://faucet.circle.com" target="_blank" rel="noopener">Get test USDC</a></div>
 <div class="set-row" id="settings-usdc-trustline-row" hidden><div><span>USDC trustline</span><strong>Not added yet. Needed to hold and deposit USDC.</strong></div><button class="ghost copy-chip" id="add-usdc-settings" type="button">Add USDC trustline</button></div>
@@ -67,7 +67,7 @@
 <div class="set-row"><div><span>Network</span><strong>Stellar testnet</strong></div><span class="net">Stellar testnet</span></div>
 <p class="muted">Test money only. Do not use with real funds. Fees are covered by test XLM.</p></div>
 <div class="panel set-panel"><h3>Contracts</h3>
-<div class="set-row"><div><span>Factory contract address</span><strong class="mono">CBEXC3...3R4</strong></div><button class="ghost copy-chip" type="button" data-copy="CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4">Copy</button></div>
+<div class="set-row"><div><span>Factory contract address</span><strong class="mono">CCEW4I...JWD</strong></div><button class="ghost copy-chip" type="button" data-copy="CCEW4IIM3IGYJULNEYLB3BA3D4H3JZV7SHG54GKKBOHPEPLDYJL6KJWD">Copy</button></div>
 <div class="set-row"><div><span>Arbiter contract address</span><strong class="mono">CBXQ7V...ZSE6G</strong></div><button class="ghost copy-chip" type="button" data-copy="CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G">Copy</button></div>
 <div class="set-row"><div><span>MANAUSD asset contract address</span><strong class="mono">CDSR64...E2RR</strong></div><button class="ghost copy-chip" type="button" data-copy="CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR">Copy</button></div>
 <div class="set-row"><div><span>USDC asset contract address</span><strong class="mono">CBIELT...QDAMA</strong></div><button class="ghost copy-chip" type="button" data-copy="CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA">Copy</button></div>
@@ -99,9 +99,9 @@
 <div class="picker-field"><span class="picker-label" id="dispute-label">Dispute window</span><div class="picker" data-picker="dispute"><input type="hidden" id="dispute" value="86400"><button type="button" class="picker-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dispute-label dispute-value"><span class="picker-value" id="dispute-value">1 day</span><svg class="picker-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="picker-menu" role="listbox" aria-labelledby="dispute-label" hidden><button type="button" class="picker-option" role="option" aria-selected="false" data-value="3600"><span>1 hour</span><svg class="picker-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg></button><button type="button" class="picker-option selected" role="option" aria-selected="true" data-value="86400"><span>1 day</span><svg class="picker-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg></button><button type="button" class="picker-option" role="option" aria-selected="false" data-value="604800"><span>7 days</span><svg class="picker-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg></button><button type="button" class="picker-option" role="option" aria-selected="false" data-value="2592000"><span>30 days</span><svg class="picker-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg></button></div></div></div>
 <div class="picker-field"><span class="picker-label" id="timeout-rule-label">If referees stay silent</span><div class="picker" data-picker="timeout-rule"><input type="hidden" id="timeout-rule" value="2"><button type="button" class="picker-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="timeout-rule-label timeout-rule-value"><span class="picker-value" id="timeout-rule-value">Split 50/50</span><svg class="picker-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="picker-menu" role="listbox" aria-labelledby="timeout-rule-label" hidden><button type="button" class="picker-option" role="option" aria-selected="false" data-value="0"><span>Refund sender</span><svg class="picker-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg></button><button type="button" class="picker-option" role="option" aria-selected="false" data-value="1"><span>Release recipient</span><svg class="picker-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg></button><button type="button" class="picker-option selected" role="option" aria-selected="true" data-value="2"><span>Split 50/50</span><svg class="picker-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg></button></div></div></div>
 <div class="referees"><h3>Referee panel</h3><p>Three referee addresses. Two matching votes decide a dispute. Referees hold no money.</p>
-<div class="set-row ref-row"><div><span>Referee 1 address</span><strong class="mono">GC334C...5FKLZW</strong></div><button class="ghost copy-chip" type="button" data-copy="GC334CANC7QQ2KMHR3ROSHRTRR6JPZNTK6QTCGWDLHPN46LXSR5FKLZW">Copy</button></div>
-<div class="set-row ref-row"><div><span>Referee 2 address</span><strong class="mono">GA2ORX...Z23A55</strong></div><button class="ghost copy-chip" type="button" data-copy="GA2ORXRD7ETDRSXZEPWOCUB6GQP36HWVTSEGED637XYC4XEWFHZ23A55">Copy</button></div>
-<div class="set-row ref-row"><div><span>Referee 3 address</span><strong class="mono">GBSYNH...RIN7NC</strong></div><button class="ghost copy-chip" type="button" data-copy="GBSYNHJQZBRJW3WESHUA3TKNMFACMW4TKC3XB6QP7HFHTFJL3QRIN7NC">Copy</button></div><div class="set-row ref-row"><div><span>Arbiter contract address</span><strong class="mono">CBXQ7V...3ZSE6G</strong></div><button class="ghost copy-chip" type="button" data-copy="CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G">Copy</button></div><p class="muted">The arbiter contract counts votes and executes the payout. It holds no money.</p></div>
+<div class="set-row ref-row"><div><span>Referee 1 address</span><a class="xlink mono" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/account/GC334CANC7QQ2KMHR3ROSHRTRR6JPZNTK6QTCGWDLHPN46LXSR5FKLZW">GC334C...5FKLZW</a></div><button class="ghost copy-chip" type="button" data-copy="GC334CANC7QQ2KMHR3ROSHRTRR6JPZNTK6QTCGWDLHPN46LXSR5FKLZW">Copy</button></div>
+<div class="set-row ref-row"><div><span>Referee 2 address</span><a class="xlink mono" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/account/GA2ORXRD7ETDRSXZEPWOCUB6GQP36HWVTSEGED637XYC4XEWFHZ23A55">GA2ORX...Z23A55</a></div><button class="ghost copy-chip" type="button" data-copy="GA2ORXRD7ETDRSXZEPWOCUB6GQP36HWVTSEGED637XYC4XEWFHZ23A55">Copy</button></div>
+<div class="set-row ref-row"><div><span>Referee 3 address</span><a class="xlink mono" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/account/GBSYNHJQZBRJW3WESHUA3TKNMFACMW4TKC3XB6QP7HFHTFJL3QRIN7NC">GBSYNH...RIN7NC</a></div><button class="ghost copy-chip" type="button" data-copy="GBSYNHJQZBRJW3WESHUA3TKNMFACMW4TKC3XB6QP7HFHTFJL3QRIN7NC">Copy</button></div><div class="set-row ref-row"><div><span>Arbiter contract address</span><a class="xlink mono" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/contract/CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G">CBXQ7V...3ZSE6G</a></div><button class="ghost copy-chip" type="button" data-copy="CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G">Copy</button></div><p class="muted">The arbiter contract counts votes and executes the payout. It holds no money.</p></div>
 <button id="create-escrow" class="primary form-btn" type="submit">Create escrow</button>
 <p id="new-status" class="status" role="status"></p>
 </form>
@@ -111,18 +111,21 @@
 
 <section id="view-success" class="view" hidden>
 <div class="panel success"><img class="logo small" src="logo.svg" alt="Mana logo"><h2>Deal created</h2>
-<p>Recipient must accept the terms next. No money has moved yet.</p>
+<p>Recipient sees this deal waiting in their Mana app and accepts or rejects it there. No link needed. No money has moved yet.</p>
 <p class="addr-label">Deal</p><p id="success-deal"></p>
-<p class="addr-label">Escrow contract address</p><p><code id="success-escrow"></code></p>
-<p class="addr-label">Creation hash</p><p><code id="success-hash"></code></p>
+<p class="addr-label">Escrow contract address</p><p><a class="xlink" id="success-escrow-link" target="_blank" rel="noopener" href="#"><code id="success-escrow"></code></a></p>
+<p class="addr-label">Creation hash</p><p><a class="xlink" id="success-hash-link" target="_blank" rel="noopener" href="#"><code id="success-hash"></code></a></p>
+
 <div class="role-switch" role="group" aria-label="Viewing as"><button class="role active">Sender</button><button class="role">Recipient</button><button class="role">Referee</button></div>
 <p class="muted">Open the deal. Switch to Recipient to accept, then Sender to deposit.</p>
 <button id="success-open" class="primary small-btn">Open deal</button> <button class="ghost" data-go="home">Back to home</button></div>
 </section>
 <section id="view-deal" class="view" hidden>
-<header class="page-head"><div><h2>Deal detail</h2><p id="deal-sub">Terms both sides agreed.</p></div><button class="ghost" data-go="home">Back to home</button></header>
+<header class="page-head"><div><h2>Deal detail</h2><p id="deal-sub">Deal both sides agreed.</p></div><button class="ghost" data-go="home">Back to home</button></header>
 <div class="role-switch deal-roles" role="group" aria-label="Viewing as"><button class="role" data-role="sender">Sender</button><button class="role" data-role="recipient">Recipient</button><button class="role" data-role="referee">Referee</button></div>
 <p id="role-note" class="muted"></p>
+<div id="deal-identity"></div>
+
 <div class="deal-grid">
 <div class="panel deal-main">
 <p class="label">Amount locked in deal</p><p class="deal-amount"><span id="deal-amount"></span> <small id="deal-asset">MANAUSD</small></p>
@@ -145,5 +148,5 @@
 </section>
 <div id="picker-backdrop" class="picker-backdrop" hidden></div>
 </main>
-<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=10"></script>
+<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=12"></script>
 </body></html>

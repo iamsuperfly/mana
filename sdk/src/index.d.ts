@@ -22,6 +22,8 @@ export declare class Mana {
   accept(escrow: string, recipient: string): Promise<TxResult>;
   deposit(escrow: string, sender: string): Promise<TxResult>;
   cancel(escrow: string, sender: string): Promise<TxResult>;
+  reject(escrow: string, recipient: string): Promise<TxResult>;
+  waitingFor(address: string, factory?: string): Promise<Array<{ escrow: string; terms: any; state: { code: number; name: string } }>>;
   syncFunding(escrow: string, signer?: string): Promise<TxResult>;
   release(escrow: string, caller: string): Promise<TxResult & { reason: string }>;
   dispute(escrow: string, caller: string): Promise<TxResult>;

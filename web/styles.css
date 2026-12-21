@@ -239,3 +239,7 @@ img,input,select,button{max-width:100%}
  .picker-option{padding:17px 16px;font-size:17px}
  @keyframes sheet-up{from{transform:translateY(28px);opacity:.4}to{transform:translateY(0);opacity:1}}
 }
+
+.deals-section{margin:18px 0 4px;font-size:17px}.deals-section:first-child{margin-top:4px}.waiting-badge{color:#ffb26b;border-color:#7a4416}.scan-status{font-size:13px;margin:8px 0 0}
+
+.xlink{color:#ffb26b;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.xlink:hover{color:#ffd2a1}.xlink code{color:inherit}.xlink-chip{text-decoration:none}

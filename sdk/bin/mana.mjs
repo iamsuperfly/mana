@@ -11,7 +11,9 @@ Usage: mana <command> [options]
 
 Commands:
   create    Create an escrow deal. Needs --sender --recipient --token --amount
-  accept    Recipient accepts terms. Needs --escrow --signer
+  accept    Recipient accepts the deal. Needs --escrow --signer
+  reject    Recipient rejects the deal before deposit. Needs --escrow --signer
+  waiting   Deals waiting for an address. Needs --signer or --address
   deposit   Sender deposits locked amount. Needs --escrow --signer
   release   Release to recipient, or exact refusal reason. Needs --escrow --signer
   dispute   Open a dispute. Needs --escrow --signer
@@ -79,6 +81,15 @@ async function main() {
       out = await mana.createEscrow({ sender: resolve(args.sender), recipient: resolve(args.recipient), token: args.token, amount: parseUnits(args.amount), cureWindowSecs: Number(args["cure-secs"] || 3600), disputeWindowSecs: Number(args["dispute-secs"] || 3600), refundRule: args.refund || "sender", timeoutRule: args.timeout || "split" });
       console.log(`escrow ${out.escrow}\nhash ${out.hash}`); return;
     case "accept": need("escrow"); out = await mana.accept(escrow, signer); break;
+    case "reject": need("escrow"); out = await mana.reject(escrow, signer); break;
+    case "waiting": {
+      const who = resolve(args.address || args.signer);
+      if (!who) throw new Error("missing --address. Run mana --help");
+      const waiting = await mana.waitingFor(who);
+      if (!waiting.length) console.log("no deals waiting");
+      for (const w of waiting) console.log(`waiting ${w.escrow} amount ${formatUnits(w.terms.amount)} sender ${w.terms.sender}`);
+      return;
+    }
     case "deposit": need("escrow"); out = await mana.deposit(escrow, signer); break;
     case "release": need("escrow"); out = await mana.release(escrow, signer); console.log(out.reason); break;
     case "dispute": need("escrow"); out = await mana.dispute(escrow, signer); break;

@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 export const TESTNET = {
   rpcUrl: "https://soroban-testnet.stellar.org",
   networkPassphrase: StellarSdk.Networks.TESTNET,
-  factory: "CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4",
+  factory: "CCEW4IIM3IGYJULNEYLB3BA3D4H3JZV7SHG54GKKBOHPEPLDYJL6KJWD",
   arbiter: "CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G",
   receptionist: "CDC34EJAOKXMR3CBMK6PLC5J5EXYMOU4MNWQ4VPAENKAABCHN3FICPZF",
   manaUsdSac: "CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR",
@@ -189,6 +189,20 @@ export class Mana {
   accept(escrow, recipient) { return this.invoke(escrow, "accept", [], recipient); }
   deposit(escrow, sender) { return this.invoke(escrow, "deposit", [], sender); }
   cancel(escrow, sender) { return this.invoke(escrow, "cancel", [], sender); }
+  reject(escrow, recipient) { return this.invoke(escrow, "reject", [], recipient); }
+  // Deals waiting for an address, found by scanning the factory escrow
+  // list onchain. No link and no local record needed.
+  async waitingFor(address, factory = this.factory) {
+    const escrows = await this.escrows(factory);
+    const out = [];
+    for (const escrow of escrows) {
+      const terms = await this.terms(escrow);
+      if (terms.recipient !== address) continue;
+      const state = await this.state(escrow);
+      if (state.name === "Proposed") out.push({ escrow, terms, state });
+    }
+    return out;
+  }
   syncFunding(escrow, signer = this.source) { return this.invoke(escrow, "sync_funding", [], signer); }
   async release(escrow, caller) { const out = await this.invoke(escrow, "release", [addr(caller)], caller); return { ...out, reason: releaseReason(out.value) }; }
   dispute(escrow, caller) { return this.invoke(escrow, "dispute", [addr(caller)], caller); }

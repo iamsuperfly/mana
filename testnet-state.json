@@ -477,5 +477,31 @@
     "cctpAttestation": "0x3fd374ed4c0bc35e830b1a3f40ab3b38f892dbf81e1ab6abe225d6be82cae65c5f126971e2353d0c5d9cc1f55086ccfe34ef74f47f6590430cf172a16dcf914f1c036c8fd95b4659d7b489d0255708f2d5441d742396a5b5482bc4792ac039f453176181786c018e522805f371fa57ada95a5a0c7fc7dda38e204d41d97b443bbd1b",
     "balanceUsdc": "16.0000000",
     "updatedAt": "2026-12-21T16:34:28.410Z"
+  },
+  "waiting": {
+    "factory": "CCEW4IIM3IGYJULNEYLB3BA3D4H3JZV7SHG54GKKBOHPEPLDYJL6KJWD",
+    "factoryDeployHash": "1ff0bbb90b50e72ab1a9f0d8f5f92e99f36de2e6ce16a5e5bd7854b4b4eeccd7",
+    "escrowWasmHash": "445b08d46c34c3a48d7c27b52ceeac92a77a8f8e62be3d3764b010be749cbefb",
+    "escrowWasmUploadHash": "44220c414cb4197ba1a0c4dbdd8d7a265b260a2bce02c6694407853ec6d38836",
+    "factoryWasmHash": "af5137082cbc06fb19ea246fc060203ef9f1ee652a92468e0990a505a3dc5c23",
+    "sender": "GBZJWKYLSVJUMDGV25A7TPHHY6VJ5N4HFZJGYG46HQQ3QTPHDSEBSRA2",
+    "recipient": "GCWT2MSMWZ44MF2RCAR3GBXTYPDE7MV5C2BDNI5A57242ABJB3LIIMVJ",
+    "senderFundingHash": "f7de100e95a73c3b6869c62af341b956fd5b56ea4506d9e38e54bc330563516d",
+    "recipientFundingHash": "a5a4cf3d407cb53651dc87aeb0501fbcfa4272bd0aa3fac549d94ff8cb5974c8",
+    "acceptDeal": {
+      "escrow": "CC7YZJCOED3PA427EEXSINYUZPJCAFGAODS35RA2AYY7O6RZT4VGJOZ5",
+      "amount": "100",
+      "createHash": "6b48a37f379bb197a3981a8c884d01d2d7c45cad0cf1e328f96fe2159a11e485"
+    },
+    "rejectDeal": {
+      "escrow": "CCPBUINWZKHMRKRDNHTEGGL7KQ2I7QD5XFHYPT5SHQBTBZYBYUWUW2GT",
+      "amount": "50",
+      "createHash": "6b5b5169b944e6c15bcedae60dba831093304bf4a33f62ff140bcb1554302adb"
+    },
+    "scanFound": 2,
+    "acceptHash": "d1799c5ed81390f5c714d612e02d5011ac012871d0289bb5d0be31fe02410e9a",
+    "rejectHash": "b2c12de9b814376087bb5a47112c7b1ded692c01847b21dd4fba3dcf4a04a08e",
+    "rejectState": "Cancelled",
+    "depositOnRejectedBlocked": true
   }
 }

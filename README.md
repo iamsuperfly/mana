@@ -36,7 +36,7 @@ Docs: https://developers.stellar.org/docs/build/guides/transactions/clawbacks
 
 Proof on Stellar testnet, full hashes in [TESTNET.md](TESTNET.md):
 
-- Escrow created through the factory, recipient accepted terms, sender deposited 100 MANAUSD.
+- Escrow created through the factory, recipient accepted the deal, sender deposited 100 MANAUSD.
 - Issuer clawed back 30 MANAUSD from the escrow contract.
 - Release refused: code 1, shortfall 300000000 (30 tokens), paid 0.
 - Sender topped up 30 inside the cure window.
@@ -53,7 +53,7 @@ The clawback and cure path applies to clawback enabled assets. MANAUSD is our te
 | Step | What happens |
 |---|---|
 | 1. Propose | Sender proposes terms through the factory: recipient address, arbiter panel address, asset SAC address, amount, cure window (60 seconds to 30 days), deadline, refund rule, dispute window (60 seconds to 30 days), and timeout rule for a silent panel: refund sender, release recipient, or split 50/50. The factory deploys one fresh escrow contract for this deal. |
-| 2. Accept | Recipient accepts the exact terms onchain. Deposit is impossible before acceptance. |
+| 2. Accept or reject | The deal shows in the recipient app under Waiting for you, found by scanning the factory escrow list onchain for their address. No link needed. Recipient accepts or rejects the deal inside the app. Deposit is impossible before acceptance, and a rejected deal can never be deposited into. |
 | 3. Deposit | Sender deposits the full amount, or cross chain USDC funds the escrow through CCTP. |
 | 4. Release checks | Release checks three things in order: the contract real token balance still covers the locked amount, the recipient is authorized to hold the asset, the escrow itself is not frozen. Any failure pays nothing and returns the exact reason. |
 | 5. Clawback shortfall | If the issuer clawed part of the balance back, release returns the exact shortfall and the escrow enters the cure state. The cure clock starts at first detection. |
@@ -82,7 +82,7 @@ Contract address, Stellar testnet:
 **Factory**, [contracts/factory/src/lib.rs](contracts/factory/src/lib.rs)
 Deploys a fresh escrow per deal and records escrow addresses.
 Contract address, Stellar testnet:
-`CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4`
+`CCEW4IIM3IGYJULNEYLB3BA3D4H3JZV7SHG54GKKBOHPEPLDYJL6KJWD`
 
 **Receptionist**, [contracts/receptionist/src/lib.rs](contracts/receptionist/src/lib.rs)
 Finishes CCTP delivery into a named escrow, short arrival enters cure.
@@ -119,7 +119,7 @@ cargo test --workspace
 stellar contract build
 ```
 
-33 tests pass: 24 escrow, 3 arbiter, 6 receptionist. Coverage includes propose, accept, deposit, release; clawback shortfall refusal, cure and release; cure expiry refund; panel split 60/40; arbiter cannot pay itself; non referee cannot vote; isolation between two escrows; frozen recipient refusal; dispute blocked during cure; recipient claim after deadline; invalid terms rejected; a second non clawback asset end to end; surplus sweep: over deposit excess swept while active, mistaken second asset swept, post release remainder swept, sweep cannot drain the locked amount, and a stranger triggering sweep cannot redirect it to themselves; and referee silence timeout: silent panel settles by refund, release, and 50/50 split defaults, timeout before the deadline refused, one vote then silence still settles by the timeout rule, a decision before the deadline still wins, and invalid dispute window rejected. Receptionist tests cover CCTP arrival funding then release, short arrival cure then second arrival cure, over arrival cap, wrong forward recipient refused before mint, wrong escrow identifier reverting with mint not consumed, and replay failure, using a mock forwarder.
+35 tests pass: 26 escrow, 3 arbiter, 6 receptionist. Coverage includes propose, accept, deposit, release; clawback shortfall refusal, cure and release; cure expiry refund; panel split 60/40; arbiter cannot pay itself; non referee cannot vote; isolation between two escrows; frozen recipient refusal; dispute blocked during cure; recipient claim after deadline; invalid terms rejected; a second non clawback asset end to end; surplus sweep: over deposit excess swept while active, mistaken second asset swept, post release remainder swept, sweep cannot drain the locked amount, and a stranger triggering sweep cannot redirect it to themselves; and referee silence timeout: silent panel settles by refund, release, and 50/50 split defaults, timeout before the deadline refused, one vote then silence still settles by the timeout rule, a decision before the deadline still wins, and invalid dispute window rejected. Receptionist tests cover CCTP arrival funding then release, short arrival cure then second arrival cure, over arrival cap, wrong forward recipient refused before mint, wrong escrow identifier reverting with mint not consumed, and replay failure, using a mock forwarder.
 
 Testnet run scripts need Node 20 or higher:
 
@@ -139,7 +139,7 @@ The `testnet-state.json` in this repo is the record of our proof run, with the h
 
 ## SDK and CLI
 
-JavaScript SDK and `mana` command line tool live in `sdk/`, package name `mana-escrow-sdk`. Other developers import it to create escrows, accept terms, deposit, release, dispute, vote, expire a silent panel, cure a clawback shortfall, sweep surplus, read state, and fund cross chain through CCTP, inside their own app, without cloning this repo. Full method list and quickstart in [sdk/README.md](sdk/README.md).
+JavaScript SDK and `mana` command line tool live in `sdk/`, package name `mana-escrow-sdk`. Other developers import it to create escrows, find deals waiting for an address, accept or reject a deal, deposit, release, dispute, vote, expire a silent panel, cure a clawback shortfall, sweep surplus, read state, and fund cross chain through CCTP, inside their own app, without cloning this repo. Full method list and quickstart in [sdk/README.md](sdk/README.md).
 
 ```sh
 cd sdk
@@ -192,8 +192,9 @@ Every flow below ran live on Stellar testnet on 21 Dec 2026. Full record in [TES
 | Referee silence | Deposit 100, dispute, zero votes, 60 second window passed, timeout split paid 50 and 50 | Timeout `cc5f732824646e782ca15eda916a0bfdb70c1eb26faaa81a80ea9a15dcda7fa5` |
 | Nothing stuck sweep | Extra 25 sent by mistake, third party swept 25 back to sender only, escrow back to exactly 100, release paid 100 | Sweep `1be6e57aeb6870a1bc138046d78a6301b0da86ae1f689877f8dacc506913a4dd` |
 | SDK only | Create, accept, deposit 1 MANAUSD, release paid full through JavaScript SDK | Release `0b7a7f351e180eb79d4767f15f17aa0618412e8ca5fd9ed82de5cbccc04f63d4` |
+| Waiting deals | Fresh sender created 100 and 50 MANAUSD deals, factory scan found both waiting for recipient address, recipient accepted one and rejected the other, deposit on rejected deal blocked | Accept `d1799c5ed81390f5c714d612e02d5011ac012871d0289bb5d0be31fe02410e9a`, reject `b2c12de9b814376087bb5a47112c7b1ded692c01847b21dd4fba3dcf4a04a08e` |
 
-Tests: 33 contract tests pass, 0 failed. SDK unit tests: 4 pass, 0 failed.
+Tests: 35 contract tests pass, 0 failed. SDK unit tests: 4 pass, 0 failed.
 
 ---
 

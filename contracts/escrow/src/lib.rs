@@ -342,6 +342,19 @@ impl ManaEscrow {
         FundingOutcome { code, balance: bal, shortfall: 0 }
     }
 
+    /// Recipient rejects the deal before accepting. No money has moved
+    /// yet, deposit stays blocked forever after this.
+    pub fn reject(env: Env) {
+        let t = terms(&env);
+        t.recipient.require_auth();
+        if state(&env) != State::Proposed {
+            panic_with_error!(&env, Error::WrongState);
+        }
+        set_state(&env, State::Cancelled);
+        extend_ttl(&env);
+        env.events().publish((symbol_short!("rejected"),), t.recipient);
+    }
+
     /// Sender cancels before deposit. No money has moved yet.
     pub fn cancel(env: Env) {
         let t = terms(&env);

@@ -562,3 +562,22 @@ fn invalid_dispute_window_rejected() {
         ),
     );
 }
+
+#[test]
+fn recipient_rejects_proposed_deal_deposit_blocked() {
+    let s = setup();
+    let (_addr, escrow) = new_escrow(&s, RefundRule::Sender);
+    escrow.reject();
+    assert_eq!(escrow.get_state(), State::Cancelled);
+    assert!(escrow.try_deposit().is_err());
+    assert!(escrow.try_accept().is_err());
+}
+
+#[test]
+fn recipient_cannot_reject_after_accept() {
+    let s = setup();
+    let (_addr, escrow) = new_escrow(&s, RefundRule::Sender);
+    escrow.accept();
+    assert!(escrow.try_reject().is_err());
+    assert_eq!(escrow.get_state(), State::Accepted);
+}

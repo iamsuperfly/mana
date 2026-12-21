@@ -176,3 +176,11 @@ Run date: 21 Dec 2026. Script: `sdk/examples/live-proof.mjs`, record in `testnet
 | Recipient accepts | `6a001a4be9e09fa6fecb48916735e272e7b7903e319481b9f6594aa89d39d599` | state Accepted |
 | Sender deposits 1 | `f6c0487da80e1031519ee501df85b1a9ff8eb3f58f9e4de63c71702aecbbec16` | state Funded |
 | Release | `0b7a7f351e180eb79d4767f15f17aa0618412e8ca5fd9ed82de5cbccc04f63d4` | code 0, paid 10000000 (1), final balance 0 |
+
+## Waiting deals, accept and reject live
+
+Run date: 21 Dec 2026. Script: `scripts/waiting.mjs`, record in `testnet-state.json` under `waiting`. Escrow wasm hash `445b08d46c34c3a48d7c27b52ceeac92a77a8f8e62be3d3764b010be749cbefb` (adds recipient `reject`), factory v5 `CCEW4IIM3IGYJULNEYLB3BA3D4H3JZV7SHG54GKKBOHPEPLDYJL6KJWD`, deploy hash `1ff0bbb90b50e72ab1a9f0d8f5f92e99f36de2e6ce16a5e5bd7854b4b4eeccd7`.
+
+Fresh sender `GBZJWKYLSVJUMDGV25A7TPHHY6VJ5N4HFZJGYG46HQQ3QTPHDSEBSRA2` created two deals for fresh recipient `GCWT2MSMWZ44MF2RCAR3GBXTYPDE7MV5C2BDNI5A57242ABJB3LIIMVJ`: 100 MANAUSD escrow `CC7YZJCOED3PA427EEXSINYUZPJCAFGAODS35RA2AYY7O6RZT4VGJOZ5` create `6b48a37f379bb197a3981a8c884d01d2d7c45cad0cf1e328f96fe2159a11e485`, and 50 MANAUSD escrow `CCPBUINWZKHMRKRDNHTEGGL7KQ2I7QD5XFHYPT5SHQBTBZYBYUWUW2GT` create `6b5b5169b944e6c15bcedae60dba831093304bf4a33f62ff140bcb1554302adb`. A scan of the factory escrow list, reading terms and state per escrow and filtering by recipient address alone, found both waiting. No link and no local record used.
+
+Recipient accepted the 100 deal: `d1799c5ed81390f5c714d612e02d5011ac012871d0289bb5d0be31fe02410e9a`, state Accepted. Recipient rejected the 50 deal: `b2c12de9b814376087bb5a47112c7b1ded692c01847b21dd4fba3dcf4a04a08e`, state Cancelled. Sender deposit on the rejected deal was blocked onchain.

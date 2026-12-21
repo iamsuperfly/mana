@@ -182,6 +182,29 @@ $("create-recipient").addEventListener("click",async()=>{
  btn.disabled=false;
 });
 
+/* Custom dark pickers: bottom sheet mobile, dropdown desktop, no native menu */
+function pickerLabel(id){const el=document.querySelector(`[data-picker="${id}"] .picker-value`);return el?el.textContent:""}
+function closePickers(except){document.querySelectorAll(".picker.open").forEach(p=>{if(p===except)return;p.classList.remove("open");p.querySelector(".picker-btn").setAttribute("aria-expanded","false");p.querySelector(".picker-menu").hidden=true});if(!except)$("picker-backdrop").hidden=true}
+document.querySelectorAll(".picker").forEach(picker=>{
+ const btn=picker.querySelector(".picker-btn"),menu=picker.querySelector(".picker-menu"),input=picker.querySelector("input[type=hidden]"),value=picker.querySelector(".picker-value"),options=[...picker.querySelectorAll(".picker-option")];
+ function open(){closePickers(picker);picker.classList.add("open");btn.setAttribute("aria-expanded","true");menu.hidden=false;$("picker-backdrop").hidden=false;const sel=picker.querySelector(".picker-option.selected");if(sel)sel.focus({preventScroll:true})}
+ function close(focusBtn){picker.classList.remove("open");btn.setAttribute("aria-expanded","false");menu.hidden=true;$("picker-backdrop").hidden=true;if(focusBtn)btn.focus()}
+ btn.addEventListener("click",()=>picker.classList.contains("open")?close(false):open());
+ options.forEach((opt,i)=>{
+  opt.addEventListener("click",()=>{options.forEach(o=>{const on=o===opt;o.classList.toggle("selected",on);o.setAttribute("aria-selected",on?"true":"false")});input.value=opt.dataset.value;value.textContent=opt.querySelector("span").textContent;input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));close(true)});
+  opt.addEventListener("keydown",e=>{
+   if(e.key==="Escape"){e.preventDefault();close(true)}
+   else if(e.key==="ArrowDown"){e.preventDefault();(options[i+1]||options[0]).focus()}
+   else if(e.key==="ArrowUp"){e.preventDefault();(options[i-1]||options[options.length-1]).focus()}
+   else if(e.key==="Home"){e.preventDefault();options[0].focus()}
+   else if(e.key==="End"){e.preventDefault();options[options.length-1].focus()}
+  });
+ });
+ btn.addEventListener("keydown",e=>{if(e.key==="Escape"&&picker.classList.contains("open")){e.preventDefault();close(true)}if((e.key==="ArrowDown"||e.key==="ArrowUp")&&!picker.classList.contains("open")){e.preventDefault();open()}});
+});
+document.addEventListener("click",e=>{if(!e.target.closest(".picker"))closePickers()});
+$("picker-backdrop").addEventListener("click",()=>closePickers());
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePickers()});
 const timeoutNames=["Refund sender","Release recipient","Split 50/50"];
 function summary(){
  const r=$("recipient").value.trim(),amt=$("amount").value||"0",asset=ASSETS[pickedAsset];
@@ -191,8 +214,8 @@ function summary(){
  <p><span>Recipient address</span><strong>${r?short(r):"Not set"}</strong></p>
  <p><span>Asset</span><strong>${asset.code}</strong></p>
  <p><span>Amount</span><strong>${amt} ${asset.code}</strong></p>
- <p><span>Cure window</span><strong>${$("cure").selectedOptions[0].textContent}</strong></p>
- <p><span>Dispute window</span><strong>${$("dispute").selectedOptions[0].textContent}</strong></p>
+ <p><span>Cure window</span><strong>${pickerLabel("cure")}</strong></p>
+ <p><span>Dispute window</span><strong>${pickerLabel("dispute")}</strong></p>
  <p><span>Referees silent</span><strong>${timeoutNames[Number($("timeout-rule").value)]}</strong></p>
  <p><span>Your balance</span><strong>${balLine}</strong></p>`;
 }
@@ -257,7 +280,7 @@ $("new-form").addEventListener("submit",async e=>{
    StellarSdk.nativeToScVal(Number($("timeout-rule").value),{type:"u32"}),
    StellarSdk.xdr.ScVal.scvBytes(salt)
   ],StellarSdk.Keypair.fromSecret(wallet.secret));
-  const deal={escrow:String(out.value),hash:out.hash,recipient,sender:wallet.publicKey,amount,assetCode:asset.code,assetIssuer:asset.issuer,assetContract:asset.sac,state:"Proposed",cure:$("cure").selectedOptions[0].textContent,dispute:$("dispute").selectedOptions[0].textContent,timeoutRule:timeoutNames[Number($("timeout-rule").value)],createdAt:Date.now(),deadline:Math.floor(Date.now()/1000)+7*86400};
+  const deal={escrow:String(out.value),hash:out.hash,recipient,sender:wallet.publicKey,amount,assetCode:asset.code,assetIssuer:asset.issuer,assetContract:asset.sac,state:"Proposed",cure:pickerLabel("cure"),dispute:pickerLabel("dispute"),timeoutRule:timeoutNames[Number($("timeout-rule").value)],createdAt:Date.now(),deadline:Math.floor(Date.now()/1000)+7*86400};
   deals.unshift(deal);save();renderDeals();
   $("success-escrow").textContent=deal.escrow;$("success-hash").textContent=deal.hash;
   $("success-deal").textContent=deal.amount+" "+deal.assetCode+" to recipient "+short(deal.recipient);

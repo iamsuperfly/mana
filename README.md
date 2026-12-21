@@ -1,5 +1,3 @@
-<p align="center"><img src="assets/logo.svg" alt="Mana logo" width="160"></p>
-
 # Mana, Clawback Aware Escrow on Stellar
 
 ### An escrow for regulated Stellar assets that cannot release money the issuer already clawed back, with a cure window, a referee panel, and cross chain funding through Circle CCTP.

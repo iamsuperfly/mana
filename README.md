@@ -22,8 +22,8 @@ Built for **Stellar Hacks: Full Orbit**
 - [How a deal works](#how-a-deal-works)
 - [Contracts](#contracts)
 - [Cross chain funding with CCTP](#cross-chain-funding-with-cctp)
+- [Quick start](#quick-start)
 - [SDK and CLI](#sdk-and-cli)
-- [Run it](#run-it)
 - [Judge proof](#judge-proof)
 - [Honest limits](#honest-limits)
 - [License](#license)
@@ -110,6 +110,33 @@ Status: proven end to end on testnet on 21 Dec 2026. 10 USDC burned on Base Sepo
 
 ---
 
+## Quick start
+
+Needs Rust 1.91 or higher, the `wasm32v1-none` target, and Stellar CLI 30 or higher. Setup guide: https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup
+
+```sh
+cargo test --workspace
+stellar contract build
+```
+
+33 tests pass: 24 escrow, 3 arbiter, 6 receptionist. Coverage includes propose, accept, deposit, release; clawback shortfall refusal, cure and release; cure expiry refund; panel split 60/40; arbiter cannot pay itself; non referee cannot vote; isolation between two escrows; frozen recipient refusal; dispute blocked during cure; recipient claim after deadline; invalid terms rejected; a second non clawback asset end to end; surplus sweep: over deposit excess swept while active, mistaken second asset swept, post release remainder swept, sweep cannot drain the locked amount, and a stranger triggering sweep cannot redirect it to themselves; and referee silence timeout: silent panel settles by refund, release, and 50/50 split defaults, timeout before the deadline refused, one vote then silence still settles by the timeout rule, a decision before the deadline still wins, and invalid dispute window rejected. Receptionist tests cover CCTP arrival funding then release, short arrival cure then second arrival cure, over arrival cap, wrong forward recipient refused before mint, wrong escrow identifier reverting with mint not consumed, and replay failure, using a mock forwarder.
+
+Testnet run scripts need Node 20 or higher:
+
+```sh
+cd scripts
+npm install
+node testnet.mjs
+```
+
+`scripts/testnet.mjs` runs the clawback flow. It generates keypairs into `.keys/` (mode 600, gitignored, never printed), funds them with Friendbot, sets issuer flags before any trustline, issues MANAUSD, deploys the SAC and contracts, and runs the full flow. Friendbot: https://developers.stellar.org/docs/build/guides/transactions/funding-an-account
+
+The `testnet-state.json` in this repo is the record of our proof run, with the hashes in [TESTNET.md](TESTNET.md). For a fresh run of your own, move it aside first (`mv ../testnet-state.json ../testnet-state.proof.json`), then run the script. If you forget, the script stops and tells you, and changes nothing.
+
+`scripts/cctp.mjs` runs cross chain funding after the testnet script. It is resumable. It needs Base Sepolia test ETH and at least 10 test USDC in the EVM address it prints on first run, claimed from public faucets, then run it again to burn, wait for Circle attestation, mint into the escrow and release.
+
+---
+
 ## SDK and CLI
 
 JavaScript SDK and `mana` command line tool live in `sdk/`, package name `mana-escrow-sdk`. Other developers import it to create escrows, accept terms, deposit, release, dispute, vote, expire a silent panel, cure a clawback shortfall, sweep surplus, read state, and fund cross chain through CCTP, inside their own app, without cloning this repo. Full method list and quickstart in [sdk/README.md](sdk/README.md).
@@ -150,33 +177,6 @@ cd sdk
 npm install
 node examples/live-proof.mjs
 ```
-
----
-
-## Run it
-
-Needs Rust 1.91 or higher, the `wasm32v1-none` target, and Stellar CLI 30 or higher. Setup guide: https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup
-
-```sh
-cargo test --workspace
-stellar contract build
-```
-
-33 tests pass: 24 escrow, 3 arbiter, 6 receptionist. Coverage includes propose, accept, deposit, release; clawback shortfall refusal, cure and release; cure expiry refund; panel split 60/40; arbiter cannot pay itself; non referee cannot vote; isolation between two escrows; frozen recipient refusal; dispute blocked during cure; recipient claim after deadline; invalid terms rejected; a second non clawback asset end to end; surplus sweep: over deposit excess swept while active, mistaken second asset swept, post release remainder swept, sweep cannot drain the locked amount, and a stranger triggering sweep cannot redirect it to themselves; and referee silence timeout: silent panel settles by refund, release, and 50/50 split defaults, timeout before the deadline refused, one vote then silence still settles by the timeout rule, a decision before the deadline still wins, and invalid dispute window rejected. Receptionist tests cover CCTP arrival funding then release, short arrival cure then second arrival cure, over arrival cap, wrong forward recipient refused before mint, wrong escrow identifier reverting with mint not consumed, and replay failure, using a mock forwarder.
-
-Testnet run scripts need Node 20 or higher:
-
-```sh
-cd scripts
-npm install
-node testnet.mjs
-```
-
-`scripts/testnet.mjs` runs the clawback flow. It generates keypairs into `.keys/` (mode 600, gitignored, never printed), funds them with Friendbot, sets issuer flags before any trustline, issues MANAUSD, deploys the SAC and contracts, and runs the full flow. Friendbot: https://developers.stellar.org/docs/build/guides/transactions/funding-an-account
-
-The `testnet-state.json` in this repo is the record of our proof run, with the hashes in [TESTNET.md](TESTNET.md). For a fresh run of your own, move it aside first (`mv ../testnet-state.json ../testnet-state.proof.json`), then run the script. If you forget, the script stops and tells you, and changes nothing.
-
-`scripts/cctp.mjs` runs cross chain funding after the testnet script. It is resumable. It needs Base Sepolia test ETH and at least 10 test USDC in the EVM address it prints on first run, claimed from public faucets, then run it again to burn, wait for Circle attestation, mint into the escrow and release.
 
 ---
 

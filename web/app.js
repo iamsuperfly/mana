@@ -53,7 +53,7 @@ function renderSettings(){
  if(hasRecipient){$("settings-recipient").textContent=short(recipientWallet.publicKey);$("settings-recipient").href=explorerAccount(recipientWallet.publicKey)}
  if(wallet.balance)$("settings-balance").textContent=fmtBal(wallet.balance);
  $("settings-balance-usdc").textContent=fmtBal(wallet.usdcBalance);
- $("settings-usdc-trustline-row").hidden=wallet.hasUsdcTrustline!==false;
+ renderUsdcAction();
  $("settings-deals-count").textContent=String(deals.length);
 }
 function showView(name){
@@ -114,11 +114,25 @@ async function scanDeals(){
  scanning=false;
 }
 const fmtWindow=secs=>{secs=Number(secs);if(secs>=86400)return Math.round(secs/86400)+" day"+(secs>=172800?"s":"");if(secs>=3600)return Math.round(secs/3600)+" hour"+(secs>=7200?"s":"");return Math.max(1,Math.round(secs/60))+" minutes"};
-function renderPoolClaim(){
+let usdcActionBusy=false;
+const poolIncluded=()=>!!wallet&&(Number(wallet.usdcBalance||0)>=4||wallet.poolClaimed===true||!!wallet.poolHash);
+function renderUsdcAction(){
  if(!wallet)return;
- const included=Number(wallet.usdcBalance||0)>=4||wallet.poolClaimed===true||!!wallet.poolHash;
+ const included=poolIncluded();
+ const label=wallet.hasUsdcTrustline===false?"Add USDC and claim 4 test USDC":"Claim 4 test USDC";
+ if(!usdcActionBusy){
+  $("usdc-trustline-note").hidden=included;
+  $("add-usdc-home").textContent=label;
+  $("settings-usdc-trustline-row").hidden=included;
+  $("add-usdc-settings").textContent=label;
+  $("settings-usdc-action-text").textContent=wallet.hasUsdcTrustline===false?"Not added yet. One tap adds it and claims 4 test USDC.":"Trustline added. Claim your 4 test USDC here.";
+ }
  $("claim-pool").hidden=included;
  $("pool-included").hidden=!included;
+}
+function renderPoolClaim(){renderUsdcAction()}
+function setUsdcStatus(text){
+ ["usdc-action-status","get-usdc-status","settings-status"].forEach(id=>{const el=$(id);if(el)el.textContent=text});
 }
 function showHome(){
  $("welcome").hidden=true;$("shell").hidden=false;
@@ -127,7 +141,6 @@ function showHome(){
  if(wallet.balance)$("balance").textContent=fmtBal(wallet.balance);
  $("balance-usdc").textContent=fmtBal(wallet.usdcBalance);
  renderPoolClaim();
- $("usdc-trustline-note").hidden=wallet.hasUsdcTrustline!==false;
  if(recipientWallet&&recipientWallet.publicKey){$("recipient").value=recipientWallet.publicKey;$("recipient-status").textContent="Recipient wallet ready, funded 1,000 MANAUSD and 4 test USDC while pool lasts, USDC trustline added."}
  $("fund-note").hidden=localStorage.getItem("mana-funded-seen")==="1";
  renderDeals();summary();refresh();scanDeals();
@@ -144,7 +157,6 @@ async function refresh(){
   save();
   $("balance").textContent=fmtBal(wallet.balance);
   $("balance-usdc").textContent=fmtBal(wallet.usdcBalance);
-  $("usdc-trustline-note").hidden=wallet.hasUsdcTrustline;
   renderPoolClaim();
   renderSettings();
  }catch{}
@@ -220,23 +232,59 @@ $("reset-wallet").addEventListener("click",e=>{
 });
 $("fund-dismiss").addEventListener("click",()=>{localStorage.setItem("mana-funded-seen","1");$("fund-note").hidden=true});
 
-async function addUsdcTrustline(btn,statusEl){
- if(!wallet)return; btn.disabled=true; const old=btn.textContent; btn.textContent="Adding USDC trustline...";
+async function addUsdcAndClaim(btn){
+ if(!wallet||usdcActionBusy)return;
+ usdcActionBusy=true;
+ const buttons=[$("add-usdc-home"),$("add-usdc-settings"),$("claim-pool")];
+ buttons.forEach(b=>b.disabled=true);
+ let trustlineAdded=false;
  try{
-  const kp=StellarSdk.Keypair.fromSecret(wallet.secret);
-  const acct=await server.loadAccount(kp.publicKey());
-  const tx=new StellarSdk.TransactionBuilder(acct,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
-   .addOperation(StellarSdk.Operation.changeTrust({asset:USDC_ASSET})).setTimeout(60).build();
-  tx.sign(kp); await server.submitTransaction(tx);
-  wallet.hasUsdcTrustline=true; save(); await refresh();
-  if(statusEl)statusEl.textContent="USDC trustline added. You can now receive and deposit test USDC.";
- }catch(e){ if(statusEl)statusEl.textContent=e.message||"Adding USDC trustline failed. Try again."; }
- btn.disabled=false; btn.textContent=old;
+  if(poolIncluded()){
+   setUsdcStatus("4 test USDC already included. Refreshing balance...");
+   await refresh();
+   setUsdcStatus("4 test USDC included. Balance: "+fmtBal(wallet.usdcBalance)+" USDC.");
+   return;
+  }
+  if(wallet.hasUsdcTrustline===false){
+   btn.textContent="Adding USDC...";
+   setUsdcStatus("Adding USDC to your wallet...");
+   const kp=StellarSdk.Keypair.fromSecret(wallet.secret);
+   const acct=await server.loadAccount(kp.publicKey());
+   const tx=new StellarSdk.TransactionBuilder(acct,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
+    .addOperation(StellarSdk.Operation.changeTrust({asset:USDC_ASSET})).setTimeout(60).build();
+   tx.sign(kp); await server.submitTransaction(tx);
+   wallet.hasUsdcTrustline=true; trustlineAdded=true; save();
+  }
+  btn.textContent="Claiming 4 test USDC...";
+  setUsdcStatus((trustlineAdded?"USDC added. ":"")+"Claiming 4 test USDC from the pool...");
+  const data=await claimPool(wallet.publicKey);
+  wallet.poolClaimed=true;
+  if(data.hash)wallet.poolHash=data.hash;
+  save();
+  btn.textContent="Refreshing balance...";
+  setUsdcStatus("4 test USDC sent. Refreshing balance...");
+  await refresh();
+  setUsdcStatus(data.already?"4 test USDC already included. Balance: "+fmtBal(wallet.usdcBalance)+" USDC.":"Done. 4 test USDC claimed. Balance: "+fmtBal(wallet.usdcBalance)+" USDC."+(data.hash?" Hash "+data.hash:""));
+ }catch(e){
+  if(/already/i.test(e.message||"")){
+   wallet.poolClaimed=true; save(); await refresh();
+   setUsdcStatus("4 test USDC already included. Balance: "+fmtBal(wallet.usdcBalance)+" USDC.");
+  }else{
+   const detail=e.message||"Something failed. Try again.";
+   setUsdcStatus(trustlineAdded?"USDC added, but the pool claim failed: "+detail+" Tap Claim 4 test USDC here to try again.":detail);
+   await refresh();
+  }
+ }finally{
+  usdcActionBusy=false;
+  buttons.forEach(b=>b.disabled=false);
+  $("claim-pool").textContent="Claim 4 test USDC from pool";
+  renderUsdcAction();
+ }
 }
-$("add-usdc-home").addEventListener("click",e=>addUsdcTrustline(e.currentTarget,$("get-usdc-status")));
-$("add-usdc-settings").addEventListener("click",e=>addUsdcTrustline(e.currentTarget,$("settings-status")));
+$("add-usdc-home").addEventListener("click",e=>addUsdcAndClaim(e.currentTarget));
+$("add-usdc-settings").addEventListener("click",e=>addUsdcAndClaim(e.currentTarget));
 $("get-usdc-copy").addEventListener("click",e=>{if(wallet)copyText(wallet.publicKey,e.currentTarget)});
-$("claim-pool").addEventListener("click",async e=>{const b=e.currentTarget;if(!wallet)return;b.disabled=true;b.textContent="Claiming 4 test USDC...";try{const data=await claimPool(wallet.publicKey);wallet.poolClaimed=true;if(data.hash)wallet.poolHash=data.hash;save();$("get-usdc-status").textContent=data.already?"4 test USDC included.":"4 test USDC sent from the pool. Hash "+data.hash;await refresh()}catch(err){if(/already/i.test(err.message||"")){wallet.poolClaimed=true;save();$("get-usdc-status").textContent="4 test USDC included."}else $("get-usdc-status").textContent=err.message||"USDC pool claim failed."}renderPoolClaim();b.disabled=false;b.textContent="Claim 4 test USDC from pool"});
+$("claim-pool").addEventListener("click",e=>addUsdcAndClaim(e.currentTarget));
 $("get-usdc-refresh").addEventListener("click",async e=>{const b=e.currentTarget;b.textContent="Refreshing...";await refresh();b.textContent="Refresh balance";$("get-usdc-status").textContent="USDC balance: "+fmtBal(wallet.usdcBalance)+" USDC."});
 
 $("create-recipient").addEventListener("click",async()=>{

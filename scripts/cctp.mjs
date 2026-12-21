@@ -219,6 +219,7 @@ async function main() {
   await deploy("receptionist", receptionistWasm, [
     addrVal(CCTP.forwarder), addrVal(CCTP.usdcSac),
     StellarSdk.nativeToScVal(receptionistId, { type: "string" }),
+    addrVal(keys.deployer.publicKey),
   ], state.cctp.receptionistSalt);
 
   const factoryId = await deploy("factory", factoryWasm, [

@@ -581,3 +581,50 @@ fn recipient_cannot_reject_after_accept() {
     assert!(escrow.try_reject().is_err());
     assert_eq!(escrow.get_state(), State::Accepted);
 }
+
+#[test]
+fn dispute_detects_undetected_clawback_and_opens_cure() {
+    let s = setup();
+    let (addr, escrow) = funded(&s, RefundRule::Arbiter);
+    StellarAssetClient::new(&s.env, &s.token).clawback(&addr, &(30_0000000));
+    assert_eq!(escrow.dispute(&s.recipient), 1);
+    assert_eq!(escrow.get_state(), State::Cure);
+    assert_eq!(escrow.get_shortfall(), 30_0000000);
+    assert!(escrow.get_cure_deadline() > s.env.ledger().timestamp());
+}
+
+#[test]
+fn full_clawback_expire_cure_finalizes_zero() {
+    let s = setup();
+    let (addr, escrow) = funded(&s, RefundRule::Arbiter);
+    StellarAssetClient::new(&s.env, &s.token).clawback(&addr, &AMOUNT);
+    assert_eq!(escrow.release(&s.sender).code, 1);
+    s.env.ledger().set_timestamp(escrow.get_cure_deadline() + 1);
+    escrow.expire_cure();
+    assert_eq!(escrow.get_state(), State::Refunded);
+    assert_eq!(escrow.get_balance(), 0);
+}
+
+#[test]
+fn frozen_recipient_split_pays_sender_and_pending_claims_later() {
+    let s = setup();
+    let (addr, escrow) = funded(&s, RefundRule::Arbiter);
+    escrow.dispute(&s.sender);
+    StellarAssetClient::new(&s.env, &s.token).set_authorized(&s.recipient, &false);
+    let panel = ManaArbiterClient::new(&s.env, &s.arbiter);
+    let sender_before = balance(&s, &s.sender);
+    assert!(!panel.vote(&addr, &s.referees[0], &6_000));
+    assert!(panel.vote(&addr, &s.referees[1], &6_000));
+    assert_eq!(escrow.get_state(), State::Settled);
+    assert_eq!(balance(&s, &s.sender), sender_before + 40_0000000);
+    assert_eq!(balance(&s, &s.recipient), 0);
+    assert_eq!(escrow.get_pending_recipient(), 60_0000000);
+    assert_eq!(escrow.get_surplus(), 0);
+    assert_eq!(escrow.sweep(), 0);
+    assert_eq!(escrow.claim_pending(), 0);
+    StellarAssetClient::new(&s.env, &s.token).set_authorized(&s.recipient, &true);
+    assert_eq!(escrow.claim_pending(), 60_0000000);
+    assert_eq!(balance(&s, &s.recipient), 60_0000000);
+    assert_eq!(escrow.get_pending_recipient(), 0);
+    assert_eq!(escrow.get_balance(), 0);
+}

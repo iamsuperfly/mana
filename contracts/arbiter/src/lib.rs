@@ -45,6 +45,23 @@ pub trait EscrowInterface {
     fn apply_decision(env: Env, recipient_bps: u32);
 }
 
+fn dispute_key(escrow: &Address) -> DataKey { DataKey::Dispute(escrow.clone()) }
+
+fn get_dispute(env: &Env, escrow: &Address) -> Option<Dispute> {
+    let key = dispute_key(escrow);
+    let dispute = env.storage().persistent().get(&key);
+    if dispute.is_some() {
+        env.storage().persistent().extend_ttl(&key, 50_000, 600_000);
+    }
+    dispute
+}
+
+fn set_dispute(env: &Env, escrow: &Address, dispute: &Dispute) {
+    let key = dispute_key(escrow);
+    env.storage().persistent().set(&key, dispute);
+    env.storage().persistent().extend_ttl(&key, 50_000, 600_000);
+}
+
 fn referees(env: &Env) -> Vec<Address> {
     env.storage().instance().get(&DataKey::Referees).unwrap()
 }
@@ -77,16 +94,18 @@ impl ManaArbiter {
     /// register: the escrow address must authorize the call.
     pub fn open_dispute(env: Env, escrow: Address) {
         escrow.require_auth();
-        let key = DataKey::Dispute(escrow.clone());
-        if env.storage().instance().has(&key) {
+        if get_dispute(&env, &escrow).is_some() {
             panic_with_error!(&env, Error::DisputeExists);
         }
+        // Persistent per-dispute entry: spam cannot bloat instance
+        // storage or block real disputes. Callback validation would
+        // re-enter escrow during its dispute call, which Soroban bans.
         let dispute = Dispute {
             votes: Map::new(&env),
             decided: false,
             decision_bps: 0,
         };
-        env.storage().instance().set(&key, &dispute);
+        set_dispute(&env, &escrow, &dispute);
         extend_ttl(&env);
         env.events()
             .publish((symbol_short!("opened"),), (escrow,));
@@ -103,8 +122,7 @@ impl ManaArbiter {
         if !referees(&env).contains(&referee) {
             panic_with_error!(&env, Error::NotReferee);
         }
-        let key = DataKey::Dispute(escrow.clone());
-        let mut dispute: Dispute = match env.storage().instance().get(&key) {
+        let mut dispute: Dispute = match get_dispute(&env, &escrow) {
             Some(d) => d,
             None => panic_with_error!(&env, Error::NoDispute),
         };
@@ -124,14 +142,14 @@ impl ManaArbiter {
         if matching >= 2 {
             dispute.decided = true;
             dispute.decision_bps = recipient_bps;
-            env.storage().instance().set(&key, &dispute);
+            set_dispute(&env, &escrow, &dispute);
             extend_ttl(&env);
             env.events()
                 .publish((symbol_short!("decided"),), (escrow.clone(), recipient_bps));
             EscrowClient::new(&env, &escrow).apply_decision(&recipient_bps);
             return true;
         }
-        env.storage().instance().set(&key, &dispute);
+        set_dispute(&env, &escrow, &dispute);
         extend_ttl(&env);
         false
     }
@@ -141,7 +159,7 @@ impl ManaArbiter {
     }
 
     pub fn get_dispute(env: Env, escrow: Address) -> Option<Dispute> {
-        env.storage().instance().get(&DataKey::Dispute(escrow))
+        get_dispute(&env, &escrow)
     }
 }
 

@@ -26,7 +26,7 @@ export declare class Mana {
   waitingFor(address: string, factory?: string): Promise<Array<{ escrow: string; terms: any; state: { code: number; name: string } }>>;
   syncFunding(escrow: string, signer?: string): Promise<TxResult>;
   release(escrow: string, caller: string): Promise<TxResult & { reason: string }>;
-  dispute(escrow: string, caller: string): Promise<TxResult>;
+  dispute(escrow: string, caller: string): Promise<TxResult<number> & { code: number; reason: string }>;
   vote(args: { arbiter?: string; escrow: string; referee: string; recipientBps: number }): Promise<TxResult<boolean>>;
   expireDispute(escrow: string, signer?: string): Promise<TxResult>;
   expireCure(escrow: string, signer?: string): Promise<TxResult>;
@@ -34,6 +34,9 @@ export declare class Mana {
   topUp(escrow: string, sender: string, amount: bigint | number | string): Promise<TxResult>;
   sweep(escrow: string, signer?: string): Promise<TxResult>;
   sweepOther(escrow: string, asset: string, signer?: string): Promise<TxResult>;
+  claimPending(escrow: string, signer?: string): Promise<TxResult>;
+  pendingRecipient(escrow: string): Promise<string>;
+  pendingSender(escrow: string): Promise<string>;
   state(escrow: string): Promise<{ code: number; name: string }>;
   balance(escrow: string): Promise<string>;
   shortfall(escrow: string): Promise<string>;

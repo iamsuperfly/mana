@@ -7,9 +7,9 @@ import crypto from "node:crypto";
 export const TESTNET = {
   rpcUrl: "https://soroban-testnet.stellar.org",
   networkPassphrase: StellarSdk.Networks.TESTNET,
-  factory: "CCEW4IIM3IGYJULNEYLB3BA3D4H3JZV7SHG54GKKBOHPEPLDYJL6KJWD",
-  arbiter: "CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G",
-  receptionist: "CDC34EJAOKXMR3CBMK6PLC5J5EXYMOU4MNWQ4VPAENKAABCHN3FICPZF",
+  factory: "CA7VWBSMOYXSNJ4SOJIQWHYKNXX3OEJ7AJ6WXHJ3V5UGL66R5T7UKEPF",
+  arbiter: "CCJCJ5ESZ4SU6LRETMDC2YTGECNHE77UT3I4RCXVR5HBAX25EJGYVS4X",
+  receptionist: "CDVRNEMQX7XLK6PTXZLN7FD7PGRHFBRYJD6RDW3NAIQMQEKQ3LJQOYNG",
   manaUsdSac: "CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR",
   usdcSac: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
   // Public testnet account used only to simulate read calls, so judges can
@@ -22,9 +22,9 @@ export const TimeoutRule = { sender: 0, recipient: 1, split: 2 };
 export const EscrowState = ["Proposed","Accepted","Funded","Cure","Disputed","Released","Refunded","Settled","Cancelled"];
 
 const CONTRACT_ERRORS = {
-  1: "already set up", 2: "amount must be above zero", 3: "sender, recipient and referee panel must be different addresses",
+2: "amount must be above zero", 3: "sender, recipient and referee panel must be different addresses",
   4: "cure window must be 60 seconds to 30 days", 5: "deadline must be in the future",
-  6: "refund rule is not valid", 7: "escrow is in the wrong state for this step",
+7: "escrow is in the wrong state for this step",
   8: "this address is not allowed to do this step", 9: "cure window has closed",
   10: "cure window is still open", 11: "split must be 0 to 10000", 12: "nothing to pay",
   13: "that is the escrow asset, use sweep instead", 14: "dispute window must be 60 seconds to 30 days",
@@ -205,7 +205,14 @@ export class Mana {
   }
   syncFunding(escrow, signer = this.source) { return this.invoke(escrow, "sync_funding", [], signer); }
   async release(escrow, caller) { const out = await this.invoke(escrow, "release", [addr(caller)], caller); return { ...out, reason: releaseReason(out.value) }; }
-  dispute(escrow, caller) { return this.invoke(escrow, "dispute", [addr(caller)], caller); }
+  async dispute(escrow, caller) {
+    const out = await this.invoke(escrow, "dispute", [addr(caller)], caller);
+    const code = Number(out.value || 0);
+    const reason = code === 1 ? "clawback shortfall found, cure window open instead of dispute"
+      : code === 2 ? "cure window had expired, agreed refund rule closed the deal"
+      : "dispute open";
+    return { ...out, code, reason };
+  }
   vote({ arbiter = this.arbiter, escrow, referee, recipientBps }) { return this.invoke(arbiter, "vote", [addr(escrow), addr(referee), u32(recipientBps)], referee); }
   expireDispute(escrow, signer = this.source) { return this.invoke(escrow, "expire_dispute", [], signer); }
   expireCure(escrow, signer = this.source) { return this.invoke(escrow, "expire_cure", [], signer); }
@@ -213,6 +220,9 @@ export class Mana {
   topUp(escrow, sender, amount) { return this.cure(escrow, sender, amount); }
   sweep(escrow, signer = this.source) { return this.invoke(escrow, "sweep", [], signer); }
   sweepOther(escrow, asset, signer = this.source) { return this.invoke(escrow, "sweep_other", [addr(asset)], signer); }
+  claimPending(escrow, signer = this.source) { return this.invoke(escrow, "claim_pending", [], signer); }
+  pendingRecipient(escrow) { return this.read(escrow, "get_pending_recipient"); }
+  pendingSender(escrow) { return this.read(escrow, "get_pending_sender"); }
 
   async state(escrow) { const code = Number(await this.read(escrow, "get_state")); return { code, name: EscrowState[code] || `unknown ${code}` }; }
   balance(escrow) { return this.read(escrow, "get_balance"); }
@@ -221,7 +231,18 @@ export class Mana {
   terms(escrow) { return this.read(escrow, "get_terms"); }
   cureDeadline(escrow) { return this.read(escrow, "get_cure_deadline"); }
   disputeDeadline(escrow) { return this.read(escrow, "get_dispute_deadline"); }
-  escrows(factory = this.factory) { return this.read(factory, "get_escrows"); }
+  async escrows(factory = this.factory) {
+    try {
+      const count = Number(await this.read(factory, "get_escrow_count"));
+      const out = [];
+      for (let start = 0; start < count; start += 100) {
+        out.push(...await this.read(factory, "get_escrows_page", [u32(start), u32(100)]));
+      }
+      return out;
+    } catch {
+      return this.read(factory, "get_escrows");
+    }
+  }
   referees(arbiter = this.arbiter) { return this.read(arbiter, "get_referees"); }
 
   cctpHook({ escrow, receptionist = this.receptionist }) { return cctpHookPayload({ receptionist, escrow }); }

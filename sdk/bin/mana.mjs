@@ -21,6 +21,7 @@ Commands:
   expire    Settle silent panel by agreed rule. Needs --escrow
   cure      Top up a clawback shortfall. Needs --escrow --signer --amount
   sweep     Return surplus to sender. Needs --escrow. Add --asset for a wrong asset.
+  claim-pending Pay frozen split shares that can move now. Needs --escrow
   state     Read escrow state, balance, shortfall, surplus. Needs --escrow
 
 Options:
@@ -92,15 +93,16 @@ async function main() {
     }
     case "deposit": need("escrow"); out = await mana.deposit(escrow, signer); break;
     case "release": need("escrow"); out = await mana.release(escrow, signer); console.log(out.reason); break;
-    case "dispute": need("escrow"); out = await mana.dispute(escrow, signer); break;
+    case "dispute": need("escrow"); out = await mana.dispute(escrow, signer); console.log(out.reason); break;
+    case "claim-pending": need("escrow"); out = await mana.claimPending(escrow, signer || mana.source); console.log(`paid pending ${formatUnits(out.value)}`); break;
     case "vote": need("escrow", "bps"); out = await mana.vote({ escrow, referee: signer, recipientBps: Number(args.bps) }); console.log(out.value ? "decision executed" : "vote recorded, waiting for matching vote"); break;
     case "expire": need("escrow"); out = await mana.expireDispute(escrow, signer || mana.source); break;
     case "cure": need("escrow", "amount"); out = await mana.cure(escrow, signer, parseUnits(args.amount)); console.log(`remaining shortfall ${formatUnits(out.value)}`); break;
     case "sweep": need("escrow"); out = args.asset ? await mana.sweepOther(escrow, args.asset, signer || mana.source) : await mana.sweep(escrow, signer || mana.source); console.log(`swept ${formatUnits(out.value)} back to sender`); break;
     case "state": {
       need("escrow");
-      const [state, balance, shortfall, surplus] = await Promise.all([mana.state(escrow), mana.balance(escrow), mana.shortfall(escrow), mana.surplus(escrow)]);
-      console.log(`state ${state.name} (${state.code})\nbalance ${formatUnits(balance)}\nshortfall ${formatUnits(shortfall)}\nsurplus ${formatUnits(surplus)}`);
+      const [state, balance, shortfall, surplus, pendingRecipient, pendingSender] = await Promise.all([mana.state(escrow), mana.balance(escrow), mana.shortfall(escrow), mana.surplus(escrow), mana.pendingRecipient(escrow).catch(() => "0"), mana.pendingSender(escrow).catch(() => "0")]);
+      console.log(`state ${state.name} (${state.code})\nbalance ${formatUnits(balance)}\nshortfall ${formatUnits(shortfall)}\nsurplus ${formatUnits(surplus)}\npending recipient ${formatUnits(pendingRecipient)}\npending sender ${formatUnits(pendingSender)}`);
       return;
     }
     default: throw new Error(`unknown command "${command}". Run mana --help`);

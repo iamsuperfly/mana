@@ -105,7 +105,7 @@ fn setup_with_strkey() -> (Setup, String) {
     let named_strkey = named.to_string();
     let receptionist = s.env.register(
         ManaReceptionist,
-        (s.forwarder.clone(), s.token.clone(), named_strkey.clone()),
+        (s.forwarder.clone(), s.token.clone(), named_strkey.clone(), s.sender.clone()),
     );
     s.receptionist = receptionist;
     MockForwarderClient::new(&s.env, &s.forwarder).set_recipient(&s.receptionist);
@@ -275,4 +275,40 @@ fn replay_same_message_fails() {
     client.receive(&msg, &Bytes::new(&s.env));
     assert!(client.try_receive(&msg, &Bytes::new(&s.env)).is_err());
     assert_eq!(escrow.get_balance(), AMOUNT7);
+}
+
+#[test]
+fn negative_amount_word_refused() {
+    let (s, named) = setup_with_strkey();
+    let (escrow_addr, escrow) = new_escrow(&s);
+    escrow.accept();
+    let mut msg = message(&s.env, 100_000000, 0, &str_of(&named), &str_of(&escrow_addr.to_string()));
+    // Amount word starts body 68: header 148 + 68 + byte 16.
+    msg.set(148 + 68 + 16, 0x80);
+    let client = ManaReceptionistClient::new(&s.env, &s.receptionist);
+    assert!(client.try_receive(&msg, &Bytes::new(&s.env)).is_err());
+}
+
+#[test]
+fn recipient_length_overflow_refused_cleanly() {
+    let (s, named) = setup_with_strkey();
+    let (escrow_addr, escrow) = new_escrow(&s);
+    escrow.accept();
+    let mut msg = message(&s.env, 100_000000, 0, &str_of(&named), &str_of(&escrow_addr.to_string()));
+    let hook_len_offset = 148 + 228 + 28;
+    for i in 0..4 { msg.set(hook_len_offset + i, 0xff); }
+    let client = ManaReceptionistClient::new(&s.env, &s.receptionist);
+    assert!(client.try_receive(&msg, &Bytes::new(&s.env)).is_err());
+}
+
+#[test]
+fn owner_sweeps_direct_send() {
+    let (s, _named) = setup_with_strkey();
+    let client = ManaReceptionistClient::new(&s.env, &s.receptionist);
+    TokenClient::new(&s.env, &s.token).transfer(&s.sender, &s.receptionist, &(25_0000000));
+    let before = TokenClient::new(&s.env, &s.token).balance(&s.sender);
+    assert_eq!(client.get_owner(), s.sender);
+    assert_eq!(client.sweep(&s.token), 25_0000000);
+    assert_eq!(TokenClient::new(&s.env, &s.token).balance(&s.sender), before + 25_0000000);
+    assert_eq!(TokenClient::new(&s.env, &s.token).balance(&s.receptionist), 0);
 }

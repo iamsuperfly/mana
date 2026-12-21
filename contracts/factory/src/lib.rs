@@ -31,7 +31,8 @@ pub enum TimeoutRule {
 #[derive(Clone)]
 enum DataKey {
     EscrowWasmHash,
-    Escrows,
+    EscrowCount,
+    Escrow(u32),
 }
 
 #[contract]
@@ -43,9 +44,7 @@ impl ManaFactory {
         env.storage()
             .instance()
             .set(&DataKey::EscrowWasmHash, &escrow_wasm_hash);
-        env.storage()
-            .instance()
-            .set(&DataKey::Escrows, &Vec::<Address>::new(&env));
+        env.storage().instance().set(&DataKey::EscrowCount, &0u32);
         env.storage().instance().extend_ttl(50_000, 600_000);
     }
 
@@ -87,24 +86,53 @@ impl ManaFactory {
                 timeout_rule,
             ),
         );
-        let mut escrows: Vec<Address> = env
-            .storage()
-            .instance()
-            .get(&DataKey::Escrows)
-            .unwrap_or(Vec::new(&env));
-        escrows.push_back(escrow.clone());
-        env.storage().instance().set(&DataKey::Escrows, &escrows);
+        record_escrow(&env, &escrow);
         env.storage().instance().extend_ttl(50_000, 600_000);
         env.events()
             .publish((symbol_short!("created"),), (sender, escrow.clone(), amount));
         escrow
     }
 
-    pub fn get_escrows(env: Env) -> Vec<Address> {
+    pub fn get_escrow_count(env: Env) -> u32 {
         env.storage()
             .instance()
-            .get(&DataKey::Escrows)
-            .unwrap_or(Vec::new(&env))
+            .get(&DataKey::EscrowCount)
+            .unwrap_or(0)
+    }
+
+    /// Page of escrow addresses. Each escrow has its own persistent
+    /// entry, so factory instance storage never grows with deal count.
+    pub fn get_escrows_page(env: Env, start: u32, limit: u32) -> Vec<Address> {
+        let count = Self::get_escrow_count(env.clone());
+        let limit = if limit > 100 { 100 } else { limit };
+        let end = core::cmp::min(count, start.saturating_add(limit));
+        let mut escrows = Vec::new(&env);
+        let mut index = start;
+        while index < end {
+            let key = DataKey::Escrow(index);
+            if let Some(escrow) = env.storage().persistent().get::<_, Address>(&key) {
+                env.storage().persistent().extend_ttl(&key, 50_000, 600_000);
+                escrows.push_back(escrow);
+            }
+            index += 1;
+        }
+        escrows
+    }
+
+    /// Compatibility for waiting-deal scans. Storage is per escrow;
+    /// new clients should page with get_escrows_page.
+    pub fn get_escrows(env: Env) -> Vec<Address> {
+        let count = Self::get_escrow_count(env.clone());
+        let mut escrows = Vec::new(&env);
+        let mut start = 0;
+        while start < count {
+            let page = Self::get_escrows_page(env.clone(), start, 100);
+            for escrow in page.iter() {
+                escrows.push_back(escrow);
+            }
+            start += 100;
+        }
+        escrows
     }
 
     pub fn get_escrow_wasm_hash(env: Env) -> BytesN<32> {
@@ -114,3 +142,21 @@ impl ManaFactory {
             .unwrap()
     }
 }
+
+
+fn record_escrow(env: &Env, escrow: &Address) {
+    let index: u32 = env
+        .storage()
+        .instance()
+        .get(&DataKey::EscrowCount)
+        .unwrap_or(0);
+    let key = DataKey::Escrow(index);
+    env.storage().persistent().set(&key, escrow);
+    env.storage().persistent().extend_ttl(&key, 50_000, 600_000);
+    env.storage()
+        .instance()
+        .set(&DataKey::EscrowCount, &(index + 1));
+}
+
+#[cfg(test)]
+mod test;

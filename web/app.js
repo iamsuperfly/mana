@@ -3,9 +3,9 @@ const ISSUER="GDSAAANA337M2MZ6OGBJHZAACWQHK7ZVPTJH5RZGIZ2NKLNBCGVLLRSO";
 const ASSET=new StellarSdk.Asset("MANAUSD",ISSUER);
 const HORIZON="https://horizon-testnet.stellar.org";
 const FUND_URL="https://regcmnrlrohjnwquatgd.supabase.co/functions/v1/mana-fund";
-const FACTORY="CCEW4IIM3IGYJULNEYLB3BA3D4H3JZV7SHG54GKKBOHPEPLDYJL6KJWD";
-const FACTORIES=[FACTORY,"CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4"];
-const ARBITER="CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G";
+const FACTORY="CA7VWBSMOYXSNJ4SOJIQWHYKNXX3OEJ7AJ6WXHJ3V5UGL66R5T7UKEPF";
+const FACTORIES=[FACTORY,"CCEW4IIM3IGYJULNEYLB3BA3D4H3JZV7SHG54GKKBOHPEPLDYJL6KJWD","CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4"];
+const ARBITER="CCJCJ5ESZ4SU6LRETMDC2YTGECNHE77UT3I4RCXVR5HBAX25EJGYVS4X";
 const SAC="CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR";
 const USDC_ISSUER="GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
 const USDC_SAC="CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
@@ -18,19 +18,21 @@ let pickedAsset="MANAUSD";
 const dealAsset=d=>ASSETS[d&&d.assetCode]||ASSETS.MANAUSD;
 const assetBalance=code=>code==="USDC"?(wallet&&wallet.usdcBalance||"0"):(wallet&&wallet.balance||"0");
 const fmtBal=v=>Number(v||0).toLocaleString(undefined,{maximumFractionDigits:7});
-const RECEPTIONIST="CDC34EJAOKXMR3CBMK6PLC5J5EXYMOU4MNWQ4VPAENKAABCHN3FICPZF";
+const RECEPTIONIST="CDVRNEMQX7XLK6PTXZLN7FD7PGRHFBRYJD6RDW3NAIQMQEKQ3LJQOYNG";
 const server=new StellarSdk.Horizon.Server(HORIZON);
 const rpc=new StellarSdk.rpc.Server("https://soroban-testnet.stellar.org");
 const $=id=>document.getElementById(id);
 const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??f}catch{return f}};
 let wallet=load("mana-wallet",null), recipientWallet=load("mana-recipient",null), deals=load("mana-deals",[]);
 const short=a=>a?a.slice(0,6)+"..."+a.slice(-6):"";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EXPLORER="https://stellar.expert/explorer/testnet";
 const explorerContract=a=>EXPLORER+"/contract/"+a;
 const explorerAccount=a=>EXPLORER+"/account/"+a;
 const explorerTx=h=>EXPLORER+"/tx/"+h;
-const addrLink=a=>a?`<a class="xlink mono" target="_blank" rel="noopener" href="${a.startsWith("C")?explorerContract(a):explorerAccount(a)}">${short(a)}</a>`:"";
-const hashLink=h=>h?`<a class="xlink" target="_blank" rel="noopener" href="${explorerTx(h)}"><code>${h}</code></a>`:"";
+const addrLink=a=>a&&/^[GC][A-Z2-7]{55}$/.test(a)?`<a class="xlink mono" target="_blank" rel="noopener" href="${a.startsWith("C")?explorerContract(a):explorerAccount(a)}">${esc(short(a))}</a>`:esc(short(a));
+const fullAddrLink=a=>a&&/^[GC][A-Z2-7]{55}$/.test(a)?`<a class="xlink" target="_blank" rel="noopener" href="${a.startsWith("C")?explorerContract(a):explorerAccount(a)}"><code>${esc(a)}</code></a>`:esc(a);
+const hashLink=h=>h&&/^[0-9a-f]{64}$/i.test(h)?`<a class="xlink" target="_blank" rel="noopener" href="${explorerTx(h)}"><code>${esc(h)}</code></a>`:esc(h);
 const save=()=>{localStorage.setItem("mana-wallet",JSON.stringify(wallet));localStorage.setItem("mana-deals",JSON.stringify(deals));if(recipientWallet)localStorage.setItem("mana-recipient",JSON.stringify(recipientWallet))};
 const myAddresses=()=>[wallet&&wallet.publicKey,recipientWallet&&recipientWallet.publicKey].filter(Boolean);
 const signerForAddress=a=>{if(wallet&&wallet.publicKey===a)return StellarSdk.Keypair.fromSecret(wallet.secret);if(recipientWallet&&recipientWallet.publicKey===a)return StellarSdk.Keypair.fromSecret(recipientWallet.secret);return null};
@@ -66,7 +68,7 @@ document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",(
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.go)));
 // role switcher handled in deal detail below
 
-function dealHtml(d,i){return `<article class="deal"><div><strong>${d.amount} ${dealAsset(d).code}</strong><span class="state">${stateLabel(d)}</span>${isWaiting(d)?`<span class="state waiting-badge">Waiting for you</span>`:""}<p>Sender address ${addrLink(d.sender||(wallet&&wallet.publicKey))}</p><p>Recipient address ${addrLink(d.recipient)} <button class="ghost copy-chip" type="button" data-copy="${d.recipient}">Copy</button></p><p>Escrow contract address ${addrLink(d.escrow)} <button class="ghost copy-chip" type="button" data-copy="${d.escrow}">Copy</button></p><button class="ghost open-deal" data-deal="${i}">${isWaiting(d)?"Open deal, accept or reject":"Open deal"}</button></div></article>`}
+function dealHtml(d,i){return `<article class="deal"><div><strong>${esc(d.amount)} ${esc(dealAsset(d).code)}</strong><span class="state">${esc(stateLabel(d))}</span>${isWaiting(d)?`<span class="state waiting-badge">Waiting for you</span>`:""}<p>Sender address ${addrLink(d.sender||(wallet&&wallet.publicKey))}</p><p>Recipient address ${addrLink(d.recipient)} <button class="ghost copy-chip" type="button" data-copy="${esc(d.recipient)}">Copy</button></p><p>Escrow contract address ${addrLink(d.escrow)} <button class="ghost copy-chip" type="button" data-copy="${esc(d.escrow)}">Copy</button></p><button class="ghost open-deal" data-deal="${i}">${isWaiting(d)?"Open deal, accept or reject":"Open deal"}</button></div></article>`}
 function dealsSectionsHtml(){
  const waiting=deals.map((d,i)=>[d,i]).filter(([d])=>isWaiting(d));
  const mine=deals.map((d,i)=>[d,i]).filter(([d])=>!isWaiting(d));
@@ -80,7 +82,7 @@ function dealsSectionsHtml(){
 function renderDeals(){
  const html=dealsSectionsHtml();
  $("deals-list").innerHTML=html;$("deals-list-2").innerHTML=html;
- $("activity-list").innerHTML=deals.length?deals.map(d=>`<p>Deal ${d.amount} ${dealAsset(d).code}, ${stateLabel(d)}${d.hash?`<br>Created<br>${hashLink(d.hash)}`:""}${d.acceptHash?`<br>Recipient accepted<br>${hashLink(d.acceptHash)}`:""}${d.rejectHash?`<br>Recipient rejected<br>${hashLink(d.rejectHash)}`:""}${d.depositHash?`<br>Sender deposited, money locked<br>${hashLink(d.depositHash)}`:""}${d.clawbackHash?`<br>Issuer clawed back ${d.clawbackAmount} ${dealAsset(d).code}<br>${hashLink(d.clawbackHash)}`:""}${d.releaseRefusedHash?`<br>Release refused, shortfall ${d.shortfall} ${dealAsset(d).code}, paid 0<br>${hashLink(d.releaseRefusedHash)}`:""}${d.cureHash?`<br>Sender cured shortfall ${d.cureAmount} ${dealAsset(d).code}<br>${hashLink(d.cureHash)}`:""}${d.releaseHash?`<br>Released ${d.amount} ${dealAsset(d).code} to recipient<br>${hashLink(d.releaseHash)}`:""}${d.disputeHash?`<br>Dispute opened<br>${hashLink(d.disputeHash)}`:""}${(d.votes||[]).map(v=>`<br>Referee ${v.referee} voted recipient ${v.bps/100}%<br>${hashLink(v.hash)}`).join("")}${d.settleHash?`<br>Settled, recipient ${d.settleOutcome?d.settleOutcome.recipientPaid:""} sender ${d.settleOutcome?d.settleOutcome.senderPaid:""} ${dealAsset(d).code}, referees 0<br>${hashLink(d.settleHash)}`:""}${d.timeoutHash?`<br>Referees silent, timeout rule settled<br>${hashLink(d.timeoutHash)}`:""}${d.sweepHash?`<br>Swept surplus ${d.sweepAmount} ${dealAsset(d).code} back to sender<br>${hashLink(d.sweepHash)}`:""}</p>`).join(""):`<p class="muted">No activity yet.</p>`;
+ $("activity-list").innerHTML=deals.length?deals.map(d=>`<p>Deal ${esc(d.amount)} ${esc(dealAsset(d).code)}, ${esc(stateLabel(d))}${d.hash?`<br>Created<br>${hashLink(d.hash)}`:""}${d.acceptHash?`<br>Recipient accepted<br>${hashLink(d.acceptHash)}`:""}${d.rejectHash?`<br>Recipient rejected<br>${hashLink(d.rejectHash)}`:""}${d.depositHash?`<br>Sender deposited, money locked<br>${hashLink(d.depositHash)}`:""}${d.clawbackHash?`<br>Issuer clawed back ${esc(d.clawbackAmount)} ${esc(dealAsset(d).code)}<br>${hashLink(d.clawbackHash)}`:""}${d.releaseRefusedHash?`<br>Release refused, shortfall ${esc(d.shortfall)} ${esc(dealAsset(d).code)}, paid 0<br>${hashLink(d.releaseRefusedHash)}`:""}${d.cureHash?`<br>Sender cured shortfall ${esc(d.cureAmount)} ${esc(dealAsset(d).code)}<br>${hashLink(d.cureHash)}`:""}${d.releaseHash?`<br>Released ${esc(d.amount)} ${esc(dealAsset(d).code)} to recipient<br>${hashLink(d.releaseHash)}`:""}${d.disputeHash?`<br>Dispute opened<br>${hashLink(d.disputeHash)}`:""}${(d.votes||[]).map(v=>`<br>Referee ${esc(v.referee)} voted recipient ${esc(v.bps/100)}%<br>${hashLink(v.hash)}`).join("")}${d.settleHash?`<br>Settled, recipient ${esc(d.settleOutcome?d.settleOutcome.recipientPaid:"")} sender ${esc(d.settleOutcome?d.settleOutcome.senderPaid:"")} ${esc(dealAsset(d).code)}, referees 0<br>${hashLink(d.settleHash)}`:""}${d.timeoutHash?`<br>Referees silent, timeout rule settled<br>${hashLink(d.timeoutHash)}`:""}${d.sweepHash?`<br>Swept surplus ${esc(d.sweepAmount)} ${esc(dealAsset(d).code)} back to sender<br>${hashLink(d.sweepHash)}`:""}</p>`).join(""):`<p class="muted">No activity yet.</p>`;
  renderSettings();
  document.querySelectorAll(".open-deal").forEach(b=>b.addEventListener("click",()=>openDeal(Number(b.dataset.deal))));
 }
@@ -91,7 +93,16 @@ async function scanDeals(){
  setStatus("Checking Stellar testnet for deals waiting for you...");
  try{
   const mine=myAddresses();
-  const lists=await Promise.all(FACTORIES.map(f=>readContract(f,"get_escrows").catch(()=>null)));
+  const lists=await Promise.all(FACTORIES.map(async f=>{
+   try{
+    const count=Number(await readContract(f,"get_escrow_count"));
+    const pages=[];
+    for(let start=0;start<count;start+=100)pages.push(await readContractArgs(f,"get_escrows_page",[start,100]));
+    return pages.flat();
+   }catch{
+    return readContract(f,"get_escrows").catch(()=>null);
+   }
+  }));
   if(lists.every(l=>l===null))throw new Error("scan failed");
   const escrows=[...new Set(lists.filter(Boolean).flat())];
   for(let i=0;i<escrows.length;i+=8){
@@ -321,15 +332,15 @@ const timeoutNames=["Refund sender","Release recipient","Split 50/50"];
 function summary(){
  const r=$("recipient").value.trim(),amt=$("amount").value||"0",asset=ASSETS[pickedAsset];
  const bal=Number(assetBalance(asset.code)),amtNum=Number(amt);
- const balLine=isNaN(amtNum)?"":(amtNum>bal?`Your ${asset.code} balance is ${fmtBal(bal)}. Deposit will be blocked until you hold at least ${amt} ${asset.code}.`:`Your ${asset.code} balance is ${fmtBal(bal)}. Enough to deposit.`);
+ const balLine=isNaN(amtNum)?"":(amtNum>bal?`Your ${esc(asset.code)} balance is ${fmtBal(bal)}. Deposit will be blocked until you hold at least ${amt} ${esc(asset.code)}.`:`Your ${esc(asset.code)} balance is ${fmtBal(bal)}. Enough to deposit.`);
  $("summary").innerHTML=`<p><span>Sender address</span><strong>${wallet?addrLink(wallet.publicKey):""}</strong></p>
  <p><span>Recipient address</span><strong>${r&&/^[GC][A-Z2-7]{55}$/.test(r)?addrLink(r):(r?short(r):"Not set")}</strong></p>
- <p><span>Asset</span><strong>${asset.code}</strong></p>
- <p><span>Amount</span><strong>${amt} ${asset.code}</strong></p>
+ <p><span>Asset</span><strong>${esc(asset.code)}</strong></p>
+ <p><span>Amount</span><strong>${esc(amt)} ${esc(asset.code)}</strong></p>
  <p><span>Cure window</span><strong>${pickerLabel("cure")}</strong></p>
  <p><span>Dispute window</span><strong>${pickerLabel("dispute")}</strong></p>
  <p><span>Referees silent</span><strong>${timeoutNames[Number($("timeout-rule").value)]}</strong></p>
- <p><span>Your balance</span><strong>${balLine}</strong></p>`;
+ <p><span>Your balance</span><strong>${esc(balLine)}</strong></p>`;
 }
 ["recipient","amount","cure","dispute","timeout-rule"].forEach(id=>$(id).addEventListener("input",summary));
 
@@ -420,63 +431,33 @@ async function readContract(contractId,method){
  if(StellarSdk.rpc.Api.isSimulationError(sim))throw new Error(sim.error);
  return StellarSdk.scValToNative(sim.result.retval);
 }
+async function readContractArgs(contractId,method,args){
+ const account=await rpc.getAccount(wallet.publicKey);
+ const tx=new StellarSdk.TransactionBuilder(account,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
+  .addOperation(new StellarSdk.Contract(contractId).call(method,...args.map(a=>StellarSdk.nativeToScVal(a,{type:"u32"})))).setTimeout(60).build();
+ const sim=await rpc.simulateTransaction(tx);
+ if(StellarSdk.rpc.Api.isSimulationError(sim))throw new Error(sim.error);
+ return StellarSdk.scValToNative(sim.result.retval);
+}
+let deadlineTimer=null;
+function startDeadlineTimer(){
+ if(deadlineTimer)return;
+ deadlineTimer=setInterval(()=>{
+  document.querySelectorAll("[data-deadline]").forEach(el=>{
+   const left=Number(el.dataset.deadline)-Math.floor(Date.now()/1000);
+   el.textContent=fmtCountdown(left);
+   if(left<=0&&!el.dataset.expiredRefresh&&!$("view-deal").hidden){
+    el.dataset.expiredRefresh="1";
+    refreshDealOnchain();
+   }
+  });
+ },1000);
+}
+startDeadlineTimer();
 function openDeal(i){currentDeal=i;const d=deals[i];currentRole=d&&myAddresses().includes(d.recipient)&&!(wallet&&wallet.publicKey===d.sender)?"recipient":"sender";renderDeal();showView("deal");refreshDealOnchain();}
-function hashRow(label,hash){return hash?`<p class="addr-label">${label}</p><p>${hashLink(hash)} <button class="ghost copy-hash" data-hash="${hash}">Copy hash</button></p>`:""}
+function hashRow(label,hash){return hash?`<p class="addr-label">${esc(label)}</p><p>${hashLink(hash)} <button class="ghost copy-hash" data-hash="${esc(hash)}">Copy hash</button></p>`:""}
 function renderDeal(){
  const d=deals[currentDeal]; if(!d)return;
- async function releaseDeal(role){
- const d=deals[currentDeal]; const asset=dealAsset(d);
- const btn=$(role==="recipient"?"claim-btn":"release-btn"); if(btn)btn.disabled=true;
- try{
-  dealStage("sign",(role==="recipient"?"Recipient claiming ":"Sender releasing ")+d.amount+" "+asset.code+"...");
-  const caller=role==="recipient"?d.recipient:(d.sender||wallet.publicKey);
-  const kp=role==="recipient"?signerForAddress(d.recipient):StellarSdk.Keypair.fromSecret(wallet.secret);
-  const addr=a=>StellarSdk.nativeToScVal(a,{type:"address"});
-  const out=await invoke(d.escrow,"release",[addr(caller)],kp,s=>dealStage(s,{sign:"Signing release...",send:"Sending release to Stellar testnet...",confirm:"Confirming release..."}[s]));
-  const o=out.value||{}; const code=Number(o.code), paid=unitsText(o.paid||0), shortfall=unitsText(o.shortfall||0);
-  if(code===0){
-   d.releaseHash=out.hash; d.releaseOutcome={code,paid,shortfall}; d.state="Released"; d.escrowBalance="0"; save();
-   dealStage("done","Released "+paid+" "+asset.code+" to recipient. Shortfall 0.");
-  }else if(code===1){
-   d.releaseRefusedHash=out.hash; d.shortfall=shortfall; d.state="Cure"; save();
-   dealStage("done","Release refused. Shortfall "+shortfall+" "+asset.code+". Paid 0. Cure window open.");
-  }else{
-   d.releaseRefusedHash=out.hash; save();
-   dealStage("done",code===2?"Release refused. Recipient is frozen by the issuer. Paid 0.":"Release refused. Escrow is frozen by the issuer. Paid 0.");
-  }
-  await refresh(); renderDeals(); renderDeal(); refreshDealOnchain(); $("deal-progress").hidden=false;
- }catch(e){dealStage("sign",e.message||"Release failed. Try again."); if(btn)btn.disabled=false;}
-}
-async function clawbackDemo(){
- const d=deals[currentDeal]; const btn=$("clawback-btn"); btn.disabled=true;
- try{
-  const units=parseUnits(d.amount)*30n/100n, amt=unitsText(units);
-  dealStage("sign","Issuer clawing back "+amt+" MANAUSD from escrow...");
-  const res=await fetch(FUND_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"clawback",escrow:d.escrow,amountUnits:units.toString(),dealAmountUnits:parseUnits(d.amount).toString()})});
-  const data=await res.json().catch(()=>({}));
-  if(!res.ok)throw new Error(data.error||"Clawback demo failed. Try again.");
-  d.clawbackHash=data.hash; d.clawbackAmount=amt;
-  d.escrowBalance=unitsText(parseUnits(d.amount)-units); save();
-  dealStage("done","Issuer clawed back "+amt+" MANAUSD. Escrow holds "+d.escrowBalance+" MANAUSD. Try release.");
-  renderDeals(); renderDeal(); refreshDealOnchain(); $("deal-progress").hidden=false;
- }catch(e){dealStage("sign",e.message||"Clawback demo failed. Try again."); btn.disabled=false;}
-}
-async function cureDeal(){
- const d=deals[currentDeal]; const asset=dealAsset(d); const btn=$("cure-btn"); btn.disabled=true;
- try{
-  await refresh();
-  if(Number(assetBalance(asset.code))<Number(d.shortfall)){
-   dealStage("sign","Cure blocked. Your "+asset.code+" balance is "+fmtBal(assetBalance(asset.code))+", cure needs "+d.shortfall+" "+asset.code+".");
-   btn.disabled=false; return;
-  }
-  dealStage("sign","Sender curing shortfall "+d.shortfall+" "+asset.code+"...");
-  const out=await invoke(d.escrow,"top_up",[StellarSdk.nativeToScVal(parseUnits(d.shortfall),{type:"i128"})],StellarSdk.Keypair.fromSecret(wallet.secret),s=>dealStage(s,{sign:"Signing cure top up...",send:"Sending cure to Stellar testnet...",confirm:"Confirming cure..."}[s]));
-  d.cureHash=out.hash; d.cureAmount=d.shortfall; d.state="Funded"; d.escrowBalance=d.amount; d.cureDeadline=null; save();
-  dealStage("done","Cured. Escrow back to "+d.amount+" "+asset.code+". Release can pay in full now.");
-  await refresh(); renderDeals(); renderDeal(); refreshDealOnchain(); $("deal-progress").hidden=false;
- }catch(e){dealStage("sign",e.message||"Cure failed. Try again."); btn.disabled=false;}
-}
-
 // Step 5 dispute, referee votes, timeout, sweep
 async function openDispute(){
  const d=deals[currentDeal]; const btn=$("dispute-btn"); if(btn)btn.disabled=true;
@@ -486,8 +467,17 @@ async function openDispute(){
   if(!kp)throw new Error("Wallet for this role is not in this browser.");
   dealStage("sign","Opening dispute...");
   const out=await invoke(d.escrow,"dispute",[StellarSdk.nativeToScVal(caller,{type:"address"})],kp,s=>dealStage(s,{sign:"Signing dispute...",send:"Sending dispute to Stellar testnet...",confirm:"Confirming dispute..."}[s]));
-  d.disputeHash=out.hash; d.state="Disputed"; save();
-  dealStage("done","Dispute open. Referee panel decides the split. Switch to Referee role to vote.");
+  const disputeCode=Number(out.value||0);
+  if(disputeCode===1){
+   d.state="Cure"; save();
+   dealStage("done","Clawback shortfall found. Cure window open before any dispute.");
+  }else if(disputeCode===2){
+   save();
+   dealStage("done","Cure window had expired. Agreed refund rule closed the deal.");
+  }else{
+   d.disputeHash=out.hash; d.state="Disputed"; save();
+   dealStage("done","Dispute open. Referee panel decides the split. Switch to Referee role to vote.");
+  }
   renderDeals(); renderDeal(); refreshDealOnchain(); $("deal-progress").hidden=false;
  }catch(e){dealStage("sign",e.message||"Open dispute failed. Try again."); if(btn)btn.disabled=false;}
 }
@@ -538,6 +528,16 @@ async function sendExtra(){
   await refresh(); renderDeals(); renderDeal(); refreshDealOnchain(); $("deal-progress").hidden=false;
  }catch(e){dealStage("sign",e.message||"Extra send failed. Try again."); if(btn)btn.disabled=false;}
 }
+async function claimPending(){
+ const d=deals[currentDeal]; const asset=dealAsset(d); const btn=$("claim-pending-btn"); if(btn)btn.disabled=true;
+ try{
+  dealStage("sign","Claiming pending split share...");
+  const out=await invoke(d.escrow,"claim_pending",[],StellarSdk.Keypair.fromSecret(wallet.secret),s=>dealStage(s,{sign:"Signing pending claim...",send:"Sending pending claim to Stellar testnet...",confirm:"Confirming pending claim..."}[s]));
+  d.claimPendingHash=out.hash; save();
+  dealStage("done",Number(unitsText(out.value||0))>0?"Pending share paid "+unitsText(out.value||0)+" "+asset.code+".":"Pending share still frozen by issuer. Paid 0, share stays reserved.");
+  await refresh(); renderDeals(); renderDeal(); refreshDealOnchain(); $("deal-progress").hidden=false;
+ }catch(e){dealStage("sign",e.message||"Pending claim failed. Try again."); if(btn)btn.disabled=false;}
+}
 async function sweepDeal(other){
  const d=deals[currentDeal]; const asset=dealAsset(d);
  const otherAsset=asset.code==="MANAUSD"?ASSETS.USDC:ASSETS.MANAUSD;
@@ -553,7 +553,6 @@ async function sweepDeal(other){
   await refresh(); renderDeals(); renderDeal(); refreshDealOnchain(); $("deal-progress").hidden=false;
  }catch(e){dealStage("sign",e.message||"Sweep failed. Try again."); if(btn)btn.disabled=false;}
 }
-setInterval(()=>{document.querySelectorAll("[data-deadline]").forEach(el=>{const left=Number(el.dataset.deadline)-Math.floor(Date.now()/1000);el.textContent=fmtCountdown(left);if(left<=0&&!$("view-deal").hidden)refreshDealOnchain()})},1000);
 document.querySelectorAll("#view-deal .role").forEach(b=>b.classList.toggle("active",b.dataset.role===currentRole));
  $("role-note").textContent={sender:"Viewing as Sender. You proposed this deal. Deposit after recipient accepts.",recipient:"Viewing as Recipient. Accept or reject this deal. Sender can deposit only after you accept.",referee:"Viewing as Referee. Vote the split if a dispute is open. Two matching votes settle the deal. Referees get 0."}[currentRole];
  const asset=dealAsset(d);
@@ -571,7 +570,7 @@ document.querySelectorAll("#view-deal .role").forEach(b=>b.classList.toggle("act
   ["If referees stay silent",d.timeoutRule||"Split 50/50"],
   ["Referee 1 address",REFEREES[0]],["Referee 2 address",REFEREES[1]],["Referee 3 address",REFEREES[2]],
   ["Arbiter contract address",ARBITER]];
- $("deal-terms").innerHTML=terms.map(([k,v])=>`<p><span>${k}</span><strong>${/^[GC][A-Z2-7]{55}$/.test(v)?`<a class="xlink" target="_blank" rel="noopener" href="${v.startsWith("C")?explorerContract(v):explorerAccount(v)}"><code>${v}</code></a> <button class="ghost copy-chip" type="button" data-copy="${v}">Copy</button>`:`<code>${v}</code>`}</strong></p>`).join("")+`<p class="muted">Arbiter contract counts referee votes. It holds no money.</p>`;
+ $("deal-terms").innerHTML=terms.map(([k,v])=>`<p><span>${esc(k)}</span><strong>${/^[GC][A-Z2-7]{55}$/.test(v)?`<a class="xlink" target="_blank" rel="noopener" href="${v.startsWith("C")?explorerContract(v):explorerAccount(v)}"><code>${esc(v)}</code></a> <button class="ghost copy-chip" type="button" data-copy="${esc(v)}">Copy</button>`:`<code>${esc(v)}</code>`}</strong></p>`).join("")+`<p class="muted">Arbiter contract counts referee votes. It holds no money.</p>`;
  let action="";
  const hasRecipientKey=!!signerForAddress(d.recipient);
  const clawUnits=parseUnits(d.amount)*30n/100n, clawAmt=unitsText(clawUnits);
@@ -581,70 +580,71 @@ document.querySelectorAll("#view-deal .role").forEach(b=>b.classList.toggle("act
   action=hasRecipientKey?`<div class="action-stack"><button id="accept-btn" class="primary form-btn">Accept deal</button><button id="reject-btn" class="ghost form-btn danger-btn">Reject deal</button><p class="muted">Accept signs silently with your wallet in this browser. No money moves yet. Reject cancels the deal and sender can never deposit.</p></div>`
    :`<button class="primary form-btn" disabled>Accept deal</button><p class="muted">Recipient wallet is not in this browser, so this page cannot sign for recipient.</p>`;
  }else if(currentRole==="sender"&&d.state==="Proposed"){
-  action=`<button class="primary form-btn" disabled>Deposit ${d.amount} ${asset.code}</button><p class="muted">Waiting for recipient to accept or reject. Deposit is locked until recipient accepts.</p>`;
+  action=`<button class="primary form-btn" disabled>Deposit ${esc(d.amount)} ${esc(asset.code)}</button><p class="muted">Waiting for recipient to accept or reject. Deposit is locked until recipient accepts.</p>`;
  }else if(currentRole==="sender"&&d.state==="Accepted"){
-  const cctp=asset.code==="USDC"?`<div class="clawback-panel"><h3>Fund cross chain with CCTP</h3><p class="muted">Sender burns USDC on Base Sepolia through Circle CCTP. Circle attests the burn, USDC mints on Stellar testnet, and the Mana receptionist contract forwards the mint into this escrow and records funding in the same transaction. Full arrival funds the deal. Short arrival opens the cure window.</p><p>Receptionist contract address <a class="xlink mono" target="_blank" rel="noopener" href="${explorerContract(RECEPTIONIST)}">${short(RECEPTIONIST)}</a> <button class="ghost copy-chip" type="button" data-copy="${RECEPTIONIST}">Copy</button></p><p class="muted">Proven end to end: Base Sepolia burn <a class="xlink" target="_blank" rel="noopener" href="https://sepolia.basescan.org/tx/0x6bce16fa785762bf5a786ce39670af90547d15beb03dd04952f27e5b7cd3cbbf"><code>0x6bce16fa785762bf5a786ce39670af90547d15beb03dd04952f27e5b7cd3cbbf</code></a>, Stellar receive ${hashLink("dfa09e4ba24ea18c70d78052bfe0b9511fbe5a30ee9791662e8d9d67dad934be")}, release ${hashLink("58decf334e0af765e561aaa8c367dad647d43c33297ed3d5ab7ed9163496d51c")}.</p><p class="muted">Developer route, no fake button here: SDK <code>mana.cctpHook({escrow})</code> builds the burn hook naming the receptionist and this escrow, <code>mana.receiveCctp({message, attestation})</code> finishes delivery. Repo script <code>scripts/cctp.mjs</code> runs the proven flow. Or deposit USDC already on Stellar below.</p></div>`:"";
-  action=`<div class="action-stack"><button id="deposit-btn" class="primary form-btn">Deposit ${d.amount} ${asset.code}</button><p class="muted">Recipient accepted. Deposit locks the money in the escrow contract.</p>${cctp}</div>`;
+  const cctp=asset.code==="USDC"?`<div class="clawback-panel"><h3>Fund cross chain with CCTP</h3><p class="muted">Sender burns USDC on Base Sepolia through Circle CCTP. Circle attests the burn, USDC mints on Stellar testnet, and the Mana receptionist contract forwards the mint into this escrow and records funding in the same transaction. Full arrival funds the deal. Short arrival opens the cure window.</p><p>Receptionist contract address <a class="xlink mono" target="_blank" rel="noopener" href="${explorerContract(RECEPTIONIST)}">${short(RECEPTIONIST)}</a> <button class="ghost copy-chip" type="button" data-copy="${esc(RECEPTIONIST)}">Copy</button></p><p class="muted">Proven end to end: Base Sepolia burn <a class="xlink" target="_blank" rel="noopener" href="https://sepolia.basescan.org/tx/0x6bce16fa785762bf5a786ce39670af90547d15beb03dd04952f27e5b7cd3cbbf"><code>0x6bce16fa785762bf5a786ce39670af90547d15beb03dd04952f27e5b7cd3cbbf</code></a>, Stellar receive ${hashLink("dfa09e4ba24ea18c70d78052bfe0b9511fbe5a30ee9791662e8d9d67dad934be")}, release ${hashLink("58decf334e0af765e561aaa8c367dad647d43c33297ed3d5ab7ed9163496d51c")}.</p><p class="muted">Developer route, no fake button here: SDK <code>mana.cctpHook({escrow})</code> builds the burn hook naming the receptionist and this escrow, <code>mana.receiveCctp({message, attestation})</code> finishes delivery. Repo script <code>scripts/cctp.mjs</code> runs the proven flow. Or deposit USDC already on Stellar below.</p></div>`:"";
+  action=`<div class="action-stack"><button id="deposit-btn" class="primary form-btn">Deposit ${esc(d.amount)} ${esc(asset.code)}</button><p class="muted">Recipient accepted. Deposit locks the money in the escrow contract.</p>${cctp}</div>`;
  }else if(d.state==="Funded"&&currentRole==="sender"){
-  const clawed=d.clawbackHash?`<div class="banner warn">Issuer clawed back ${d.clawbackAmount} ${asset.code}. Escrow now holds ${d.escrowBalance} ${asset.code}, deal needs ${d.amount} ${asset.code}. Try release and Mana will refuse with the exact shortfall.</div>`:"";
-  const demo=asset.code==="MANAUSD"&&!d.clawbackHash?`<div class="clawback-panel"><h3>Clawback demo</h3><p class="muted">Simulate the issuer taking back 30% of the locked money. For this deal that is ${clawAmt} MANAUSD. Test money only, issuer signs on Stellar testnet.</p><button id="clawback-btn" class="ghost">Simulate issuer clawback ${clawAmt} MANAUSD</button></div>`
+  const clawed=d.clawbackHash?`<div class="banner warn">Issuer clawed back ${esc(d.clawbackAmount)} ${esc(asset.code)}. Escrow now holds ${esc(d.escrowBalance)} ${esc(asset.code)}, deal needs ${esc(d.amount)} ${esc(asset.code)}. Try release and Mana will refuse with the exact shortfall.</div>`:"";
+  const demo=asset.code==="MANAUSD"&&!d.clawbackHash?`<div class="clawback-panel"><h3>Clawback demo</h3><p class="muted">Simulate the issuer taking back 30% of the locked money. For this deal that is ${esc(clawAmt)} MANAUSD. Test money only, issuer signs on Stellar testnet.</p><button id="clawback-btn" class="ghost">Simulate issuer clawback ${esc(clawAmt)} MANAUSD</button></div>`
    :asset.code==="USDC"?`<p class="muted">No clawback demo for USDC. Testnet USDC has clawback off, so it cannot be clawed back.</p>`:"";
-  action=`<div class="action-stack">${clawed}<button id="release-btn" class="primary form-btn">Release ${d.amount} ${asset.code} to recipient</button><button id="dispute-btn" class="ghost form-btn danger-btn">Open dispute</button><p class="muted">Dispute sends the deal to the referee panel. Two matching votes split the money. Referees get 0.</p><p class="muted">Release checks the real escrow balance first. If the issuer clawed money back, release pays 0 and opens the cure window.</p>${demo}</div>`;
+  action=`<div class="action-stack">${clawed}<button id="release-btn" class="primary form-btn">Release ${esc(d.amount)} ${esc(asset.code)} to recipient</button><button id="dispute-btn" class="ghost form-btn danger-btn">Open dispute</button><p class="muted">Dispute sends the deal to the referee panel. Two matching votes split the money. Referees get 0.</p><p class="muted">Release checks the real escrow balance first. If the issuer clawed money back, release pays 0 and opens the cure window.</p>${demo}</div>`;
  }else if(d.state==="Funded"&&currentRole==="recipient"){
   const passed=d.deadline&&Math.floor(Date.now()/1000)>=Number(d.deadline);
-  action=passed&&hasRecipientKey?`<div class="action-stack"><div class="banner warn">Deadline passed and sender has not released. Recipient can claim now.</div><button id="claim-btn" class="primary form-btn">Claim ${d.amount} ${asset.code}</button></div>`
-   :`<div class="action-stack"><p class="locked-note">Money locked. Waiting for sender to release.</p><p class="muted">If sender stays silent, recipient can claim after the deadline: ${fmtDate(d.deadline)}.</p>${hasRecipientKey?`<button id="dispute-btn" class="ghost form-btn danger-btn">Open dispute</button><p class="muted">Dispute sends the deal to the referee panel.</p>`:""}</div>`;
+  action=passed&&hasRecipientKey?`<div class="action-stack"><div class="banner warn">Deadline passed and sender has not released. Recipient can claim now.</div><button id="claim-btn" class="primary form-btn">Claim ${esc(d.amount)} ${esc(asset.code)}</button></div>`
+   :`<div class="action-stack"><p class="locked-note">Money locked. Waiting for sender to release.</p><p class="muted">If sender stays silent, recipient can claim after the deadline: ${esc(fmtDate(d.deadline))}.</p>${hasRecipientKey?`<button id="dispute-btn" class="ghost form-btn danger-btn">Open dispute</button><p class="muted">Dispute sends the deal to the referee panel.</p>`:""}</div>`;
  }else if(d.state==="Cure"&&currentRole==="sender"){
-  action=`<div class="action-stack"><div class="banner bad">Release refused. Issuer clawback shortfall is ${shortfall} ${asset.code}. Paid 0. Cure window is open.</div>${cureLeft!==null?`<p>Cure time left <span class="countdown">${fmtCountdown(cureLeft)}</span></p>`:""}<button id="cure-btn" class="primary form-btn">Cure top up ${shortfall} ${asset.code}</button><p class="muted">Top up the exact shortfall. Deal returns to Locked, then release pays the full ${d.amount} ${asset.code}.</p></div>`;
+  action=`<div class="action-stack"><div class="banner bad">Release refused. Issuer clawback shortfall is ${esc(shortfall)} ${esc(asset.code)}. Paid 0. Cure window is open.</div>${cureLeft!==null?`<p>Cure time left <span class="countdown">${esc(fmtCountdown(cureLeft))}</span></p>`:""}<button id="cure-btn" class="primary form-btn">Cure top up ${esc(shortfall)} ${esc(asset.code)}</button><p class="muted">Top up the exact shortfall. Deal returns to Locked, then release pays the full ${esc(d.amount)} ${esc(asset.code)}.</p></div>`;
  }else if(d.state==="Cure"&&currentRole==="recipient"){
-  action=`<div class="action-stack"><div class="banner bad">Release refused. Shortfall is ${shortfall} ${asset.code}. Paid 0.</div><p class="muted">Waiting for sender to cure${cureLeft!==null?" within "+fmtCountdown(cureLeft):""}. Nothing was underpaid.</p></div>`;
+  action=`<div class="action-stack"><div class="banner bad">Release refused. Shortfall is ${esc(shortfall)} ${esc(asset.code)}. Paid 0.</div><p class="muted">Waiting for sender to cure${cureLeft!==null?" within "+fmtCountdown(cureLeft):""}. Nothing was underpaid.</p></div>`;
  }else if(d.state==="Disputed"){
   const left=d.disputeDeadline?Number(d.disputeDeadline)-Math.floor(Date.now()/1000):null;
-  const votes=(d.votes||[]).map(v=>`<div class="vote-line"><span>Referee ${v.referee} voted</span><strong>Recipient ${v.bps/100}%, sender ${100-v.bps/100}%</strong></div>`).join("");
-  const banner=`<div class="banner warn">Dispute open. Referee panel decides the split. Two matching votes settle it. Referees get 0.</div>${left!==null&&left>0?`<p>Referees have <span class="countdown" data-deadline="${d.disputeDeadline}">${fmtCountdown(left)}</span> left to vote.</p>`:`<p>Dispute window closed.</p>`}<p class="muted">If referees stay silent: ${d.timeoutRule||"Split 50/50"}.</p>${votes||`<p class="muted">No votes yet.</p>`}`;
+  const votes=(d.votes||[]).map(v=>`<div class="vote-line"><span>Referee ${esc(v.referee)} voted</span><strong>Recipient ${esc(v.bps/100)}%, sender ${esc(100-v.bps/100)}%</strong></div>`).join("");
+  const banner=`<div class="banner warn">Dispute open. Referee panel decides the split. Two matching votes settle it. Referees get 0.</div>${left!==null&&left>0?`<p>Referees have <span class="countdown" data-deadline="${esc(d.disputeDeadline)}">${esc(fmtCountdown(left))}</span> left to vote.</p>`:`<p>Dispute window closed.</p>`}<p class="muted">If referees stay silent: ${esc(d.timeoutRule||"Split 50/50")}.</p>${votes||`<p class="muted">No votes yet.</p>`}`;
   if(currentRole==="referee"&&left!==null&&left>0){
    action=`<div class="action-stack">${banner}<h3>Vote the split</h3><p>Recipient gets <strong id="split-recipient">60%</strong>, sender gets back <strong id="split-sender">40%</strong></p><p class="muted" id="split-amounts"></p><input id="split-slider" class="split-slider" type="range" min="0" max="100" step="5" value="60" aria-label="Recipient percent"><div class="referee-row">${[1,2,3].map(n=>`<button type="button" class="referee-pick${n===1?" active":""}" data-referee="${n}">Referee ${n}</button>`).join("")}</div><button id="vote-btn" class="primary form-btn">Vote as referee 1</button><p class="muted">Demo panel: referee keys sign server side on Stellar testnet. Vote again as another referee with the same split to settle.</p></div>`;
   }else if(left!==null&&left<=0){
-   action=`<div class="action-stack">${banner}<button id="expire-btn" class="primary form-btn">Settle by timeout rule, ${d.timeoutRule||"Split 50/50"}</button><p class="muted">Referees stayed silent. Anyone can trigger the agreed rule. Money goes only to sender and recipient.</p></div>`;
+   action=`<div class="action-stack">${banner}<button id="expire-btn" class="primary form-btn">Settle by timeout rule, ${esc(d.timeoutRule||"Split 50/50")}</button><p class="muted">Referees stayed silent. Anyone can trigger the agreed rule. Money goes only to sender and recipient.</p></div>`;
   }else{
    action=`<div class="action-stack">${banner}<p class="muted">Switch to Referee role to vote, or wait for the panel.</p></div>`;
   }
  }else if(d.state==="Settled"||d.state==="Refunded"){
   const o=d.settleOutcome||{};
-  action=`<p class="banner good">${d.state==="Refunded"?"Refunded. Sender got the money back.":"Settled by "+(o.via==="timeout"?"timeout rule, referees stayed silent":"referee panel")+"."} Recipient ${o.recipientPaid??""} ${asset.code}, sender ${o.senderPaid??""} ${asset.code}, referees 0. Escrow balance is ${d.escrowBalance||"0"} ${asset.code}.</p>`;
+  const pendingTotal=Number(d.pendingRecipient||0)+Number(d.pendingSender||0);
+  action=`<p class="banner good">${d.state==="Refunded"?"Refunded. Sender got the money back.":"Settled by "+(o.via==="timeout"?"timeout rule, referees stayed silent":"referee panel")+"."} Recipient ${esc(o.recipientPaid??"")} ${esc(asset.code)}, sender ${esc(o.senderPaid??"")} ${esc(asset.code)}, referees 0. Escrow balance is ${esc(d.escrowBalance||"0")} ${esc(asset.code)}.</p>${pendingTotal>0?`<div class="banner warn">Frozen split share pending: recipient ${esc(d.pendingRecipient||"0")} ${esc(asset.code)}, sender ${esc(d.pendingSender||"0")} ${esc(asset.code)}. It stays reserved and cannot be swept.</div><button id="claim-pending-btn" class="primary form-btn">Claim pending share</button>`:""}`;
  }else if(d.state==="Cancelled"){
   action=`<div class="action-stack"><div class="banner bad">${myAddresses().includes(d.recipient)?"You rejected this deal.":"Recipient rejected this deal."} No money moved and deposit is blocked.</div></div>`;
  }else if(d.state==="Released"){
-  action=`<p class="banner good">Released. Recipient was paid ${d.releaseOutcome?d.releaseOutcome.paid:d.amount} ${asset.code}. Escrow balance is 0 ${asset.code}.</p>`;
+  action=`<p class="banner good">Released. Recipient was paid ${esc(d.releaseOutcome?d.releaseOutcome.paid:d.amount)} ${esc(asset.code)}. Escrow balance is 0 ${esc(asset.code)}.</p>`;
  }else if(currentRole==="referee"){
   action=`<p class="muted">No dispute is open. Referees vote only when sender or recipient opens a dispute on a locked deal.</p>`;
  }else{
-  action=`<p class="muted">Nothing for ${currentRole} to do in state ${shown}.</p>`;
+  action=`<p class="muted">Nothing for ${esc(currentRole)} to do in state ${esc(shown)}.</p>`;
  }
  const surplus=Number(d.surplus||0);
  const otherAsset=asset.code==="MANAUSD"?"USDC":"MANAUSD";
- const sweepPanel=(["Funded","Disputed","Released","Refunded","Settled"].includes(d.state))?`<div class="sweep-panel"><h3>Nothing stuck</h3><p class="muted">Extra money sent to this escrow by mistake is surplus. Sweep returns it to the sender only. Locked deal money is never touched.</p><p>Surplus now <strong>${fmtBal(surplus)} ${asset.code}</strong></p><div class="action-stack">${d.state==="Funded"&&currentRole==="sender"?`<button id="extra-btn" class="ghost form-btn">Send extra 25 ${asset.code} by mistake, demo</button>`:""}<button id="sweep-btn" class="ghost form-btn" ${surplus>0?"":"disabled"}>Sweep surplus back to sender</button><button id="sweep-other-btn" class="ghost form-btn">Sweep wrong asset, ${otherAsset}, back to sender</button></div></div>`:"";
+ const sweepPanel=(["Funded","Disputed","Released","Refunded","Settled"].includes(d.state))?`<div class="sweep-panel"><h3>Nothing stuck</h3><p class="muted">Extra money sent to this escrow by mistake is surplus. Sweep returns it to the sender only. Locked deal money is never touched.</p><p>Surplus now <strong>${esc(fmtBal(surplus))} ${esc(asset.code)}</strong></p><div class="action-stack">${d.state==="Funded"&&currentRole==="sender"?`<button id="extra-btn" class="ghost form-btn">Send extra 25 ${esc(asset.code)} by mistake, demo</button>`:""}<button id="sweep-btn" class="ghost form-btn" ${surplus>0?"":"disabled"}>Sweep surplus back to sender</button><button id="sweep-other-btn" class="ghost form-btn">Sweep wrong asset, ${esc(otherAsset)}, back to sender</button></div></div>`:"";
  $("deal-action").innerHTML=action+sweepPanel;
- $("deal-hashes").innerHTML=hashRow("Creation hash",d.hash)+hashRow("Accept hash",d.acceptHash)+hashRow("Reject hash",d.rejectHash)+hashRow("Deposit hash",d.depositHash)+hashRow("Issuer clawback hash",d.clawbackHash)+hashRow("Release refused hash",d.releaseRefusedHash)+hashRow("Cure top up hash",d.cureHash)+hashRow("Release hash",d.releaseHash)+hashRow("Dispute hash",d.disputeHash)+(d.votes||[]).map(v=>hashRow("Referee "+v.referee+" vote hash, recipient "+(v.bps/100)+"%",v.hash)).join("")+hashRow("Settlement hash",d.settleHash)+hashRow("Timeout settlement hash",d.timeoutHash)+hashRow("Extra sent by mistake hash",d.extraHash)+hashRow("Sweep hash",d.sweepHash)+hashRow("Wrong asset sweep hash",d.sweepOtherHash);
+ $("deal-hashes").innerHTML=hashRow("Creation hash",d.hash)+hashRow("Accept hash",d.acceptHash)+hashRow("Reject hash",d.rejectHash)+hashRow("Deposit hash",d.depositHash)+hashRow("Issuer clawback hash",d.clawbackHash)+hashRow("Release refused hash",d.releaseRefusedHash)+hashRow("Cure top up hash",d.cureHash)+hashRow("Release hash",d.releaseHash)+hashRow("Dispute hash",d.disputeHash)+(d.votes||[]).map(v=>hashRow("Referee "+v.referee+" vote hash, recipient "+(v.bps/100)+"%",v.hash)).join("")+hashRow("Settlement hash",d.settleHash)+hashRow("Timeout settlement hash",d.timeoutHash)+hashRow("Extra sent by mistake hash",d.extraHash)+hashRow("Sweep hash",d.sweepHash)+hashRow("Wrong asset sweep hash",d.sweepOtherHash)+hashRow("Claim pending hash",d.claimPendingHash);
  $("deal-receipt").innerHTML=(d.state==="Settled"||d.state==="Refunded")?`<div class="receipt"><h3>Final receipt</h3><p class="muted">Checkable on Stellar testnet. Split, addresses and hashes below.</p>
  <p><span>Settled by</span><strong>${d.settleOutcome&&d.settleOutcome.via==="timeout"?"Timeout rule, referees stayed silent":"Referee panel, two matching votes"}</strong></p>
- <p><span>Recipient paid</span><strong>${d.settleOutcome?d.settleOutcome.recipientPaid:""} ${asset.code}</strong></p>
- <p><span>Sender paid back</span><strong>${d.settleOutcome?d.settleOutcome.senderPaid:""} ${asset.code}</strong></p>
- <p><span>Referees paid</span><strong>0 ${asset.code}</strong></p>
- <p><span>Sender address</span><strong><a class="xlink" target="_blank" rel="noopener" href="${explorerAccount(d.sender||wallet.publicKey)}"><code>${d.sender||wallet.publicKey}</code></a></strong></p>
- <p><span>Recipient address</span><strong><a class="xlink" target="_blank" rel="noopener" href="${explorerAccount(d.recipient)}"><code>${d.recipient}</code></a></strong></p>
- <p><span>Escrow contract address</span><strong><a class="xlink" target="_blank" rel="noopener" href="${explorerContract(d.escrow)}"><code>${d.escrow}</code></a></strong></p>
- <p><span>Escrow balance now</span><strong>${d.escrowBalance||"0"} ${asset.code}</strong></p>
+ <p><span>Recipient paid</span><strong>${esc(d.settleOutcome?d.settleOutcome.recipientPaid:"")} ${esc(asset.code)}</strong></p>
+ <p><span>Sender paid back</span><strong>${esc(d.settleOutcome?d.settleOutcome.senderPaid:"")} ${esc(asset.code)}</strong></p>
+ <p><span>Referees paid</span><strong>0 ${esc(asset.code)}</strong></p>
+ <p><span>Sender address</span><strong>${fullAddrLink(d.sender||wallet.publicKey)}</strong></p>
+ <p><span>Recipient address</span><strong>${fullAddrLink(d.recipient)}</strong></p>
+ <p><span>Escrow contract address</span><strong>${fullAddrLink(d.escrow)}</strong></p>
+ <p><span>Escrow balance now</span><strong>${esc(d.escrowBalance||"0")} ${esc(asset.code)}</strong></p>
  <p><span>Settlement hash</span><strong>${hashLink(d.settleHash||d.timeoutHash)}</strong></p></div>`
  :d.state==="Released"?`<div class="receipt"><h3>Final receipt</h3><p class="muted">Checkable on Stellar testnet. Amounts, addresses and hashes below.</p>
- <p><span>Paid to recipient</span><strong>${d.releaseOutcome?d.releaseOutcome.paid:d.amount} ${asset.code}</strong></p>
- <p><span>Release outcome</span><strong>Code ${d.releaseOutcome?d.releaseOutcome.code:0}, shortfall ${d.releaseOutcome?d.releaseOutcome.shortfall:0} ${asset.code}</strong></p>
- ${d.clawbackHash?`<p><span>Issuer clawed back</span><strong>${d.clawbackAmount} ${asset.code}</strong></p><p><span>Cure top up</span><strong>${d.cureAmount||d.shortfall} ${asset.code}</strong></p>`:""}
- <p><span>Sender address</span><strong><a class="xlink" target="_blank" rel="noopener" href="${explorerAccount(d.sender||wallet.publicKey)}"><code>${d.sender||wallet.publicKey}</code></a></strong></p>
- <p><span>Recipient address</span><strong><a class="xlink" target="_blank" rel="noopener" href="${explorerAccount(d.recipient)}"><code>${d.recipient}</code></a></strong></p>
- <p><span>Escrow contract address</span><strong><a class="xlink" target="_blank" rel="noopener" href="${explorerContract(d.escrow)}"><code>${d.escrow}</code></a></strong></p>
- <p><span>Escrow balance now</span><strong>${d.escrowBalance||"0"} ${asset.code}</strong></p>
- ${d.recipientBalance?`<p><span>Recipient balance now</span><strong>${fmtBal(d.recipientBalance)} ${asset.code}</strong></p>`:""}
+ <p><span>Paid to recipient</span><strong>${esc(d.releaseOutcome?d.releaseOutcome.paid:d.amount)} ${esc(asset.code)}</strong></p>
+ <p><span>Release outcome</span><strong>Code ${esc(d.releaseOutcome?d.releaseOutcome.code:0)}, shortfall ${esc(d.releaseOutcome?d.releaseOutcome.shortfall:0)} ${esc(asset.code)}</strong></p>
+ ${d.clawbackHash?`<p><span>Issuer clawed back</span><strong>${esc(d.clawbackAmount)} ${esc(asset.code)}</strong></p><p><span>Cure top up</span><strong>${esc(d.cureAmount||d.shortfall)} ${esc(asset.code)}</strong></p>`:""}
+ <p><span>Sender address</span><strong>${fullAddrLink(d.sender||wallet.publicKey)}</strong></p>
+ <p><span>Recipient address</span><strong>${fullAddrLink(d.recipient)}</strong></p>
+ <p><span>Escrow contract address</span><strong>${fullAddrLink(d.escrow)}</strong></p>
+ <p><span>Escrow balance now</span><strong>${esc(d.escrowBalance||"0")} ${esc(asset.code)}</strong></p>
+ ${d.recipientBalance?`<p><span>Recipient balance now</span><strong>${fmtBal(d.recipientBalance)} ${esc(asset.code)}</strong></p>`:""}
  <p><span>Release hash</span><strong>${hashLink(d.releaseHash)}</strong></p></div>`:"";
  document.querySelectorAll(".copy-hash").forEach(b=>b.addEventListener("click",async()=>{await navigator.clipboard.writeText(b.dataset.hash);b.textContent="Copied"}));
  const ab=$("accept-btn"); if(ab)ab.addEventListener("click",acceptDeal);
@@ -661,6 +661,7 @@ document.querySelectorAll("#view-deal .role").forEach(b=>b.classList.toggle("act
   document.querySelectorAll(".referee-pick").forEach(b=>b.addEventListener("click",()=>{ref=Number(b.dataset.referee);document.querySelectorAll(".referee-pick").forEach(x=>x.classList.toggle("active",x===b));paint()}));
   vb.addEventListener("click",()=>voteDeal(ref,Number(slider.value)*100));}
  const eb=$("expire-btn"); if(eb)eb.addEventListener("click",expireDispute);
+ const cpb=$("claim-pending-btn"); if(cpb)cpb.addEventListener("click",claimPending);
  const sb=$("sweep-btn"); if(sb)sb.addEventListener("click",()=>sweepDeal(false));
  const sob=$("sweep-other-btn"); if(sob)sob.addEventListener("click",()=>sweepDeal(true));
  const exb=$("extra-btn"); if(exb)exb.addEventListener("click",sendExtra);
@@ -671,7 +672,8 @@ async function refreshDealOnchain(){
   const [st,bal,shortU,cureDl,terms,disputeDl,surplusU]=await Promise.all([readContract(d.escrow,"get_state"),readContract(d.escrow,"get_balance"),readContract(d.escrow,"get_shortfall"),readContract(d.escrow,"get_cure_deadline"),readContract(d.escrow,"get_terms"),readContract(d.escrow,"get_dispute_deadline").catch(()=>0),readContract(d.escrow,"get_surplus").catch(()=>0)]);
   if(Number(disputeDl)>0)d.disputeDeadline=Number(disputeDl);
   d.surplus=unitsText(surplusU);
-  try{const account=await rpc.getAccount(wallet.publicKey);const tx=new StellarSdk.TransactionBuilder(account,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET}).addOperation(new StellarSdk.Contract(ARBITER).call("get_dispute",StellarSdk.nativeToScVal(d.escrow,{type:"address"}))).setTimeout(60).build();const sim=await rpc.simulateTransaction(tx);if(!StellarSdk.rpc.Api.isSimulationError(sim)){const dis=StellarSdk.scValToNative(sim.result.retval);if(dis&&dis.votes){const known={};(d.votes||[]).forEach(v=>known[v.referee]=v);d.votes=Object.entries(dis.votes).map(([a,bps])=>{const n=REFEREES.indexOf(a)+1;return{referee:n||a,bps:Number(bps),hash:known[n]?known[n].hash:null}}).sort((x,y)=>x.referee-y.referee);}}}catch{}
+  try{d.pendingRecipient=unitsText(await readContract(d.escrow,"get_pending_recipient"));d.pendingSender=unitsText(await readContract(d.escrow,"get_pending_sender"));}catch{d.pendingRecipient=d.pendingRecipient||"0";d.pendingSender=d.pendingSender||"0"}
+  try{const account=await rpc.getAccount(wallet.publicKey);const tx=new StellarSdk.TransactionBuilder(account,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET}).addOperation(new StellarSdk.Contract(terms&&terms.arbiter?terms.arbiter:ARBITER).call("get_dispute",StellarSdk.nativeToScVal(d.escrow,{type:"address"}))).setTimeout(60).build();const sim=await rpc.simulateTransaction(tx);if(!StellarSdk.rpc.Api.isSimulationError(sim)){const dis=StellarSdk.scValToNative(sim.result.retval);if(dis&&dis.votes){const known={};(d.votes||[]).forEach(v=>known[v.referee]=v);d.votes=Object.entries(dis.votes).map(([a,bps])=>{const n=REFEREES.indexOf(a)+1;return{referee:n||a,bps:Number(bps),hash:known[n]?known[n].hash:null}}).sort((x,y)=>x.referee-y.referee);}}}catch{}
   d.state=stateNames[Number(st)]||d.state; d.escrowBalance=unitsText(bal);
   if(BigInt(shortU)>0n)d.shortfall=unitsText(shortU);
   if(Number(cureDl)>0)d.cureDeadline=Number(cureDl);

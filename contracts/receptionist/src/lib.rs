@@ -44,6 +44,7 @@ pub enum Error {
     BadManaPayload = 5,
     NothingArrived = 6,
     AmountMismatch = 7,
+    NotOwner = 8,
 }
 
 #[contracttype]
@@ -63,6 +64,7 @@ enum DataKey {
     Forwarder,
     Usdc,
     OwnStrkey,
+    Owner,
 }
 
 #[contractclient(name = "ForwarderClient")]
@@ -103,6 +105,10 @@ fn read_amount(env: &Env, msg: &Bytes, offset: u32) -> i128 {
         if i < 16 && b != 0 {
             panic_with_error!(env, Error::AmountMismatch);
         }
+        if i == 16 && b & 0x80 != 0 {
+            // Top bit would make i128 negative. Amounts are unsigned.
+            panic_with_error!(env, Error::AmountMismatch);
+        }
         if i >= 16 {
             value = (value << 8) | b as i128;
         }
@@ -129,6 +135,9 @@ pub fn parse_message(
     if fee6 > amount6 {
         panic_with_error!(env, Error::AmountMismatch);
     }
+    if amount6 > i128::MAX / 10 {
+        panic_with_error!(env, Error::AmountMismatch);
+    }
     let expected7 = (amount6 - fee6) * 10;
 
     let hook = body + BODY_HOOK_OFFSET;
@@ -140,8 +149,15 @@ pub fn parse_message(
     }
     let recipient_len = read_u32(env, message, hook + 28);
     let recipient_start = hook + HOOK_PREFIX_LEN;
-    let payload_start = recipient_start + recipient_len;
-    if message.len() < payload_start + MANA_PAYLOAD_LEN {
+    let payload_start = match recipient_start.checked_add(recipient_len) {
+        Some(v) => v,
+        None => panic_with_error!(env, Error::BadManaPayload),
+    };
+    let payload_end = match payload_start.checked_add(MANA_PAYLOAD_LEN) {
+        Some(v) => v,
+        None => panic_with_error!(env, Error::BadManaPayload),
+    };
+    if message.len() < payload_end {
         panic_with_error!(env, Error::BadManaPayload);
     }
     // forwardRecipient must be this receptionist.
@@ -180,12 +196,19 @@ impl ManaReceptionist {
     /// own_strkey: this contract address as strkey bytes, exactly as it
     /// must appear in hook data. It is known before deploy from the
     /// deployer and salt, and checked here on every receive.
-    pub fn __constructor(env: Env, forwarder: Address, usdc: Address, own_strkey: String) {
+    pub fn __constructor(
+        env: Env,
+        forwarder: Address,
+        usdc: Address,
+        own_strkey: String,
+        owner: Address,
+    ) {
         env.storage().instance().set(&DataKey::Forwarder, &forwarder);
         env.storage().instance().set(&DataKey::Usdc, &usdc);
         env.storage()
             .instance()
             .set(&DataKey::OwnStrkey, &own_strkey.to_bytes());
+        env.storage().instance().set(&DataKey::Owner, &owner);
         env.storage().instance().extend_ttl(50_000, 600_000);
     }
 
@@ -227,6 +250,27 @@ impl ManaReceptionist {
             funding_code: funding.code,
             shortfall: funding.shortfall,
         }
+    }
+
+    /// Sweep tokens sent directly here outside receive, back to owner.
+    /// Receive is atomic, so direct sends are mistakes with no recorded
+    /// escrow. Only owner can sweep and payout only goes to owner.
+    pub fn sweep(env: Env, asset: Address) -> i128 {
+        let owner: Address = env.storage().instance().get(&DataKey::Owner).unwrap();
+        owner.require_auth();
+        let token = TokenClient::new(&env, &asset);
+        let amount = token.balance(&env.current_contract_address());
+        if amount > 0 {
+            token.transfer(&env.current_contract_address(), &owner, &amount);
+            env.events()
+                .publish((symbol_short!("swept"),), (owner, asset, amount));
+        }
+        env.storage().instance().extend_ttl(50_000, 600_000);
+        amount
+    }
+
+    pub fn get_owner(env: Env) -> Address {
+        env.storage().instance().get(&DataKey::Owner).unwrap()
     }
 
     pub fn get_forwarder(env: Env) -> Address {

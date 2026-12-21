@@ -30,12 +30,10 @@ pub const MAX_DISPUTE_WINDOW_SECS: u64 = 30 * 24 * 60 * 60;
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 #[repr(u32)]
 pub enum Error {
-    AlreadyInitialized = 1,
     InvalidAmount = 2,
     InvalidParties = 3,
     InvalidCureWindow = 4,
     InvalidDeadline = 5,
-    InvalidRefundRule = 6,
     WrongState = 7,
     NotAuthorizedCaller = 8,
     CureWindowClosed = 9,
@@ -141,6 +139,8 @@ enum DataKey {
     State,
     CureDeadline,
     DisputeDeadline,
+    PendingRecipient,
+    PendingSender,
 }
 
 fn terms(env: &Env) -> Terms {
@@ -188,9 +188,45 @@ fn pay(env: &Env, t: &Terms, to: &Address, amount: i128) {
 /// cannot be swept away before sync_funding records it. After a final
 /// state (released, refunded, settled, cancelled) the deal owes nothing,
 /// so nothing is reserved and every remaining token is surplus.
+fn pending(env: &Env, recipient: bool) -> i128 {
+    let key = if recipient { DataKey::PendingRecipient } else { DataKey::PendingSender };
+    env.storage().instance().get(&key).unwrap_or(0)
+}
+
+fn set_pending(env: &Env, recipient: bool, amount: i128) {
+    let key = if recipient { DataKey::PendingRecipient } else { DataKey::PendingSender };
+    if amount > 0 {
+        env.storage().instance().set(&key, &amount);
+    } else {
+        env.storage().instance().remove(&key);
+    }
+}
+
+/// Pay one side if issuer authorization allows it. If that side or this
+/// escrow is frozen, record the exact share as pending instead of
+/// reverting the whole split. The other side still gets paid, and the
+/// frozen share stays reserved until claim_pending can move it.
+fn pay_or_pending(env: &Env, t: &Terms, recipient: bool, amount: i128) -> i128 {
+    if amount <= 0 {
+        return 0;
+    }
+    let to = if recipient { &t.recipient } else { &t.sender };
+    let sac = StellarAssetClient::new(env, &t.token);
+    if sac.authorized(to) && sac.authorized(&env.current_contract_address()) {
+        pay(env, t, to, amount);
+        amount
+    } else {
+        set_pending(env, recipient, pending(env, recipient) + amount);
+        env.events().publish((symbol_short!("pending"),), (to.clone(), amount));
+        0
+    }
+}
+
 fn reserved(env: &Env, t: &Terms) -> i128 {
     match state(env) {
-        State::Released | State::Refunded | State::Settled | State::Cancelled => 0,
+        State::Released | State::Refunded | State::Settled | State::Cancelled => {
+            pending(env, true) + pending(env, false)
+        }
         _ => t.amount,
     }
 }
@@ -498,15 +534,24 @@ impl ManaEscrow {
             panic_with_error!(&env, Error::CureWindowStillOpen);
         }
         let remaining = payable(&env, &t);
+        if remaining <= 0 {
+            // 100 percent clawback: nothing left to decide or pay.
+            // Finalize instead of opening a dispute that can never settle.
+            set_state(&env, State::Refunded);
+            env.events()
+                .publish((symbol_short!("refunded"),), (t.sender.clone(), 0i128));
+            extend_ttl(&env);
+            return;
+        }
         match t.refund_rule {
             RefundRule::Sender => {
-                pay(&env, &t, &t.sender, remaining);
+                pay_or_pending(&env, &t, false, remaining);
                 set_state(&env, State::Refunded);
                 env.events()
                     .publish((symbol_short!("refunded"),), (t.sender, remaining));
             }
             RefundRule::Recipient => {
-                pay(&env, &t, &t.recipient, remaining);
+                pay_or_pending(&env, &t, true, remaining);
                 set_state(&env, State::Released);
                 env.events()
                     .publish((symbol_short!("released"),), (t.recipient, remaining));
@@ -524,7 +569,10 @@ impl ManaEscrow {
     /// Sender or recipient opens a dispute. Blocked while a cure window
     /// is still open, so the panel can never override a clawback
     /// shortfall that the sender still has time to cure.
-    pub fn dispute(env: Env, caller: Address) {
+    /// Returns 0 when dispute opened, 1 when an undetected clawback
+    /// shortfall was found and cure opened instead, 2 when expired cure
+    /// was closed by the agreed refund rule.
+    pub fn dispute(env: Env, caller: Address) -> u32 {
         let t = terms(&env);
         caller.require_auth();
         if caller != t.sender && caller != t.recipient {
@@ -543,16 +591,32 @@ impl ManaEscrow {
             // Cure expired: close it by the agreed rule instead.
             drop(t);
             Self::expire_cure(env);
-            return;
+            return 2;
         }
         if s != State::Funded {
             panic_with_error!(&env, Error::WrongState);
+        }
+        let bal = token_balance(&env, &t);
+        if bal < t.amount {
+            // Undetected clawback: cure first. Panel cannot bypass the
+            // cure window by disputing before release detects shortfall.
+            let shortfall = t.amount - bal;
+            set_state(&env, State::Cure);
+            env.storage().instance().set(
+                &DataKey::CureDeadline,
+                &(env.ledger().timestamp() + t.cure_window_secs),
+            );
+            extend_ttl(&env);
+            env.events()
+                .publish((symbol_short!("shortfall"),), (shortfall, bal, t.amount));
+            return 1;
         }
         set_state(&env, State::Disputed);
         extend_ttl(&env);
         env.events()
             .publish((symbol_short!("disputed"),), (payable(&env, &t),));
         open_panel_dispute(&env, &t);
+        0
     }
 
     /// Panel decision, called only by the arbiter contract named in the
@@ -575,13 +639,10 @@ impl ManaEscrow {
             panic_with_error!(&env, Error::DisputeWindowClosed);
         }
         let total = payable(&env, &t);
-        if total <= 0 {
-            panic_with_error!(&env, Error::NothingToPay);
-        }
         let to_recipient = total * recipient_bps as i128 / 10_000;
         let to_sender = total - to_recipient;
-        pay(&env, &t, &t.recipient, to_recipient);
-        pay(&env, &t, &t.sender, to_sender);
+        pay_or_pending(&env, &t, true, to_recipient);
+        pay_or_pending(&env, &t, false, to_sender);
         let new_state = if recipient_bps == 10_000 {
             State::Released
         } else if recipient_bps == 0 {
@@ -614,17 +675,14 @@ impl ManaEscrow {
             panic_with_error!(&env, Error::DisputeWindowStillOpen);
         }
         let total = payable(&env, &t);
-        if total <= 0 {
-            panic_with_error!(&env, Error::NothingToPay);
-        }
         let (to_recipient, new_state) = match t.timeout_rule {
             TimeoutRule::Sender => (0, State::Refunded),
             TimeoutRule::Recipient => (total, State::Released),
             TimeoutRule::Split => (total / 2, State::Settled),
         };
         let to_sender = total - to_recipient;
-        pay(&env, &t, &t.recipient, to_recipient);
-        pay(&env, &t, &t.sender, to_sender);
+        pay_or_pending(&env, &t, true, to_recipient);
+        pay_or_pending(&env, &t, false, to_sender);
         set_state(&env, new_state);
         extend_ttl(&env);
         env.events().publish(
@@ -632,6 +690,31 @@ impl ManaEscrow {
             (t.timeout_rule, to_recipient, to_sender),
         );
         to_recipient
+    }
+
+    /// Pay any frozen split shares that can move now. Anyone may call;
+    /// money only goes to stored sender and recipient. Returns total
+    /// paid by this call. Still frozen shares stay pending and reserved.
+    pub fn claim_pending(env: Env) -> i128 {
+        let t = terms(&env);
+        let mut paid_total = 0i128;
+        for recipient in [true, false] {
+            let amount = pending(&env, recipient);
+            if amount > 0 {
+                set_pending(&env, recipient, 0);
+                paid_total += pay_or_pending(&env, &t, recipient, amount);
+            }
+        }
+        extend_ttl(&env);
+        paid_total
+    }
+
+    pub fn get_pending_recipient(env: Env) -> i128 {
+        pending(&env, true)
+    }
+
+    pub fn get_pending_sender(env: Env) -> i128 {
+        pending(&env, false)
     }
 
     /// Sweep surplus of the escrow asset back to the sender. Nothing

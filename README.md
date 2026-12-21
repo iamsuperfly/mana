@@ -73,10 +73,10 @@ Open the live app: https://mana-escrow.vercel.app
 | 4. Release checks | Release checks three things in order: the contract real token balance still covers the locked amount, the recipient is authorized to hold the asset, the escrow itself is not frozen. Any failure pays nothing and returns the exact reason. |
 | 5. Clawback shortfall | If the issuer clawed part of the balance back, release returns the exact shortfall and the escrow enters the cure state. The cure clock starts at first detection. |
 | 6. Cure or expiry | Sender tops up inside the cure window and the deal continues, or the window expires and the remaining money follows the refund rule agreed at creation: back to sender, to recipient, or to the arbiter panel. |
-| 7. Dispute | Disputes go to the arbiter contract: three referees, two matching votes decide a recipient share in basis points (10000 release all, 0 refund all, between is a split). The panel holds no money and payouts go only to the stored sender and recipient addresses, so referees cannot pay themselves. A dispute cannot open while a cure window is still open, so the panel cannot override a shortfall the sender still has time to cure. |
+| 7. Dispute | Disputes go to the arbiter contract: three referees, two matching votes decide a recipient share in basis points (10000 release all, 0 refund all, between is a split). The panel holds no money and payouts go only to the stored sender and recipient addresses, so referees cannot pay themselves. A dispute cannot open while a cure window is still open, so the panel cannot override a shortfall the sender still has time to cure. If dispute is called before release detects a clawback, dispute itself checks the real balance and opens cure instead of dispute. |
 | 8. Silence timeout | Referees cannot hold money hostage by silence: when a dispute opens, the dispute clock from the terms starts. If the panel has not decided by the deadline, anyone can trigger `expire_dispute` and the timeout rule both sides agreed executes, refund to sender, release to recipient, or split 50/50. Partial votes do not block it, late votes cannot decide after the window closes, and payout goes only to the stored sender and recipient, never the caller and never the arbiter. |
 | 9. Sender silent | If the sender goes silent, the recipient can claim release after the deadline. The same balance and freeze checks apply. |
-| 10. Nothing stuck | Extra tokens sent to the escrow by mistake, an over deposit, or an over arrival are surplus: anyone can call `sweep` and the excess above the locked amount goes back to the stored sender address, never the caller, never the arbiter. The full locked amount stays reserved while the deal is live, so sweep can never touch money owed to the recipient, cure top ups, or panel split amounts. After a final state, every remaining token is surplus and sweeps back to the sender. A different asset sent by mistake goes back through `sweep_other`, anytime, to the sender only. |
+| 10. Nothing stuck | Extra tokens sent to the escrow by mistake, an over deposit, or an over arrival are surplus: anyone can call `sweep` and the excess above the locked amount goes back to the stored sender address, never the caller, never the arbiter. The full locked amount stays reserved while the deal is live, so sweep can never touch money owed to the recipient, cure top ups, or panel split amounts. After a final state, remaining tokens are surplus and sweep back to the sender, except a frozen split share recorded as pending. Pending shares stay reserved and `claim_pending` pays them when issuer authorization allows. A different asset sent by mistake goes back through `sweep_other`, anytime, to the sender only. |
 
 One contract per deal is the isolation guarantee. A clawback against one escrow address cannot touch another escrow, and each escrow reads only its own balance before release. A pooled contract could not tell which deal a clawback hit.
 
@@ -87,22 +87,22 @@ One contract per deal is the isolation guarantee. A clawback against one escrow 
 **Escrow**, [contracts/escrow/src/lib.rs](contracts/escrow/src/lib.rs)
 One instance per deal. States: Proposed, Accepted, Funded, Cure, Disputed, Released, Refunded, Settled, Cancelled.
 Contract address, example deal escrow, one escrow contract per deal created through the factory:
-`CBMIS33P3FTNAFHIUU5GSDVES2VSSF7U2N6II3K5AR6HZ4ESE5V7VAYS`
+`CB3CDVPV3IDYEZPONYCHHDFBW7AM56J5NFDM2PEXI6TEODCMWBKZKUTA`
 
 **Arbiter**, [contracts/arbiter/src/lib.rs](contracts/arbiter/src/lib.rs)
-Three referee panel, two matching votes execute on the escrow. Holds no money.
+Three referee panel, two matching votes execute on the escrow. Holds no money. Each dispute has its own persistent entry.
 Contract address, Stellar testnet:
-`CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G`
+`CCJCJ5ESZ4SU6LRETMDC2YTGECNHE77UT3I4RCXVR5HBAX25EJGYVS4X`
 
 **Factory**, [contracts/factory/src/lib.rs](contracts/factory/src/lib.rs)
-Deploys a fresh escrow per deal and records escrow addresses.
+Deploys a fresh escrow per deal and records each escrow in its own persistent entry, with paged reads for waiting deal scans. Old factories remain in the page scan for existing deals.
 Contract address, Stellar testnet:
-`CCEW4IIM3IGYJULNEYLB3BA3D4H3JZV7SHG54GKKBOHPEPLDYJL6KJWD`
+`CA7VWBSMOYXSNJ4SOJIQWHYKNXX3OEJ7AJ6WXHJ3V5UGL66R5T7UKEPF`
 
 **Receptionist**, [contracts/receptionist/src/lib.rs](contracts/receptionist/src/lib.rs)
-Finishes CCTP delivery into a named escrow, short arrival enters cure.
+Finishes CCTP delivery into a named escrow, short arrival enters cure. Owner can sweep tokens sent directly outside receive back to owner.
 Contract address, Stellar testnet:
-`CDC34EJAOKXMR3CBMK6PLC5J5EXYMOU4MNWQ4VPAENKAABCHN3FICPZF`
+`CDVRNEMQX7XLK6PTXZLN7FD7PGRHFBRYJD6RDW3NAIQMQEKQ3LJQOYNG`
 
 MANAUSD test asset SAC:
 `CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR`
@@ -136,7 +136,7 @@ cargo test --workspace
 stellar contract build
 ```
 
-35 tests pass: 26 escrow, 3 arbiter, 6 receptionist. Coverage includes propose, accept, deposit, release; clawback shortfall refusal, cure and release; cure expiry refund; panel split 60/40; arbiter cannot pay itself; non referee cannot vote; isolation between two escrows; frozen recipient refusal; dispute blocked during cure; recipient claim after deadline; invalid terms rejected; a second non clawback asset end to end; surplus sweep: over deposit excess swept while active, mistaken second asset swept, post release remainder swept, sweep cannot drain the locked amount, and a stranger triggering sweep cannot redirect it to themselves; and referee silence timeout: silent panel settles by refund, release, and 50/50 split defaults, timeout before the deadline refused, one vote then silence still settles by the timeout rule, a decision before the deadline still wins, and invalid dispute window rejected. Receptionist tests cover CCTP arrival funding then release, short arrival cure then second arrival cure, over arrival cap, wrong forward recipient refused before mint, wrong escrow identifier reverting with mint not consumed, and replay failure, using a mock forwarder.
+43 tests pass: 29 escrow, 3 arbiter, 2 factory, 9 receptionist. Coverage includes propose, accept, deposit, release; clawback shortfall refusal, cure and release; cure expiry refund; panel split 60/40; arbiter cannot pay itself; non referee cannot vote; isolation between two escrows; frozen recipient refusal; dispute blocked during cure; recipient claim after deadline; invalid terms rejected; a second non clawback asset end to end; surplus sweep: over deposit excess swept while active, mistaken second asset swept, post release remainder swept, sweep cannot drain the locked amount, and a stranger triggering sweep cannot redirect it to themselves; and referee silence timeout: silent panel settles by refund, release, and 50/50 split defaults, timeout before the deadline refused, one vote then silence still settles by the timeout rule, a decision before the deadline still wins, and invalid dispute window rejected. Receptionist tests cover CCTP arrival funding then release, short arrival cure then second arrival cure, over arrival cap, wrong forward recipient refused before mint, wrong escrow identifier reverting with mint not consumed, and replay failure, using a mock forwarder.
 
 Testnet run scripts need Node 20 or higher:
 
@@ -276,7 +276,20 @@ Key hash, Sender claim:
 Key hash, Recipient claim:
 [`94746b90b8d46a552805c4e4c1933d90f03bdea93947eefbc7e4a4a81a2df47f`](https://stellar.expert/explorer/testnet/tx/94746b90b8d46a552805c4e4c1933d90f03bdea93947eefbc7e4a4a81a2df47f)
 
-Tests: 35 contract tests pass, 0 failed. SDK unit tests: 4 pass, 0 failed.
+Tests: 43 contract tests pass, 0 failed. SDK unit tests: 4 pass, 0 failed.
+
+---
+
+
+### Review fixes, cure on dispute and frozen split
+
+Deposit 100, issuer clawed back 30, dispute call detected shortfall and opened cure, sender cured 30, dispute opened, recipient frozen, two referee votes split 60/40, sender paid 40, recipient 60 stayed pending and sweep returned 0, recipient unfrozen, claim pending paid 60, escrow 0.
+
+Dispute cure hash:
+[`fde27f8d238bb382ff1631a878fb11ef36efe42aaecc6cabbdb377f6d6a9ec98`](https://stellar.expert/explorer/testnet/tx/fde27f8d238bb382ff1631a878fb11ef36efe42aaecc6cabbdb377f6d6a9ec98)
+
+Claim pending hash:
+[`755d61b3a53d1f841c477d90ae16f25492554732df68469984dec7f5a4c0e170`](https://stellar.expert/explorer/testnet/tx/755d61b3a53d1f841c477d90ae16f25492554732df68469984dec7f5a4c0e170)
 
 ---
 

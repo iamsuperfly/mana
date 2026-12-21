@@ -13,7 +13,8 @@ const ISSUER="GDSAAANA337M2MZ6OGBJHZAACWQHK7ZVPTJH5RZGIZ2NKLNBCGVLLRSO";
 const SAC="CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR";
 const POOL="GA2CJMDVWMMQUZTGSMVH27QZS4U7HPWATBLXKB7TCLAQ5Q5REQ4ZPK5B";
 const USDC_ISSUER="GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
-const ARBITER="CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G";
+const ARBITER="CCJCJ5ESZ4SU6LRETMDC2YTGECNHE77UT3I4RCXVR5HBAX25EJGYVS4X";
+const ARBITERS=[ARBITER,"CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G"];
 const REFEREES=["GC334CANC7QQ2KMHR3ROSHRTRR6JPZNTK6QTCGWDLHPN46LXSR5FKLZW","GA2ORXRD7ETDRSXZEPWOCUB6GQP36HWVTSEGED637XYC4XEWFHZ23A55","GBSYNHJQZBRJW3WESHUA3TKNMFACMW4TKC3XB6QP7HFHTFJL3QRIN7NC"];
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 function json(body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}})}
@@ -117,13 +118,13 @@ Deno.serve(async(req)=>{
     readContract(escrow,"get_dispute_deadline",ISSUER),
    ]);
    if(Number(state)!==4)return json({error:"No dispute is open on this deal"},400);
-   if(String(terms.arbiter)!==ARBITER)return json({error:"This deal does not use the Mana referee panel"},400);
+   if(!ARBITERS.includes(String(terms.arbiter)))return json({error:"This deal does not use the Mana referee panel"},400);
    if(Math.floor(Date.now()/1000)>Number(deadline))return json({error:"Dispute window has closed. Settle by the agreed timeout rule."},400);
    const addr=(a:string)=>StellarSdk.nativeToScVal(a,{type:"address"});
-   const dispute=await readContractArgs(ARBITER,"get_dispute",[addr(escrow)],ISSUER);
+   const dispute=await readContractArgs(String(terms.arbiter),"get_dispute",[addr(escrow)],ISSUER);
    if(!dispute)return json({error:"No dispute is open on this deal"},400);
    if(dispute.decided)return json({error:"Dispute already decided"},400);
-   const out=await invokeAs(ARBITER,"vote",[addr(escrow),addr(refKp.publicKey()),StellarSdk.nativeToScVal(bps,{type:"u32"})],refKp);
+   const out=await invokeAs(String(terms.arbiter),"vote",[addr(escrow),addr(refKp.publicKey()),StellarSdk.nativeToScVal(bps,{type:"u32"})],refKp);
    return json({ok:true,hash:out.hash,decided:out.value===true,referee:idx+1,refereeAddress:refKp.publicKey(),recipientBps:bps});
   }
   if(body.action==="clawback"){

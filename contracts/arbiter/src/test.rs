@@ -41,3 +41,4 @@ fn duplicate_referee_rejected() {
     let b = Address::generate(&env);
     env.register(ManaArbiter, (a.clone(), a.clone(), b.clone()));
 }
+

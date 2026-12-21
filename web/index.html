@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mana, Clawback Aware Escrow on Stellar</title>
 <meta name="description" content="Mana is an escrow for regulated Stellar assets that cannot release money the issuer already clawed back.">
-<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=18"></head>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=19"></head>
 <body>
 <main id="app">
 <section id="welcome" class="welcome">
@@ -62,11 +62,11 @@
 <div class="set-row"><div><span>Network</span><strong>Stellar testnet</strong></div><span class="net">Stellar testnet</span></div>
 <p class="muted">Test money only. Do not use with real funds. Fees are covered by test XLM.</p></div>
 <div class="panel set-panel"><h3>Contracts</h3>
-<div class="set-row"><div><span>Factory contract address</span><strong class="mono">CCEW4I...JWD</strong></div><button class="ghost copy-chip" type="button" data-copy="CCEW4IIM3IGYJULNEYLB3BA3D4H3JZV7SHG54GKKBOHPEPLDYJL6KJWD">Copy</button></div>
-<div class="set-row"><div><span>Arbiter contract address</span><strong class="mono">CBXQ7V...ZSE6G</strong></div><button class="ghost copy-chip" type="button" data-copy="CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G">Copy</button></div>
+<div class="set-row"><div><span>Factory contract address</span><strong class="mono">CCEW4I...JWD</strong></div><button class="ghost copy-chip" type="button" data-copy="CA7VWBSMOYXSNJ4SOJIQWHYKNXX3OEJ7AJ6WXHJ3V5UGL66R5T7UKEPF">Copy</button></div>
+<div class="set-row"><div><span>Arbiter contract address</span><strong class="mono">CBXQ7V...ZSE6G</strong></div><button class="ghost copy-chip" type="button" data-copy="CCJCJ5ESZ4SU6LRETMDC2YTGECNHE77UT3I4RCXVR5HBAX25EJGYVS4X">Copy</button></div>
 <div class="set-row"><div><span>MANAUSD asset contract address</span><strong class="mono">CDSR64...E2RR</strong></div><button class="ghost copy-chip" type="button" data-copy="CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR">Copy</button></div>
 <div class="set-row"><div><span>USDC asset contract address</span><strong class="mono">CBIELT...QDAMA</strong></div><button class="ghost copy-chip" type="button" data-copy="CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA">Copy</button></div>
-<div class="set-row"><div><span>Receptionist contract address</span><strong class="mono">CDC34E...CPZF</strong></div><button class="ghost copy-chip" type="button" data-copy="CDC34EJAOKXMR3CBMK6PLC5J5EXYMOU4MNWQ4VPAENKAABCHN3FICPZF">Copy</button></div>
+<div class="set-row"><div><span>Receptionist contract address</span><strong class="mono">CDC34E...CPZF</strong></div><button class="ghost copy-chip" type="button" data-copy="CDVRNEMQX7XLK6PTXZLN7FD7PGRHFBRYJD6RDW3NAIQMQEKQ3LJQOYNG">Copy</button></div>
 <p class="muted">Testnet USDC has clawback off. The clawback demo runs on MANAUSD only.</p>
 <p class="muted">Factory creates one escrow contract per deal. Arbiter counts referee votes and holds no money. Receptionist receives CCTP funding into an escrow.</p></div>
 <div class="panel set-panel"><h3>Saved deals</h3>
@@ -96,7 +96,7 @@
 <div class="referees"><h3>Referee panel</h3><p>Three referee addresses. Two matching votes decide a dispute. Referees hold no money.</p>
 <div class="set-row ref-row"><div><span>Referee 1 address</span><a class="xlink mono" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/account/GC334CANC7QQ2KMHR3ROSHRTRR6JPZNTK6QTCGWDLHPN46LXSR5FKLZW">GC334C...5FKLZW</a></div><button class="ghost copy-chip" type="button" data-copy="GC334CANC7QQ2KMHR3ROSHRTRR6JPZNTK6QTCGWDLHPN46LXSR5FKLZW">Copy</button></div>
 <div class="set-row ref-row"><div><span>Referee 2 address</span><a class="xlink mono" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/account/GA2ORXRD7ETDRSXZEPWOCUB6GQP36HWVTSEGED637XYC4XEWFHZ23A55">GA2ORX...Z23A55</a></div><button class="ghost copy-chip" type="button" data-copy="GA2ORXRD7ETDRSXZEPWOCUB6GQP36HWVTSEGED637XYC4XEWFHZ23A55">Copy</button></div>
-<div class="set-row ref-row"><div><span>Referee 3 address</span><a class="xlink mono" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/account/GBSYNHJQZBRJW3WESHUA3TKNMFACMW4TKC3XB6QP7HFHTFJL3QRIN7NC">GBSYNH...RIN7NC</a></div><button class="ghost copy-chip" type="button" data-copy="GBSYNHJQZBRJW3WESHUA3TKNMFACMW4TKC3XB6QP7HFHTFJL3QRIN7NC">Copy</button></div><div class="set-row ref-row"><div><span>Arbiter contract address</span><a class="xlink mono" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/contract/CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G">CBXQ7V...3ZSE6G</a></div><button class="ghost copy-chip" type="button" data-copy="CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G">Copy</button></div><p class="muted">The arbiter contract counts votes and executes the payout. It holds no money.</p></div>
+<div class="set-row ref-row"><div><span>Referee 3 address</span><a class="xlink mono" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/account/GBSYNHJQZBRJW3WESHUA3TKNMFACMW4TKC3XB6QP7HFHTFJL3QRIN7NC">GBSYNH...RIN7NC</a></div><button class="ghost copy-chip" type="button" data-copy="GBSYNHJQZBRJW3WESHUA3TKNMFACMW4TKC3XB6QP7HFHTFJL3QRIN7NC">Copy</button></div><div class="set-row ref-row"><div><span>Arbiter contract address</span><a class="xlink mono" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/contract/CCJCJ5ESZ4SU6LRETMDC2YTGECNHE77UT3I4RCXVR5HBAX25EJGYVS4X">CBXQ7V...3ZSE6G</a></div><button class="ghost copy-chip" type="button" data-copy="CCJCJ5ESZ4SU6LRETMDC2YTGECNHE77UT3I4RCXVR5HBAX25EJGYVS4X">Copy</button></div><p class="muted">The arbiter contract counts votes and executes the payout. It holds no money.</p></div>
 <button id="create-escrow" class="primary form-btn" type="submit">Create escrow</button>
 <p id="new-status" class="status" role="status"></p>
 </form>
@@ -143,5 +143,5 @@
 </section>
 <div id="picker-backdrop" class="picker-backdrop" hidden></div>
 </main>
-<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=18"></script>
+<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=19"></script>
 </body></html>

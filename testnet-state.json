@@ -553,5 +553,69 @@
     "escrowBalanceAfterTimeout": "0",
     "senderFinal": "890.0000000",
     "recipientFinal": "1110.0000000"
+  },
+  "reviewFixes": {
+    "uploads": {
+      "escrow": {
+        "hash": "f9f179397f34f227f963b82e55fee5169bacdcace827ae3fe8eb8d48d8bab3b4",
+        "wasmHash": "cd98301c427ea9f9feb3f054780ba6ce57974e83af28b7abef249a727f66f9db"
+      },
+      "arbiter": {
+        "hash": "e4b0314837e102f5a96436dc001fa98b1eef262a9d4428d033733f72599108a4",
+        "wasmHash": "bd90016b6240b71ae62e6b0a8a5d2c93b46c4255aae17d72b8f15568980b3b05"
+      },
+      "factory": {
+        "hash": "b8862b3ed869878dd350f09cf07dc1592cf2ea1b8d4f9a0261efd6ee6d340023",
+        "wasmHash": "c5127685b1bf85dcd411e44caccf06085b27107f157f4ab02678e6ae2b9d3b3d"
+      },
+      "receptionist": {
+        "hash": "0df7fc2e422c18d63c8a0a085ab6b5d2a3d07ccce1d6b4f4cde5bd6646a711e8",
+        "wasmHash": "266f2af654c17d8b4b383176a1fb60c0ca342b5ba35ee6705a56861c7edd26f2"
+      }
+    },
+    "arbiter": "CCJCJ5ESZ4SU6LRETMDC2YTGECNHE77UT3I4RCXVR5HBAX25EJGYVS4X",
+    "arbiterDeployHash": "9ccd3e257a8a338bb2d908b57b0b5b3e4555230705ded5c274edb7caa59a9af4",
+    "factory": "CA7VWBSMOYXSNJ4SOJIQWHYKNXX3OEJ7AJ6WXHJ3V5UGL66R5T7UKEPF",
+    "factoryDeployHash": "28f7bb0f671daff392dca4b4fbd19c413a656c2600162c5b2b952be1c588b094",
+    "receptionistSalt": "7dfa29f18d49c7c17994e656c52c2d1e604d96c3cea301e1eca22ee4c1d35e65",
+    "receptionist": "CDVRNEMQX7XLK6PTXZLN7FD7PGRHFBRYJD6RDW3NAIQMQEKQ3LJQOYNG",
+    "receptionistDeployHash": "51631565ddc8eac481fd9d9f37a92df9265dcd0f5e285937567ae1fd3c7e4b79",
+    "proof": {
+      "escrow": "CB3CDVPV3IDYEZPONYCHHDFBW7AM56J5NFDM2PEXI6TEODCMWBKZKUTA",
+      "createHash": "ad647a45bd95d7f03f47bae23a43714df926047bb9ceffb60ca508c70f8f7087",
+      "acceptHash": "eed61147eb3f6377a1221a3d1bb073f1ec396a33c2950aaf38f78c88124aab8e",
+      "depositHash": "5692e5093d4055501be4a529cde79519fad4de50abc222558ff6f38285b609a6",
+      "clawbackHash": "9db5ef39ad465cf7eb25e816f2a976483841ea9cc591e0947e485fd443284ce9",
+      "disputeCureHash": "fde27f8d238bb382ff1631a878fb11ef36efe42aaecc6cabbdb377f6d6a9ec98",
+      "disputeCureCode": 1,
+      "cureState": 3,
+      "cureHash": "56be7cec85fb15dacfdc98e71ea88d8e83fae942f2252d6b9cac74eb4d588327",
+      "disputeHash": "c872c22a4e1c5b8d5b267bfbd8121209f9053874fbdb192c402ec79d29e5800d",
+      "vote1Hash": "06dc0f706fbf52d78a1802f9c60dd5953a87648f1444a1052e3cfe6770d1f694",
+      "vote2Hash": "1f20ac63fd943c6eba0a7f6059a732949df66d690bc8e4b4323c3d107b7c8228",
+      "pendingRecipient": "600000000",
+      "sweepWhilePending": "0",
+      "claimWhileFrozen": "0",
+      "claimPendingHash": "755d61b3a53d1f841c477d90ae16f25492554732df68469984dec7f5a4c0e170",
+      "claimPendingPaid": "600000000",
+      "finalState": 7,
+      "finalBalance": "0",
+      "pendingAfterClaim": "0",
+      "senderBefore": "9529.0000000",
+      "recipientBefore": "411.0000000",
+      "senderAfter": "9439.0000000",
+      "recipientAfter": "471.0000000",
+      "factoryCount": 1,
+      "factoryPage": [
+        "CB3CDVPV3IDYEZPONYCHHDFBW7AM56J5NFDM2PEXI6TEODCMWBKZKUTA"
+      ]
+    },
+    "receptionistSweep": {
+      "sendHash": "63027881e436c034eac2abeeb2ad5a28c9d389c67d3981b47b5c22f5a912aa14",
+      "sweepHash": "ed0ad39bdb9818e4b1cc9941bf9004a4e4a2b77516e8ac752127853b92d89293",
+      "swept": "10000000",
+      "returnToPoolHash": "d4fd81bdbf51118559a80959dbe05a43894b26342cc2da5802231499d8912e1b",
+      "owner": "GA6YN3Y3AJSVAUNTMLZ3EEDYNFZOV7ZSUA54QRO7IDKPU6BCSTROO7BG"
+    }
   }
 }

@@ -74,22 +74,22 @@ One contract per deal is the isolation guarantee. A clawback against one escrow 
 
 **Escrow**, [contracts/escrow/src/lib.rs](contracts/escrow/src/lib.rs)
 One instance per deal. States: Proposed, Accepted, Funded, Cure, Disputed, Released, Refunded, Settled, Cancelled.
-Example deal address:
+Contract address, example deal escrow, one escrow contract per deal created through the factory:
 `CBMIS33P3FTNAFHIUU5GSDVES2VSSF7U2N6II3K5AR6HZ4ESE5V7VAYS`
 
 **Arbiter**, [contracts/arbiter/src/lib.rs](contracts/arbiter/src/lib.rs)
 Three referee panel, two matching votes execute on the escrow. Holds no money.
-Testnet address:
+Contract address, Stellar testnet:
 `CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G`
 
 **Factory**, [contracts/factory/src/lib.rs](contracts/factory/src/lib.rs)
 Deploys a fresh escrow per deal and records escrow addresses.
-Testnet address:
+Contract address, Stellar testnet:
 `CBEXC3L7YZXHXMXCGKJTYZQB5FMKQTX6RJ47NSU7U4ZICJRMDOX5Z3R4`
 
 **Receptionist**, [contracts/receptionist/src/lib.rs](contracts/receptionist/src/lib.rs)
 Finishes CCTP delivery into a named escrow, short arrival enters cure.
-Testnet address:
+Contract address, Stellar testnet:
 `CDC34EJAOKXMR3CBMK6PLC5J5EXYMOU4MNWQ4VPAENKAABCHN3FICPZF`
 
 MANAUSD test asset SAC:

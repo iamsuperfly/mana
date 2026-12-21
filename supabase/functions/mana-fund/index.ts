@@ -4,10 +4,15 @@
 // Clawback action simulates issuer clawback of exactly 30 percent of a
 // locked MANAUSD escrow deal, for the demo. Vote action signs one
 // referee vote for the judge demo panel, referee secrets live in
-// Supabase secrets as MANA_REFEREE1_SECRET and so on. Testnet only.
+// Supabase secrets as MANA_REFEREE1_SECRET and so on. Pool action
+// sends exactly 4 test USDC once per main wallet address from the
+// prefunded pool, pool secret in Supabase as MANA_POOL_SECRET.
+// Testnet only.
 import * as StellarSdk from "npm:@stellar/stellar-sdk@17.5.0";
 const ISSUER="GDSAAANA337M2MZ6OGBJHZAACWQHK7ZVPTJH5RZGIZ2NKLNBCGVLLRSO";
 const SAC="CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR";
+const POOL="GA2CJMDVWMMQUZTGSMVH27QZS4U7HPWATBLXKB7TCLAQ5Q5REQ4ZPK5B";
+const USDC_ISSUER="GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
 const ARBITER="CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G";
 const REFEREES=["GC334CANC7QQ2KMHR3ROSHRTRR6JPZNTK6QTCGWDLHPN46LXSR5FKLZW","GA2ORXRD7ETDRSXZEPWOCUB6GQP36HWVTSEGED637XYC4XEWFHZ23A55","GBSYNHJQZBRJW3WESHUA3TKNMFACMW4TKC3XB6QP7HFHTFJL3QRIN7NC"];
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
@@ -63,6 +68,38 @@ Deno.serve(async(req)=>{
   if(!secret)return json({error:"Funding is not configured"},500);
   const issuer=StellarSdk.Keypair.fromSecret(secret);
   if(issuer.publicKey()!==ISSUER)return json({error:"Funding is not configured"},500);
+  if(body.action==="pool-claim"){
+   const {address}=body;
+   if(!address||!/^G[A-Z2-7]{55}$/.test(address)||address===POOL)return json({error:"Valid Stellar address needed"},400);
+   const poolSecret=Deno.env.get("MANA_POOL_SECRET");
+   if(!poolSecret)return json({error:"USDC pool is not configured. Use the Circle faucet on the home screen."},503);
+   const poolKp=StellarSdk.Keypair.fromSecret(poolSecret);
+   if(poolKp.publicKey()!==POOL)return json({error:"USDC pool is not configured. Use the Circle faucet on the home screen."},503);
+   const server=new StellarSdk.Horizon.Server("https://horizon-testnet.stellar.org");
+   const acct=await server.loadAccount(address).catch(()=>null);
+   if(!acct)return json({error:"Wallet not funded with test XLM yet"},400);
+   const bal=acct.balances.find((b:any)=>b.asset_code==="USDC"&&b.asset_issuer===USDC_ISSUER);
+   if(!bal)return json({error:"USDC trustline missing. Add the USDC trustline first."},400);
+   if(Number(bal.balance)>=4)return json({ok:true,already:true,balance:bal.balance,amount:"0"});
+   // One claim per address, stateless: scan pool payment history.
+   let page=await server.payments().forAccount(POOL).limit(200).order("desc").call();
+   for(let i=0;i<5&&page;i++){
+    const prior=page.records.find((r:any)=>r.type==="payment"&&r.from===POOL&&r.to===address&&r.asset_code==="USDC"&&r.asset_issuer===USDC_ISSUER&&Number(r.amount)===4);
+    if(prior)return json({error:"This wallet already claimed its 4 test USDC from the pool. Use the Circle faucet for more."},409);
+    if(!page.records.length)break;
+    page=await page.next().catch(()=>null);
+   }
+   const poolAcct=await server.loadAccount(POOL);
+   const poolBal=poolAcct.balances.find((b:any)=>b.asset_code==="USDC"&&b.asset_issuer===USDC_ISSUER);
+   if(!poolBal||Number(poolBal.balance)<4)return json({error:"USDC pool is empty. Use the Circle faucet on the home screen, select Stellar testnet, paste your sender address."},503);
+   const tx=new StellarSdk.TransactionBuilder(poolAcct,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
+    .addOperation(StellarSdk.Operation.payment({destination:address,asset:new StellarSdk.Asset("USDC",USDC_ISSUER),amount:"4"}))
+    .addMemo(StellarSdk.Memo.text("mana-pool"))
+    .setTimeout(60).build();
+   tx.sign(poolKp);
+   const result=await server.submitTransaction(tx);
+   return json({ok:true,hash:result.hash,amount:"4",poolBalance:(Number(poolBal.balance)-4).toFixed(7)});
+  }
   if(body.action==="vote"){
    const {escrow,referee,recipientBps}=body;
    if(!escrow||!/^C[A-Z2-7]{55}$/.test(escrow))return json({error:"Valid escrow contract address needed"},400);

@@ -12,7 +12,7 @@ const USDC_SAC="CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
 const USDC_ASSET=new StellarSdk.Asset("USDC",USDC_ISSUER);
 const ASSETS={
  MANAUSD:{code:"MANAUSD",issuer:ISSUER,sac:SAC,defaultAmount:"100",note:"MANAUSD has clawback on. The issuer can claw money back, and Mana gives the deal a cure path."},
- USDC:{code:"USDC",issuer:USDC_ISSUER,sac:USDC_SAC,defaultAmount:"1",note:"Testnet USDC has clawback off, so it cannot be clawed back. Escrow, dispute, timeout and sweep still work. The clawback demo runs on MANAUSD only. Get test USDC from the Circle faucet on the home screen."}
+ USDC:{code:"USDC",issuer:USDC_ISSUER,sac:USDC_SAC,defaultAmount:"1",note:"Testnet USDC has clawback off, so it cannot be clawed back. Escrow, dispute, timeout and sweep still work. The clawback demo runs on MANAUSD only. 4 test USDC is included at wallet creation while the pool lasts, Circle faucet after that."}
 };
 let pickedAsset="MANAUSD";
 const dealAsset=d=>ASSETS[d&&d.assetCode]||ASSETS.MANAUSD;
@@ -116,12 +116,12 @@ async function scanDeals(){
 const fmtWindow=secs=>{secs=Number(secs);if(secs>=86400)return Math.round(secs/86400)+" day"+(secs>=172800?"s":"");if(secs>=3600)return Math.round(secs/3600)+" hour"+(secs>=7200?"s":"");return Math.max(1,Math.round(secs/60))+" minutes"};
 function showHome(){
  $("welcome").hidden=true;$("shell").hidden=false;
- $("copy").textContent=short(wallet.publicKey)+"  Copy address";$("home-explorer").href=explorerAccount(wallet.publicKey);
+ $("copy").textContent=short(wallet.publicKey)+"  Copy address";
  renderSettings();
  if(wallet.balance)$("balance").textContent=fmtBal(wallet.balance);
  $("balance-usdc").textContent=fmtBal(wallet.usdcBalance);
  $("usdc-trustline-note").hidden=wallet.hasUsdcTrustline!==false;
- if(recipientWallet&&recipientWallet.publicKey){$("recipient").value=recipientWallet.publicKey;$("recipient-status").textContent="Recipient wallet ready, funded 1,000 MANAUSD, USDC trustline added."}
+ if(recipientWallet&&recipientWallet.publicKey){$("recipient").value=recipientWallet.publicKey;$("recipient-status").textContent="Recipient wallet ready, funded 1,000 MANAUSD and 4 test USDC while pool lasts, USDC trustline added."}
  $("fund-note").hidden=localStorage.getItem("mana-funded-seen")==="1";
  renderDeals();summary();refresh();scanDeals();
 }
@@ -142,7 +142,13 @@ async function refresh(){
  }catch{}
 }
 function step(name,state){document.querySelectorAll("#steps li").forEach(li=>{if(li.dataset.step===name)li.className=state})}
-async function fundWallet(kp,onStep){
+async function claimPool(address){
+ const res=await fetch(FUND_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"pool-claim",address})});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.error||"USDC pool claim failed.");
+ return data;
+}
+async function fundWallet(kp,onStep,claimUsdc=false){
  onStep&&onStep("friendbot");
  const fb=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(kp.publicKey()));
  if(!fb.ok)throw new Error("Friendbot funding failed. Try again.");
@@ -156,7 +162,9 @@ async function fundWallet(kp,onStep){
  const res=await fetch(FUND_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({address:kp.publicKey()})});
  const data=await res.json().catch(()=>({}));
  if(!res.ok)throw new Error(data.error||"Test money funding failed.");
- return data.hash||null;
+ let pool=null,poolError=null;
+ if(claimUsdc){onStep&&onStep("pool");try{pool=await claimPool(kp.publicKey())}catch(e){poolError=e.message||"USDC pool claim failed."}}
+ return {hash:data.hash||null,poolHash:pool&&pool.hash||null,poolError};
 }
 async function create(){
  const btn=$("create");btn.disabled=true;$("welcome").classList.add("creating");$("progress").hidden=false;
@@ -164,9 +172,12 @@ async function create(){
   step("wallet","active");$("status").textContent="Creating your test wallet...";
   const kp=StellarSdk.Keypair.random();
   wallet={publicKey:kp.publicKey(),secret:kp.secret(),balance:"1000",usdcBalance:"0",hasUsdcTrustline:true};save();step("wallet","done");
-  const stages=["friendbot","trustline","fund"];let i=0;
-  wallet.fundingHash=await fundWallet(kp,s=>{step(s,"active");$("status").textContent={friendbot:"Funding test XLM...",trustline:"Adding MANAUSD and USDC to your wallet...",fund:"Sending 1,000 MANAUSD test money..."}[s];if(i>0)step(stages[i-1],"done");i++});
-  step("fund","done");save();$("status").textContent="Wallet ready.";showHome();
+  const stages=["friendbot","trustline","fund","pool"];let i=0;
+  const funded=await fundWallet(kp,s=>{step(s,"active");$("status").textContent={friendbot:"Funding test XLM...",trustline:"Adding MANAUSD and USDC to your wallet...",fund:"Sending 1,000 MANAUSD test money...",pool:"Sending 4 test USDC from the pool..."}[s];if(i>0)step(stages[i-1],"done");i++},true);
+  wallet.fundingHash=funded.hash;wallet.poolHash=funded.poolHash;wallet.poolError=funded.poolError;
+  if(funded.poolHash)wallet.usdcBalance="4";
+  step("pool","done");save();$("status").textContent=funded.poolError?"Wallet ready. "+funded.poolError:"Wallet ready.";showHome();
+  if(funded.poolError)$("get-usdc-status").textContent=funded.poolError;
  }catch(e){$("status").textContent=e.message||"Something failed. Try again.";btn.disabled=false;$("welcome").classList.remove("creating")}
 }
 $("create").addEventListener("click",create);
@@ -217,17 +228,18 @@ async function addUsdcTrustline(btn,statusEl){
 $("add-usdc-home").addEventListener("click",e=>addUsdcTrustline(e.currentTarget,$("get-usdc-status")));
 $("add-usdc-settings").addEventListener("click",e=>addUsdcTrustline(e.currentTarget,$("settings-status")));
 $("get-usdc-copy").addEventListener("click",e=>{if(wallet)copyText(wallet.publicKey,e.currentTarget)});
+$("claim-pool").addEventListener("click",async e=>{const b=e.currentTarget;if(!wallet)return;b.disabled=true;b.textContent="Claiming 4 test USDC...";try{const data=await claimPool(wallet.publicKey);$("get-usdc-status").textContent=data.already?"This wallet already has at least 4 USDC.":"4 test USDC sent from the pool. Hash "+data.hash;await refresh()}catch(err){$("get-usdc-status").textContent=err.message||"USDC pool claim failed."}b.disabled=false;b.textContent="Claim 4 test USDC from pool"});
 $("get-usdc-refresh").addEventListener("click",async e=>{const b=e.currentTarget;b.textContent="Refreshing...";await refresh();b.textContent="Refresh balance";$("get-usdc-status").textContent="USDC balance: "+fmtBal(wallet.usdcBalance)+" USDC."});
 
 $("create-recipient").addEventListener("click",async()=>{
  const btn=$("create-recipient");btn.disabled=true;
  try{
-  $("recipient-status").textContent="Creating recipient wallet, adding MANAUSD and USDC trustlines, funding 1,000 MANAUSD...";
+  $("recipient-status").textContent="Creating recipient wallet, adding MANAUSD and USDC trustlines, funding 1,000 MANAUSD and 4 test USDC...";
   const kp=StellarSdk.Keypair.random();
   recipientWallet={publicKey:kp.publicKey(),secret:kp.secret(),balance:"1000",usdcBalance:"0",hasUsdcTrustline:true};save();
-  recipientWallet.fundingHash=await fundWallet(kp);save();
+  const funded=await fundWallet(kp,null,true);recipientWallet.fundingHash=funded.hash;recipientWallet.poolHash=funded.poolHash;recipientWallet.poolError=funded.poolError;if(funded.poolHash)recipientWallet.usdcBalance="4";save();
   $("recipient").value=kp.publicKey();
-  $("recipient-status").textContent="Recipient wallet ready, funded 1,000 MANAUSD, USDC trustline added. Address filled in.";
+  $("recipient-status").textContent="Recipient wallet ready, funded 1,000 MANAUSD and 4 test USDC while pool lasts, USDC trustline added. Address filled in.";
   renderSettings();summary();
  }catch(e){$("recipient-status").textContent=e.message||"Recipient wallet failed. Try again."}
  btn.disabled=false;
@@ -522,7 +534,8 @@ document.querySelectorAll("#view-deal .role").forEach(b=>b.classList.toggle("act
  }else if(currentRole==="sender"&&d.state==="Proposed"){
   action=`<button class="primary form-btn" disabled>Deposit ${d.amount} ${asset.code}</button><p class="muted">Waiting for recipient to accept or reject. Deposit is locked until recipient accepts.</p>`;
  }else if(currentRole==="sender"&&d.state==="Accepted"){
-  action=`<button id="deposit-btn" class="primary form-btn">Deposit ${d.amount} ${asset.code}</button><p class="muted">Recipient accepted. Deposit locks the money in the escrow contract.</p>`;
+  const cctp=asset.code==="USDC"?`<div class="clawback-panel"><h3>Fund cross chain with CCTP</h3><p class="muted">Sender burns USDC on Base Sepolia through Circle CCTP. Circle attests the burn, USDC mints on Stellar testnet, and the Mana receptionist contract forwards the mint into this escrow and records funding in the same transaction. Full arrival funds the deal. Short arrival opens the cure window.</p><p>Receptionist contract address <a class="xlink mono" target="_blank" rel="noopener" href="${explorerContract(RECEPTIONIST)}">${short(RECEPTIONIST)}</a> <button class="ghost copy-chip" type="button" data-copy="${RECEPTIONIST}">Copy</button></p><p class="muted">Proven end to end: Base Sepolia burn <a class="xlink" target="_blank" rel="noopener" href="https://sepolia.basescan.org/tx/0x6bce16fa785762bf5a786ce39670af90547d15beb03dd04952f27e5b7cd3cbbf"><code>0x6bce16fa785762bf5a786ce39670af90547d15beb03dd04952f27e5b7cd3cbbf</code></a>, Stellar receive ${hashLink("dfa09e4ba24ea18c70d78052bfe0b9511fbe5a30ee9791662e8d9d67dad934be")}, release ${hashLink("58decf334e0af765e561aaa8c367dad647d43c33297ed3d5ab7ed9163496d51c")}.</p><p class="muted">Developer route, no fake button here: SDK <code>mana.cctpHook({escrow})</code> builds the burn hook naming the receptionist and this escrow, <code>mana.receiveCctp({message, attestation})</code> finishes delivery. Repo script <code>scripts/cctp.mjs</code> runs the proven flow. Or deposit USDC already on Stellar below.</p></div>`:"";
+  action=`<div class="action-stack"><button id="deposit-btn" class="primary form-btn">Deposit ${d.amount} ${asset.code}</button><p class="muted">Recipient accepted. Deposit locks the money in the escrow contract.</p>${cctp}</div>`;
  }else if(d.state==="Funded"&&currentRole==="sender"){
   const clawed=d.clawbackHash?`<div class="banner warn">Issuer clawed back ${d.clawbackAmount} ${asset.code}. Escrow now holds ${d.escrowBalance} ${asset.code}, deal needs ${d.amount} ${asset.code}. Try release and Mana will refuse with the exact shortfall.</div>`:"";
   const demo=asset.code==="MANAUSD"&&!d.clawbackHash?`<div class="clawback-panel"><h3>Clawback demo</h3><p class="muted">Simulate the issuer taking back 30% of the locked money. For this deal that is ${clawAmt} MANAUSD. Test money only, issuer signs on Stellar testnet.</p><button id="clawback-btn" class="ghost">Simulate issuer clawback ${clawAmt} MANAUSD</button></div>`

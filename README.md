@@ -110,7 +110,9 @@ Status: proven end to end on testnet on 21 Dec 2026. 10 USDC burned on Base Sepo
 
 ## Quick start
 
-Needs Rust 1.91 or higher, the `wasm32v1-none` target, and Stellar CLI 30 or higher. Setup guide: https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup
+Browser page is static only. Vercel serves the `web/` folder, root directory is this repo, output directory is `web`, clean URLs are on, and there are no Vercel serverless functions, no cron, and no polling server. The browser talks directly to Stellar testnet RPC and Friendbot. Test wallets and deal addresses live in browser local storage, first paint is real content, and chain state refreshes behind it. Issuer funding of 1,000 MANAUSD will run through a Supabase Edge Function, so judging traffic does not touch Vercel CPU.
+
+Contracts need Rust 1.91 or higher, the `wasm32v1-none` target, and Stellar CLI 30 or higher. Setup guide: https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup
 
 ```sh
 cargo test --workspace

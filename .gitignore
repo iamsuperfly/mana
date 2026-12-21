@@ -5,3 +5,5 @@ target/
 scripts/node_modules/
 sdk/node_modules/
 assets/*.json
+.vercel/
+assets/ui/

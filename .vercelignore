@@ -1,0 +1,14 @@
+.git
+.keys
+target
+contracts
+scripts
+sdk
+assets
+Cargo.toml
+Cargo.lock
+TESTNET.md
+testnet-state.json
+*.wasm
+.env
+**/node_modules

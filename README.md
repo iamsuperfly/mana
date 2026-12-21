@@ -193,6 +193,7 @@ Every flow below ran live on Stellar testnet on 21 Dec 2026. Full record in [TES
 | Nothing stuck sweep | Extra 25 sent by mistake, third party swept 25 back to sender only, escrow back to exactly 100, release paid 100 | Sweep `1be6e57aeb6870a1bc138046d78a6301b0da86ae1f689877f8dacc506913a4dd` |
 | SDK only | Create, accept, deposit 1 MANAUSD, release paid full through JavaScript SDK | Release `0b7a7f351e180eb79d4767f15f17aa0618412e8ca5fd9ed82de5cbccc04f63d4` |
 | Waiting deals | Fresh sender created 100 and 50 MANAUSD deals, factory scan found both waiting for recipient address, recipient accepted one and rejected the other, deposit on rejected deal blocked | Accept `d1799c5ed81390f5c714d612e02d5011ac012871d0289bb5d0be31fe02410e9a`, reject `b2c12de9b814376087bb5a47112c7b1ded692c01847b21dd4fba3dcf4a04a08e` |
+| Dispute, panel, timeout, sweep in app | Extra 25 swept back to sender, dispute opened, referees 1 and 2 voted recipient 60 percent through the server vote action, settled 60 and 40, referees 0. Second deal 60 second window, referees silent, timeout split 50 and 50 | Sweep `0e6c3dc42f44f3d8c4454e9188f9c937d42bff5dc8b601b65d3ed4dd177531ba`, settle `b46ccb88da9f06cb8de018697d6e0ae8f4b07811000b63fa7e84bc6e9424ff22`, timeout `eed54a0607f393ed9a79c42083968eb7b0e0558772af510477a464b9f3bf35eb` |
 
 Tests: 35 contract tests pass, 0 failed. SDK unit tests: 4 pass, 0 failed.
 

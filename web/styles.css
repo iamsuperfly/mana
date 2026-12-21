@@ -243,3 +243,11 @@ img,input,select,button{max-width:100%}
 .deals-section{margin:18px 0 4px;font-size:17px}.deals-section:first-child{margin-top:4px}.waiting-badge{color:#ffb26b;border-color:#7a4416}.scan-status{font-size:13px;margin:8px 0 0}
 
 .xlink{color:#ffb26b;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.xlink:hover{color:#ffd2a1}.xlink code{color:inherit}.xlink-chip{text-decoration:none}
+
+/* Step 5 dispute referee sweep */
+.split-slider{width:100%;accent-color:#ef6200;height:36px;cursor:pointer}
+.referee-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.referee-pick{background:#1d1d25;color:#e8e2d9;border:1px solid #34343f;border-radius:999px;padding:10px 16px;cursor:pointer;font:inherit;font-weight:650}
+.referee-pick.active{background:#2a180c;border-color:#ef6200;color:#fff}
+.vote-line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #26262f}
+.sweep-panel{border:1px solid #34343f;border-radius:18px;padding:16px;margin-top:14px;background:#121218}

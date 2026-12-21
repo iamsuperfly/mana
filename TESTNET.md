@@ -184,3 +184,23 @@ Run date: 21 Dec 2026. Script: `scripts/waiting.mjs`, record in `testnet-state.j
 Fresh sender `GBZJWKYLSVJUMDGV25A7TPHHY6VJ5N4HFZJGYG46HQQ3QTPHDSEBSRA2` created two deals for fresh recipient `GCWT2MSMWZ44MF2RCAR3GBXTYPDE7MV5C2BDNI5A57242ABJB3LIIMVJ`: 100 MANAUSD escrow `CC7YZJCOED3PA427EEXSINYUZPJCAFGAODS35RA2AYY7O6RZT4VGJOZ5` create `6b48a37f379bb197a3981a8c884d01d2d7c45cad0cf1e328f96fe2159a11e485`, and 50 MANAUSD escrow `CCPBUINWZKHMRKRDNHTEGGL7KQ2I7QD5XFHYPT5SHQBTBZYBYUWUW2GT` create `6b5b5169b944e6c15bcedae60dba831093304bf4a33f62ff140bcb1554302adb`. A scan of the factory escrow list, reading terms and state per escrow and filtering by recipient address alone, found both waiting. No link and no local record used.
 
 Recipient accepted the 100 deal: `d1799c5ed81390f5c714d612e02d5011ac012871d0289bb5d0be31fe02410e9a`, state Accepted. Recipient rejected the 50 deal: `b2c12de9b814376087bb5a47112c7b1ded692c01847b21dd4fba3dcf4a04a08e`, state Cancelled. Sender deposit on the rejected deal was blocked onchain.
+
+## Step 5 dispute, referee panel, timeout, sweep, live
+
+Run date: 21 Dec 2026. Script: `scripts/step5.mjs`, record in `testnet-state.json` under `step5`. Factory v5 `CCEW4IIM3IGYJULNEYLB3BA3D4H3JZV7SHG54GKKBOHPEPLDYJL6KJWD`, arbiter panel `CBXQ7VVCDRGF4RZUAR46Y3JYPJBNEA4IDJ36534OT2ZIK2DODW3ZSE6G`. Referee votes signed server side by the Supabase `mana-fund` vote action, referee secrets in Supabase secrets only, guards: escrow format, referee 1 to 3, whole percent split, state Disputed, arbiter matches Mana panel, window still open, dispute exists and not decided.
+
+Deal 1 escrow `CCNIOYOM2YSGBHXLJ6GO6HFDPJKZNSIBKYUGZM7E36LYWT4RP2ABGXL3`, 100 MANAUSD. Sender deposited 100, sent extra 25 by mistake, escrow 125, surplus 25, sweep returned 250000000 smallest units to sender only, escrow back to exactly 100. Sender opened dispute. Referee 1 voted recipient 60 percent, not decided. Referee 2 voted the same, decided and paid recipient 60, sender back 40, referees 0. State 7 Settled, escrow 0, sender 940, recipient 1060.
+
+Deal 2 escrow `CBFZ653KURYQYMHOCST2XDA2WC2K7Z6QVLADOVKLZZ4IFZRNOAZFHIBY`, 100 MANAUSD, dispute window 60 seconds, timeout rule split 50/50. Recipient opened dispute, referees stayed silent, window passed, `expire_dispute` paid recipient 50 and sender back 50, referees 0. State 7 Settled, escrow 0, sender final 890, recipient final 1110.
+
+| Step | Hash |
+| --- | --- |
+| Deal 1 create | `104d579450ce425012dfb2cc1046466cb0b69e24b911bf532368fcfecf276ef1` |
+| Deal 1 deposit | `5aad63aeec54d56467cf0818bdae8e53b6ef6a36fae4ded45cabc7ce2233f39d` |
+| Extra 25 by mistake | `d8bdc91962b110888651bb3ed1d65c458c87042199f3d91f2481267531b8dd8b` |
+| Sweep surplus to sender | `0e6c3dc42f44f3d8c4454e9188f9c937d42bff5dc8b601b65d3ed4dd177531ba` |
+| Dispute opened | `a90bdc52383893dd07df14459fa7b0b35074b31c589f43d673b5a5f186d3ba52` |
+| Referee 1 vote recipient 60 percent | `c6991715a579b5729702db7223e81cd37d1d94f213739394d6356b34375b9558` |
+| Referee 2 vote, settled 60 and 40 | `b46ccb88da9f06cb8de018697d6e0ae8f4b07811000b63fa7e84bc6e9424ff22` |
+| Deal 2 dispute, 60 second window | `87eaee1616136c030e3c31ded65192035f429f3b54cd170a28d03dd745289a84` |
+| Timeout split 50 and 50 | `eed54a0607f393ed9a79c42083968eb7b0e0558772af510477a464b9f3bf35eb` |

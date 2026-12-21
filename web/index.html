@@ -2,42 +2,90 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mana, Clawback Aware Escrow on Stellar</title>
 <meta name="description" content="Mana is an escrow for regulated Stellar assets that cannot release money the issuer already clawed back.">
-<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=3"></head>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=4"></head>
 <body>
 <main id="app">
 <section id="welcome" class="welcome">
 <div class="hero-glow" aria-hidden="true"></div>
 <img class="logo" src="logo.svg" alt="Mana logo">
-<p class="brand">M a n a</p>
-<p class="brand-sub">E S C R O W</p>
+<p class="brand">M a n a</p><p class="brand-sub">E S C R O W</p>
 <h1>Escrow that<br>cannot pay<br><span class="grad">clawed back</span><br>money</h1>
 <p class="lead">Money is locked until the deal is done.<br>It can&#8217;t be taken back.</p>
 <button id="create" class="primary">Create test wallet</button>
 <p class="test-pill"><span class="gear" aria-hidden="true">&#9881;</span> Test money included</p>
 <p id="status" class="status" role="status"></p>
-<ol id="steps" class="steps" hidden>
-<li data-step="wallet">Creating wallet</li>
-<li data-step="friendbot">Funding test XLM</li>
-<li data-step="trustline">Adding MANAUSD</li>
-<li data-step="fund">Sending 1,000 MANAUSD</li>
-</ol>
+<ol id="steps" class="steps" hidden><li data-step="wallet">Creating wallet</li><li data-step="friendbot">Funding test XLM</li><li data-step="trustline">Adding MANAUSD</li><li data-step="fund">Sending 1,000 MANAUSD</li></ol>
 </section>
-<section id="home" class="home" hidden>
-<header><img class="logo small" src="logo.svg" alt="Mana logo"><span>Mana</span><span class="net">Stellar testnet</span></header>
-<div class="balance-card">
-<p class="label">Balance</p>
-<p class="balance"><span id="balance">0</span> <small>MANAUSD</small></p>
-<p class="sub">Test money. <span id="xlm"></span></p>
-<button id="copy" class="addr" title="Copy wallet address"></button>
-</div>
-<nav class="actions">
-<button disabled><span class="round">+</span>New escrow<small>Next step</small></button>
-<button disabled><span class="round">=</span>My deals<small>Next step</small></button>
-<a href="https://github.com/iamsuperfly/mana/blob/main/TESTNET.md"><span class="round">#</span>Proof<small>Hashes</small></a>
+
+<section id="shell" class="shell" hidden>
+<aside class="sidebar">
+<div class="side-brand"><img class="logo small" src="logo.svg" alt="Mana logo"><span>Mana</span></div>
+<nav class="side-nav">
+<button data-view="home" class="nav-btn active">Home</button>
+<button data-view="deals" class="nav-btn">Deals</button>
+<button data-view="new" class="nav-btn">New escrow</button>
+<button data-view="activity" class="nav-btn">Activity</button>
+<button data-view="settings" class="nav-btn">Settings</button>
 </nav>
-<div class="panel"><h2>Wallet ready</h2><p id="fund-note">Your test wallet is funded and saved in this browser.</p>
-<button id="refresh" class="ghost">Refresh balance</button></div>
+<p class="net">Stellar testnet</p>
+</aside>
+
+<div class="content">
+<section id="view-home" class="view">
+<header class="page-head"><div><h2>Your money and deals</h2><p>Test money only. Deals are saved in this browser.</p></div><button class="primary small-btn" data-go="new">New escrow</button></header>
+<div class="home-grid">
+<div class="balance-card"><p class="label">Balance</p><p class="balance"><span id="balance">1,000</span> <small>MANAUSD</small></p><p class="sub">Test money. <span id="xlm"></span></p><p class="addr-label">Sender address</p><button id="copy" class="addr" title="Copy wallet address"></button><p><button id="refresh" class="ghost">Refresh balance</button></p><p id="fund-note" class="muted">Your test wallet is funded and saved in this browser.</p></div>
+<div class="panel deals-panel"><div class="panel-head"><h3>Your deals</h3><button class="ghost" data-go="new">New escrow</button></div><div id="deals-list"></div></div>
+</div>
+<div class="panel proof"><h3>Proof on Stellar testnet</h3>
+<p>Clawback cure release <code>8fbb5ed2fe81ad81aa16014954f21477b8ec1158dfd698f02780a27a535fd51d</code></p>
+<p>CCTP funding receive <code>dfa09e4ba24ea18c70d78052bfe0b9511fbe5a30ee9791662e8d9d67dad934be</code></p>
+<p>Referee split payout <code>a0346afbeec341cc5c4d4a09f16c4d01fc66c7f74bad4c0a64e2bda0d5aa92d8</code></p>
+<p>Referee silence timeout <code>cc5f732824646e782ca15eda916a0bfdb70c1eb26faaa81a80ea9a15dcda7fa5</code></p>
+<p><a href="https://github.com/iamsuperfly/mana/blob/main/TESTNET.md">Full proof record</a></p></div>
+</section>
+
+<section id="view-deals" class="view" hidden><header class="page-head"><div><h2>Deals</h2><p>Every deal created in this browser.</p></div><button class="primary small-btn" data-go="new">New escrow</button></header><div class="panel"><div id="deals-list-2"></div></div></section>
+<section id="view-activity" class="view" hidden><header class="page-head"><div><h2>Activity</h2><p>Creation hashes for your deals.</p></div></header><div class="panel"><div id="activity-list"></div></div></section>
+<section id="view-settings" class="view" hidden><header class="page-head"><div><h2>Settings</h2><p>Wallet saved only in this browser.</p></div></header><div class="panel"><p class="addr-label">Sender address</p><p><code id="settings-addr"></code></p><p class="muted">Testnet only. Do not use with real funds.</p></div></section>
+
+<section id="view-new" class="view" hidden>
+<header class="page-head"><div><h2>New escrow</h2><p>Set the terms. Recipient accepts before any deposit.</p></div></header>
+<div class="new-grid">
+<form id="new-form" class="panel form-panel">
+<label>Recipient address<input id="recipient" required placeholder="G..." autocomplete="off" spellcheck="false"></label>
+<button type="button" id="create-recipient" class="ghost">Create recipient wallet</button>
+<p id="recipient-status" class="muted" role="status"></p>
+<label>Amount in MANAUSD<input id="amount" type="number" min="0.0000001" step="any" value="100" required></label>
+<label>Cure window<select id="cure"><option value="3600">1 hour</option><option value="86400" selected>1 day</option><option value="604800">7 days</option><option value="2592000">30 days</option></select></label>
+<label>Dispute window<select id="dispute"><option value="3600">1 hour</option><option value="86400" selected>1 day</option><option value="604800">7 days</option><option value="2592000">30 days</option></select></label>
+<label>If referees stay silent<select id="timeout-rule"><option value="0">Refund sender</option><option value="1">Release recipient</option><option value="2" selected>Split 50/50</option></select></label>
+<div class="referees"><h3>Referee panel</h3><p>Three referees. Two matching votes decide a dispute.</p>
+<p>Referee 1 address <code>GC334CANC7QQ2KMHR3ROSHRTRR6JPZNTK6QTCGWDLHPN46LXSR5FKLZW</code></p>
+<p>Referee 2 address <code>GA2ORXRD7ETDRSXZEPWOCUB6GQP36HWVTSEGED637XYC4XEWFHZ23A55</code></p>
+<p>Referee 3 address <code>GBSYNHJQZBRJW3WESHUA3TKNMFACMW4TKC3XB6QP7HFHTFJL3QRIN7NC</code></p></div>
+<button id="create-escrow" class="primary form-btn" type="submit">Create escrow</button>
+<p id="new-status" class="status" role="status"></p>
+</form>
+<aside class="panel summary"><h3>Terms summary</h3><div id="summary"></div><p class="muted">Money locks only after recipient accepts and sender deposits. That is the next step.</p></aside>
+</div>
+</section>
+
+<section id="view-success" class="view" hidden>
+<div class="panel success"><img class="logo small" src="logo.svg" alt="Mana logo"><h2>Deal created</h2>
+<p>Recipient must accept the terms next. No money has moved yet.</p>
+<p class="addr-label">Escrow contract address</p><p><code id="success-escrow"></code></p>
+<p class="addr-label">Creation hash</p><p><code id="success-hash"></code></p>
+<div class="role-switch" role="group" aria-label="Viewing as"><button class="role active">Sender</button><button class="role">Recipient</button><button class="role">Referee</button></div>
+<p class="muted">Role switcher ready. Accept and deposit come in the next step.</p>
+<button class="primary small-btn" data-go="home">Back to home</button></div>
+</section>
+</div>
+
+<nav class="bottom-nav">
+<button data-view="home" class="nav-btn active">Home</button><button data-view="deals" class="nav-btn">Deals</button><button data-view="new" class="nav-btn">New escrow</button><button data-view="activity" class="nav-btn">Activity</button><button data-view="settings" class="nav-btn">Settings</button>
+</nav>
 </section>
 </main>
-<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=3"></script>
+<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=4"></script>
 </body></html>

@@ -213,14 +213,27 @@ Tests: 33 contract tests pass, 0 failed. SDK unit tests: 4 pass, 0 failed.
 
 ## Hackathon alignment
 
-Built for **Stellar Hacks: Full Orbit**, connecting two 2026 mixtape tracks: regulated assets and cross chain rails.
+Built for **Stellar Hacks: Full Orbit**. Official brief: wide open, no required theme, no required technology, take what 2026 shipped and build whatever you want with it, anything on Stellar or something that connects two tracks from the 2026 mixtape.
 
-| Judging criterion | Weight | Mana evidence |
-|---|---|---|
-| Working product | 30 | Four contracts deployed on Stellar testnet, six live flows hash proven above, 33 contract tests and 4 SDK tests passing, SDK and CLI a judge can run from this repo. |
-| Innovation | 25 | Escrow that reads its real balance before release, refuses exact clawback shortfall, cure window both sides agreed, referee panel that cannot pay itself and cannot hold money by silence, nothing stuck sweep, CCTP mint landing straight inside escrow terms. |
-| Market fit | 25 | Regulated stablecoins with clawback and freeze powers are live on Stellar. Anyone escrowing them today risks silent underpayment after a clawback. Mana is the escrow layer for that money, usable by other developers through the SDK without cloning this repo. |
-| Code quality | 20 | One contract per deal isolation, deterministic release checks, plain refusal reasons with exact numbers, honest limits stated, prior art credited, judge run instructions verified from a fresh clone. |
+Mana connects two mixtape tracks in one working product:
+
+1. **Regulated assets and new dollars.** 2026 brought new stablecoins beside USDC, EURC and PYUSD, and regulated assets carry issuer freeze and clawback powers. Mana escrows those assets safely: real balance checked before release, exact shortfall refusal, cure window, referee panel, nothing stuck.
+2. **Cross chain rails.** Circle CCTP is live on Stellar. Mana receptionist finishes CCTP delivery itself, USDC burned on Base mints straight inside escrow terms both sides accepted before the burn.
+
+Official submission requirements, where Mana stands:
+
+- Public open source repository with clear README: this repo, MIT license.
+- Something running on Stellar testnet or mainnet: four contracts deployed on Stellar testnet, contract addresses in Contracts section.
+- Contract IDs or transaction hashes for verification: Judge proof table above, full record in [TESTNET.md](TESTNET.md).
+- Clear run instructions or live link: Run it section, 33 contract tests, SDK, CLI and testnet scripts a judge runs from this repo.
+- What actually runs counts more than what is claimed: every flow above hash proven live on testnet, clawback cure, CCTP funding, referee split, silence timeout, sweep, SDK release.
+
+Judging, out of 100:
+
+- **Working product, 30.** Six live flows proven, tests passing, SDK and CLI run from repo.
+- **Innovation, 25.** Escrow that cannot release clawed back money, cure path instead of silent failure, panel that cannot pay itself or hold money by silence, CCTP mint inside escrow terms.
+- **Market fit, 25.** Regulated stablecoins are live on Stellar and escrowed today with silent underpayment risk. Mana is escrow layer for that money, other developers import SDK without cloning repo.
+- **Code quality, 20.** One contract per deal isolation, deterministic checks, exact numbers, honest limits, prior art credited.
 
 ---
 

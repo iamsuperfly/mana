@@ -157,7 +157,7 @@ pub fn parse_message(
         Some(v) => v,
         None => panic_with_error!(env, Error::BadManaPayload),
     };
-    if message.len() < payload_end {
+    if message.len() != payload_end {
         panic_with_error!(env, Error::BadManaPayload);
     }
     // forwardRecipient must be this receptionist.
@@ -182,9 +182,55 @@ pub fn parse_message(
             panic_with_error!(env, Error::BadManaPayload);
         });
     }
+    if !valid_contract_strkey(&raw) {
+        panic_with_error!(env, Error::BadManaPayload);
+    }
     let escrow_str = String::from_bytes(env, &raw);
     let escrow = Address::from_string(&escrow_str);
     (escrow, expected7)
+}
+
+/// Validate a Stellar contract strkey without letting Address parsing
+/// panic on malformed payload bytes. Contract strkeys are base32 for
+/// version byte 16, 32 contract id bytes, and a CRC16 XMODEM checksum.
+fn valid_contract_strkey(raw: &[u8; 56]) -> bool {
+    let mut decoded = [0u8; 35];
+    let mut buffer: u32 = 0;
+    let mut bits: u32 = 0;
+    let mut out = 0usize;
+    for &c in raw.iter() {
+        let value = match c {
+            b'A'..=b'Z' => c - b'A',
+            b'2'..=b'7' => c - b'2' + 26,
+            _ => return false,
+        } as u32;
+        buffer = (buffer << 5) | value;
+        bits += 5;
+        if bits >= 8 {
+            bits -= 8;
+            if out >= decoded.len() {
+                return false;
+            }
+            decoded[out] = (buffer >> bits) as u8;
+            out += 1;
+            buffer &= if bits == 0 { 0 } else { (1u32 << bits) - 1 };
+        }
+    }
+    if out != decoded.len() || decoded[0] != 16 {
+        return false;
+    }
+    let mut crc: u16 = 0;
+    for &byte in decoded[..33].iter() {
+        crc ^= (byte as u16) << 8;
+        for _ in 0..8 {
+            crc = if crc & 0x8000 != 0 {
+                (crc << 1) ^ 0x1021
+            } else {
+                crc << 1
+            };
+        }
+    }
+    crc.to_le_bytes() == [decoded[33], decoded[34]]
 }
 
 #[contract]

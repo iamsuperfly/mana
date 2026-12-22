@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mana, Clawback Aware Escrow on Stellar</title>
 <meta name="description" content="Mana is an escrow for regulated Stellar assets that cannot release money the issuer already clawed back.">
-<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=20"></head>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=21"></head>
 <body>
 <main id="app">
 <section id="welcome" class="welcome">
@@ -62,11 +62,11 @@
 <div class="set-row"><div><span>Network</span><strong>Stellar testnet</strong></div><span class="net">Stellar testnet</span></div>
 <p class="muted">Test money only. Do not use with real funds. Fees are covered by test XLM.</p></div>
 <div class="panel set-panel"><h3>Contracts</h3>
-<div class="set-row"><div><span>Factory contract address</span><strong class="mono">CA7VWB...7UKEPF</strong></div><button class="ghost copy-chip" type="button" data-copy="CA7VWBSMOYXSNJ4SOJIQWHYKNXX3OEJ7AJ6WXHJ3V5UGL66R5T7UKEPF">Copy</button></div>
+<div class="set-row"><div><span>Factory contract address</span><strong class="mono">CA2WHS...H5XWGI</strong></div><button class="ghost copy-chip" type="button" data-copy="CA2WHSXUL3PJQGWXTUX62DXKUDHJNG4W3ZUI7SEDKU6VH3RKVQH5XWGI">Copy</button></div>
 <div class="set-row"><div><span>Arbiter contract address</span><strong class="mono">CCJCJ5...GYVS4X</strong></div><button class="ghost copy-chip" type="button" data-copy="CCJCJ5ESZ4SU6LRETMDC2YTGECNHE77UT3I4RCXVR5HBAX25EJGYVS4X">Copy</button></div>
 <div class="set-row"><div><span>MANAUSD asset contract address</span><strong class="mono">CDSR64...JEZ2RR</strong></div><button class="ghost copy-chip" type="button" data-copy="CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR">Copy</button></div>
 <div class="set-row"><div><span>USDC asset contract address</span><strong class="mono">CBIELT...XQDAMA</strong></div><button class="ghost copy-chip" type="button" data-copy="CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA">Copy</button></div>
-<div class="set-row"><div><span>Receptionist contract address</span><strong class="mono">CDVRNE...JQOYNG</strong></div><button class="ghost copy-chip" type="button" data-copy="CDVRNEMQX7XLK6PTXZLN7FD7PGRHFBRYJD6RDW3NAIQMQEKQ3LJQOYNG">Copy</button></div>
+<div class="set-row"><div><span>Receptionist contract address</span><strong class="mono">CBOGIA...ZLAWBAB</strong></div><button class="ghost copy-chip" type="button" data-copy="CBOGIAFA5RNQVSBGAE62GGLJEBVCFNM7EQHQNDQTD7OJ23YJPZLAWBAB">Copy</button></div>
 <p class="muted">Testnet USDC has clawback off. The clawback demo runs on MANAUSD only.</p>
 <p class="muted">Factory creates one escrow contract per deal. Arbiter counts referee votes and holds no money. Receptionist receives CCTP funding into an escrow.</p></div>
 <div class="panel set-panel"><h3>Saved deals</h3>
@@ -111,7 +111,6 @@
 <p class="addr-label">Escrow contract address</p><p><a class="xlink" id="success-escrow-link" target="_blank" rel="noopener" href="#"><code id="success-escrow"></code></a></p>
 <p class="addr-label">Creation hash</p><p><a class="xlink" id="success-hash-link" target="_blank" rel="noopener" href="#"><code id="success-hash"></code></a></p>
 
-<div class="role-switch" role="group" aria-label="Viewing as"><button class="role active">Sender</button><button class="role">Recipient</button><button class="role">Referee</button></div>
 <p class="muted">Open the deal. Switch to Recipient to accept, then Sender to deposit.</p>
 <button id="success-open" class="primary small-btn">Open deal</button> <button class="ghost" data-go="home">Back to home</button></div>
 </section>
@@ -143,5 +142,5 @@
 </section>
 <div id="picker-backdrop" class="picker-backdrop" hidden></div>
 </main>
-<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=20"></script>
+<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=21"></script>
 </body></html>

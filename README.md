@@ -87,7 +87,7 @@ One contract per deal is the isolation guarantee. A clawback against one escrow 
 **Escrow**, [contracts/escrow/src/lib.rs](contracts/escrow/src/lib.rs)
 One instance per deal. States: Proposed, Accepted, Funded, Cure, Disputed, Released, Refunded, Settled, Cancelled.
 Contract address, example deal escrow, one escrow contract per deal created through the factory:
-`CB3CDVPV3IDYEZPONYCHHDFBW7AM56J5NFDM2PEXI6TEODCMWBKZKUTA`
+`CDCXMDDSAY2IYSDM7W7M5IUAZHJQRCTV4ZD5H2EHTYVM7E5YV242YDS6`
 
 **Arbiter**, [contracts/arbiter/src/lib.rs](contracts/arbiter/src/lib.rs)
 Three referee panel, two matching votes execute on the escrow. Holds no money. Each dispute has its own persistent entry.
@@ -97,12 +97,12 @@ Contract address, Stellar testnet:
 **Factory**, [contracts/factory/src/lib.rs](contracts/factory/src/lib.rs)
 Deploys a fresh escrow per deal and records each escrow in its own persistent entry, with paged reads for waiting deal scans. Old factories remain in the page scan for existing deals.
 Contract address, Stellar testnet:
-`CA7VWBSMOYXSNJ4SOJIQWHYKNXX3OEJ7AJ6WXHJ3V5UGL66R5T7UKEPF`
+`CA2WHSXUL3PJQGWXTUX62DXKUDHJNG4W3ZUI7SEDKU6VH3RKVQH5XWGI`
 
 **Receptionist**, [contracts/receptionist/src/lib.rs](contracts/receptionist/src/lib.rs)
 Finishes CCTP delivery into a named escrow, short arrival enters cure. Owner can sweep tokens sent directly outside receive back to owner.
 Contract address, Stellar testnet:
-`CDVRNEMQX7XLK6PTXZLN7FD7PGRHFBRYJD6RDW3NAIQMQEKQ3LJQOYNG`
+`CBOGIAFA5RNQVSBGAE62GGLJEBVCFNM7EQHQNDQTD7OJ23YJPZLAWBAB`
 
 MANAUSD test asset SAC:
 `CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR`
@@ -276,7 +276,7 @@ Key hash, Sender claim:
 Key hash, Recipient claim:
 [`94746b90b8d46a552805c4e4c1933d90f03bdea93947eefbc7e4a4a81a2df47f`](https://stellar.expert/explorer/testnet/tx/94746b90b8d46a552805c4e4c1933d90f03bdea93947eefbc7e4a4a81a2df47f)
 
-Tests: 43 contract tests pass, 0 failed. SDK unit tests: 4 pass, 0 failed.
+Tests: 46 contract tests pass, 0 failed. SDK unit tests: 4 pass, 0 failed.
 
 ---
 
@@ -290,6 +290,16 @@ Dispute cure hash:
 
 Claim pending hash:
 [`755d61b3a53d1f841c477d90ae16f25492554732df68469984dec7f5a4c0e170`](https://stellar.expert/explorer/testnet/tx/755d61b3a53d1f841c477d90ae16f25492554732df68469984dec7f5a4c0e170)
+
+### Second review fixes, pending after settlement clawback
+
+Both sides frozen during a 60/40 split, so recipient pending was 60 and sender pending was 40. Issuer then clawed back 30 from the settled escrow, leaving 70 against 100 pending. After unfreeze, claim pending paid 70 in the same ratio: recipient 42, sender 28. Pending left is recipient 18 and sender 12, reserved if money returns. Frozen claim before clawback paid 0 and left both records untouched.
+
+Post settlement clawback hash:
+[`185e58acc6e87b54acd170da26f1588dbd91a4a3a00499d77a8f0c6136ee526b`](https://stellar.expert/explorer/testnet/tx/185e58acc6e87b54acd170da26f1588dbd91a4a3a00499d77a8f0c6136ee526b)
+
+Claim pending partial hash:
+[`b4ec522cc9eec94d69186d12b74cc386b1fdd5bf6e45264a9ce1fcaa5368e811`](https://stellar.expert/explorer/testnet/tx/b4ec522cc9eec94d69186d12b74cc386b1fdd5bf6e45264a9ce1fcaa5368e811)
 
 ---
 

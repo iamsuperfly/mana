@@ -10,7 +10,6 @@ fn empty_factory_pages_cleanly() {
     let client = ManaFactoryClient::new(&env, &addr);
     assert_eq!(client.get_escrow_wasm_hash(), hash);
     assert_eq!(client.get_escrow_count(), 0);
-    assert_eq!(client.get_escrows().len(), 0);
     assert_eq!(client.get_escrows_page(&0, &100).len(), 0);
     assert_eq!(client.get_escrows_page(&10, &100).len(), 0);
 }
@@ -29,7 +28,7 @@ fn escrows_stored_per_entry_and_paged() {
     });
     let factory = ManaFactoryClient::new(&env, &factory_addr);
     assert_eq!(factory.get_escrow_count(), 2);
-    let all = factory.get_escrows();
+    let all = factory.get_escrows_page(&0, &100);
     assert_eq!(all.len(), 2);
     assert_eq!(all.get(0).unwrap(), first);
     assert_eq!(all.get(1).unwrap(), second);

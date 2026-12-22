@@ -617,5 +617,70 @@
       "returnToPoolHash": "d4fd81bdbf51118559a80959dbe05a43894b26342cc2da5802231499d8912e1b",
       "owner": "GA6YN3Y3AJSVAUNTMLZ3EEDYNFZOV7ZSUA54QRO7IDKPU6BCSTROO7BG"
     }
+  },
+  "review2Fixes": {
+    "uploads": {
+      "escrow": {
+        "hash": "8e26aba574ddf3cb140fd95a977fee0653c6c892ec6cc01a245bcf93c5def39f",
+        "wasmHash": "4d5ba73802225013daca42d4f6fee7fdd975f1efdc57f8ab16445e2de209bd0f"
+      },
+      "factory": {
+        "hash": "b48c532bb4f79c1041c5d5e273686bc2bb74615c6f6b2beae7d882fc6b21a8df",
+        "wasmHash": "ba4978ea852df5baa9d8c745b67f515d68f4bb6befaec8f5b1a329ec85cadbc2"
+      },
+      "receptionist": {
+        "hash": "3843a8696884bf60ff80d5bfe0c72881aa4775cdb9163b48646517ff88d3e2a6",
+        "wasmHash": "fcf591b78e0971d924215531930311bb44ef51971e7dbe9cb2dac6fe326bb593"
+      }
+    },
+    "arbiter": "CCJCJ5ESZ4SU6LRETMDC2YTGECNHE77UT3I4RCXVR5HBAX25EJGYVS4X",
+    "factory": "CA2WHSXUL3PJQGWXTUX62DXKUDHJNG4W3ZUI7SEDKU6VH3RKVQH5XWGI",
+    "factoryDeployHash": "f7aed59369a5cdab2791bed92b566f940927cdf0cdccf21b88856f9900e61c4f",
+    "receptionistSalt": "b7f3a3de5a2c44b2da24fd2bd36db31b0050ec79c83895d4169684ba3df918e2",
+    "receptionist": "CBOGIAFA5RNQVSBGAE62GGLJEBVCFNM7EQHQNDQTD7OJ23YJPZLAWBAB",
+    "receptionistDeployHash": "883102bbab8679102a6e62e9c87ad5a3e56ee1b1eb4b1cc8d5ec0f4a97ca52c2",
+    "proof": {
+      "escrow": "CDCXMDDSAY2IYSDM7W7M5IUAZHJQRCTV4ZD5H2EHTYVM7E5YV242YDS6",
+      "createHash": "6578ae9eb0fe793f6ab1f7dc4ee34b7671ef8c292f60d576a310ac1f63e20877",
+      "acceptHash": "fd1358b00f348d1d82ab9b04126980adaf3ad38c142e62688147bd661caeb58a",
+      "depositHash": "f1694e425fed7a1a6a70eb2a4a9ff5c67274d70fae320ab178e0c2182d76b66e",
+      "disputeHash": "269e0ec99a03a5d5deaaec3de344e5edfb80ba614032dc1310f2fcfc6e5fbc89",
+      "vote1Hash": "846ef48625507c98b3ad5c30c14543b30a72eba433eb28ee6c47bb938686db2b",
+      "vote2Hash": "c8aab45affe6e4c7e39bcf11e560973a8e21a572d923594896de1f12d7def343",
+      "pendingRecipient": "600000000",
+      "pendingSender": "400000000",
+      "claimFrozen": "0",
+      "clawbackHash": "185e58acc6e87b54acd170da26f1588dbd91a4a3a00499d77a8f0c6136ee526b",
+      "claimPendingHash": "b4ec522cc9eec94d69186d12b74cc386b1fdd5bf6e45264a9ce1fcaa5368e811",
+      "claimPendingPaid": "700000000",
+      "pendingRecipientAfter": "180000000",
+      "pendingSenderAfter": "120000000",
+      "finalState": 7,
+      "finalBalance": "0",
+      "senderBefore": "9439.0000000",
+      "recipientBefore": "471.0000000",
+      "senderMid": "9339.0000000",
+      "recipientMid": "471.0000000",
+      "senderAfter": "9367.0000000",
+      "recipientAfter": "513.0000000",
+      "factoryCount": 1,
+      "factoryPage": [
+        "CDCXMDDSAY2IYSDM7W7M5IUAZHJQRCTV4ZD5H2EHTYVM7E5YV242YDS6"
+      ]
+    },
+    "poolGuard": {
+      "address": "GBYSZUAGA2MG4UJCIRFOADDEKHMKGGIQUJEITEM72XB6SSXBOXNF5ZZV",
+      "trustlineHash": "e07b2443deb4ce19c223d10037e63dd874db588912ec510f772a2b9df6b04610",
+      "firstStatus": 200,
+      "firstHash": "3235000ee811c1dfcc7e06f93315d7123fea12f94d327f4f71437cba35e90610",
+      "secondStatus": 409,
+      "balance": "4.0000000",
+      "poolBalance": "249.0000000",
+      "markers": 22,
+      "backfillHash": "81016284e1de6178ed91f319ecdf07cc9a6dff25f9b4bdb3baf3a7f783cb53a5",
+      "backfilledClaimants": 21,
+      "supabaseVersion": 9,
+      "secondError": "This wallet already claimed its 4 test USDC from the pool. Use the Circle faucet for more."
+    }
   }
 }

@@ -119,22 +119,6 @@ impl ManaFactory {
         escrows
     }
 
-    /// Compatibility for waiting-deal scans. Storage is per escrow;
-    /// new clients should page with get_escrows_page.
-    pub fn get_escrows(env: Env) -> Vec<Address> {
-        let count = Self::get_escrow_count(env.clone());
-        let mut escrows = Vec::new(&env);
-        let mut start = 0;
-        while start < count {
-            let page = Self::get_escrows_page(env.clone(), start, 100);
-            for escrow in page.iter() {
-                escrows.push_back(escrow);
-            }
-            start += 100;
-        }
-        escrows
-    }
-
     pub fn get_escrow_wasm_hash(env: Env) -> BytesN<32> {
         env.storage()
             .instance()

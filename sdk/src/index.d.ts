@@ -6,7 +6,7 @@ export declare const RefundRule: Record<string, number>;
 export declare const TimeoutRule: Record<string, number>;
 export declare const EscrowState: string[];
 export declare class ManaError extends Error { code?: number; }
-export declare function plainError(error: unknown): Error;
+export declare function plainError(error: unknown, context?: string): ManaError;
 export declare function parseUnits(value: string | number, decimals?: number): bigint;
 export declare function formatUnits(value: bigint | number | string, decimals?: number): string;
 export declare function scale6to7(amount6: bigint | number | string): bigint;

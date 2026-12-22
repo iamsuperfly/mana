@@ -56,7 +56,11 @@ async function invokeAs(contractId:string,method:string,args:any[],signer:any){
  const sent=await rpc.sendTransaction(assembled);
  if(sent.status==="ERROR")throw new Error("Send failed");
  let got=await rpc.getTransaction(sent.hash);
- while(got.status==="NOT_FOUND"){await new Promise(r=>setTimeout(r,2000));got=await rpc.getTransaction(sent.hash)}
+ const pollDeadline=Date.now()+120000;
+ while(got.status==="NOT_FOUND"){
+  if(Date.now()>=pollDeadline)throw new Error("Transaction was not confirmed within 120 seconds: "+sent.hash);
+  await new Promise(r=>setTimeout(r,2000));got=await rpc.getTransaction(sent.hash);
+ }
  if(got.status!=="SUCCESS")throw new Error("Transaction failed: "+got.status);
  return {hash:sent.hash,value:got.returnValue?StellarSdk.scValToNative(got.returnValue):null};
 }
@@ -81,8 +85,17 @@ Deno.serve(async(req)=>{
    if(!acct)return json({error:"Wallet not funded with test XLM yet"},400);
    const bal=acct.balances.find((b:any)=>b.asset_code==="USDC"&&b.asset_issuer===USDC_ISSUER);
    if(!bal)return json({error:"USDC trustline missing. Add the USDC trustline first."},400);
+   const poolAcct=await server.loadAccount(POOL);
+   // Durable one claim guard on the pool account itself. The claim
+   // transaction writes a manageData marker keyed by SHA-256 of the
+   // claimant address in the same transaction as the payment, so the
+   // guard survives beyond any Horizon payment history page limit.
+   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(address));
+   const claimKey=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
+   if(poolAcct.data_attr&&poolAcct.data_attr[claimKey])return json({error:"This wallet already claimed its 4 test USDC from the pool. Use the Circle faucet for more."},409);
    if(Number(bal.balance)>=4)return json({ok:true,already:true,balance:bal.balance,amount:"0"});
-   // One claim per address, stateless: scan pool payment history.
+   // Legacy claims made before markers existed: bounded history scan
+   // as a fallback. Prior claimants are backfilled with markers.
    let page=await server.payments().forAccount(POOL).limit(200).order("desc").call();
    for(let i=0;i<5&&page;i++){
     const prior=page.records.find((r:any)=>r.type==="payment"&&r.from===POOL&&r.to===address&&r.asset_code==="USDC"&&r.asset_issuer===USDC_ISSUER&&Number(r.amount)===4);
@@ -90,11 +103,11 @@ Deno.serve(async(req)=>{
     if(!page.records.length)break;
     page=await page.next().catch(()=>null);
    }
-   const poolAcct=await server.loadAccount(POOL);
    const poolBal=poolAcct.balances.find((b:any)=>b.asset_code==="USDC"&&b.asset_issuer===USDC_ISSUER);
    if(!poolBal||Number(poolBal.balance)<4)return json({error:"USDC pool is empty. Use the Circle faucet on the home screen, select Stellar testnet, paste your sender address."},503);
    const tx=new StellarSdk.TransactionBuilder(poolAcct,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
     .addOperation(StellarSdk.Operation.payment({destination:address,asset:new StellarSdk.Asset("USDC",USDC_ISSUER),amount:"4"}))
+    .addOperation(StellarSdk.Operation.manageData({name:claimKey,value:address}))
     .addMemo(StellarSdk.Memo.text("mana-pool"))
     .setTimeout(60).build();
    tx.sign(poolKp);
@@ -161,5 +174,5 @@ Deno.serve(async(req)=>{
   tx.sign(issuer);
   const result=await server.submitTransaction(tx);
   return json({ok:true,hash:result.hash,amount:"1000"});
- }catch(e){return json({error:"Request failed. Try again."},500)}
+ }catch(e){console.error("mana-fund request failed",e);return json({error:"Request failed. Try again."},500)}
 });

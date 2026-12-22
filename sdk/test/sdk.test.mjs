@@ -25,7 +25,9 @@ test("amount scaling between CCTP 6 decimals and Stellar 7 decimals", () => {
 test("contract errors map to plain reasons", () => {
   assert.match(plainError(new Error("HostError: Error(Contract, #10)")).message, /cure window is still open/);
   assert.match(plainError(new Error("Error(Contract, #15)")).message, /referees still have time/);
-  assert.match(plainError(new Error("Error(Contract, #2)")).message, /amount must be above zero|referee/);
+  assert.match(plainError(new Error("Error(Contract, #2)"), "escrow").message, /amount must be above zero/);
+  assert.match(plainError(new Error("Error(Contract, #2)"), "arbiter").message, /not a referee/);
+  assert.match(plainError(new Error("Error(Contract, #5)"), "receptionist").message, /payload is invalid/);
 });
 
 test("release refusal states exact shortfall", () => {

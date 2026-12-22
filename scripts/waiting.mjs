@@ -145,7 +145,19 @@ console.log(`deal A 100 MANAUSD escrow ${dealA.escrow} create ${dealA.hash}`);
 console.log(`deal B 50 MANAUSD escrow ${dealB.escrow} create ${dealB.hash}`);
 
 // Discovery scan, recipient address only: factory list, terms, state.
-const escrows = await read(recipient.kp.publicKey(), w.factory, "get_escrows");
+let escrows;
+try {
+  const count = Number(await read(recipient.kp.publicKey(), w.factory, "get_escrow_count"));
+  escrows = [];
+  for (let start = 0; start < count; start += 100) {
+    escrows.push(...await read(recipient.kp.publicKey(), w.factory, "get_escrows_page", [
+      StellarSdk.nativeToScVal(start, { type: "u32" }),
+      StellarSdk.nativeToScVal(100, { type: "u32" }),
+    ]));
+  }
+} catch {
+  escrows = await read(recipient.kp.publicKey(), w.factory, "get_escrows");
+}
 const waiting = [];
 for (const escrow of escrows) {
   const terms = await read(recipient.kp.publicKey(), escrow, "get_terms");

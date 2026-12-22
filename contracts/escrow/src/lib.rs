@@ -697,13 +697,49 @@ impl ManaEscrow {
     /// paid by this call. Still frozen shares stay pending and reserved.
     pub fn claim_pending(env: Env) -> i128 {
         let t = terms(&env);
+        let pending_recipient = pending(&env, true);
+        let pending_sender = pending(&env, false);
+        let total_pending = pending_recipient + pending_sender;
+        if total_pending <= 0 {
+            return 0;
+        }
+        // Post settlement clawback can leave balance below total pending.
+        // Allocate what is actually there in the same ratio as the two
+        // pending shares. Each share is handled independently: a frozen
+        // share is left exactly as recorded, with no event, and never
+        // blocks the other share. Any unpaid remainder stays pending
+        // and reserved if money later returns to the escrow.
+        let balance = token_balance(&env, &t);
+        if balance <= 0 {
+            return 0;
+        }
+        let sac = StellarAssetClient::new(&env, &t.token);
+        let escrow_authorized = sac.authorized(&env.current_contract_address());
         let mut paid_total = 0i128;
-        for recipient in [true, false] {
-            let amount = pending(&env, recipient);
-            if amount > 0 {
-                set_pending(&env, recipient, 0);
-                paid_total += pay_or_pending(&env, &t, recipient, amount);
+        let mut balance_left = balance;
+        for (recipient, amount) in [(true, pending_recipient), (false, pending_sender)] {
+            if amount <= 0 || balance_left <= 0 {
+                continue;
             }
+            let to = if recipient { &t.recipient } else { &t.sender };
+            if !escrow_authorized || !sac.authorized(to) {
+                continue;
+            }
+            let allocation = if balance >= total_pending {
+                amount
+            } else {
+                balance * amount / total_pending
+            };
+            let payable_now = core::cmp::min(amount, core::cmp::min(allocation, balance_left));
+            if payable_now <= 0 {
+                continue;
+            }
+            set_pending(&env, recipient, amount - payable_now);
+            pay(&env, &t, to, payable_now);
+            balance_left -= payable_now;
+            paid_total += payable_now;
+            env.events()
+                .publish((symbol_short!("claimed"),), (to.clone(), payable_now));
         }
         extend_ttl(&env);
         paid_total

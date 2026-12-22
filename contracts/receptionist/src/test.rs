@@ -312,3 +312,31 @@ fn owner_sweeps_direct_send() {
     assert_eq!(TokenClient::new(&s.env, &s.token).balance(&s.sender), before + 25_0000000);
     assert_eq!(TokenClient::new(&s.env, &s.token).balance(&s.receptionist), 0);
 }
+
+
+#[test]
+fn trailing_bytes_refused() {
+    let (s, named) = setup_with_strkey();
+    let (escrow_addr, escrow) = new_escrow(&s);
+    escrow.accept();
+    let mut msg = message(&s.env, 100_000000, 0, &str_of(&named), &str_of(&escrow_addr.to_string()));
+    msg.push_back(1);
+    let client = ManaReceptionistClient::new(&s.env, &s.receptionist);
+    assert!(client.try_receive(&msg, &Bytes::new(&s.env)).is_err());
+}
+
+#[test]
+fn invalid_escrow_strkey_refused_cleanly() {
+    let (s, named) = setup_with_strkey();
+    let (escrow_addr, escrow) = new_escrow(&s);
+    escrow.accept();
+    let mut bad = str_of(&escrow_addr.to_string());
+    bad.replace_range(55..56, if bad.ends_with('A') { "B" } else { "A" });
+    let msg = message(&s.env, 100_000000, 0, &str_of(&named), &bad);
+    let client = ManaReceptionistClient::new(&s.env, &s.receptionist);
+    assert!(client.try_receive(&msg, &Bytes::new(&s.env)).is_err());
+    let mut invalid_char = str_of(&escrow_addr.to_string());
+    invalid_char.replace_range(10..11, "!");
+    let msg = message(&s.env, 100_000000, 0, &str_of(&named), &invalid_char);
+    assert!(client.try_receive(&msg, &Bytes::new(&s.env)).is_err());
+}

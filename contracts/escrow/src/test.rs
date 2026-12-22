@@ -628,3 +628,34 @@ fn frozen_recipient_split_pays_sender_and_pending_claims_later() {
     assert_eq!(escrow.get_pending_recipient(), 0);
     assert_eq!(escrow.get_balance(), 0);
 }
+
+
+#[test]
+fn claim_pending_after_post_settlement_clawback_pays_both_shares_partially() {
+    let s = setup();
+    let (addr, escrow) = funded(&s, RefundRule::Arbiter);
+    escrow.dispute(&s.sender);
+    StellarAssetClient::new(&s.env, &s.token).set_authorized(&s.recipient, &false);
+    StellarAssetClient::new(&s.env, &s.token).set_authorized(&s.sender, &false);
+    let panel = ManaArbiterClient::new(&s.env, &s.arbiter);
+    assert!(!panel.vote(&addr, &s.referees[0], &6_000));
+    assert!(panel.vote(&addr, &s.referees[1], &6_000));
+    assert_eq!(escrow.get_pending_recipient(), 60_0000000);
+    assert_eq!(escrow.get_pending_sender(), 40_0000000);
+    // Frozen claim is a no op and leaves both records untouched.
+    assert_eq!(escrow.claim_pending(), 0);
+    assert_eq!(escrow.get_pending_recipient(), 60_0000000);
+    assert_eq!(escrow.get_pending_sender(), 40_0000000);
+    // Issuer claws back 30 after settlement, leaving 70 against 100 pending.
+    StellarAssetClient::new(&s.env, &s.token).clawback(&addr, &(30_0000000));
+    StellarAssetClient::new(&s.env, &s.token).set_authorized(&s.recipient, &true);
+    StellarAssetClient::new(&s.env, &s.token).set_authorized(&s.sender, &true);
+    let sender_before = balance(&s, &s.sender);
+    assert_eq!(escrow.claim_pending(), 70_0000000);
+    assert_eq!(balance(&s, &s.recipient), 42_0000000);
+    assert_eq!(balance(&s, &s.sender), sender_before + 28_0000000);
+    assert_eq!(escrow.get_pending_recipient(), 18_0000000);
+    assert_eq!(escrow.get_pending_sender(), 12_0000000);
+    assert_eq!(escrow.get_balance(), 0);
+    assert_eq!(escrow.claim_pending(), 0);
+}

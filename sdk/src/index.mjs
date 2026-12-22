@@ -7,9 +7,9 @@ import crypto from "node:crypto";
 export const TESTNET = {
   rpcUrl: "https://soroban-testnet.stellar.org",
   networkPassphrase: StellarSdk.Networks.TESTNET,
-  factory: "CA7VWBSMOYXSNJ4SOJIQWHYKNXX3OEJ7AJ6WXHJ3V5UGL66R5T7UKEPF",
+  factory: "CA2WHSXUL3PJQGWXTUX62DXKUDHJNG4W3ZUI7SEDKU6VH3RKVQH5XWGI",
   arbiter: "CCJCJ5ESZ4SU6LRETMDC2YTGECNHE77UT3I4RCXVR5HBAX25EJGYVS4X",
-  receptionist: "CDVRNEMQX7XLK6PTXZLN7FD7PGRHFBRYJD6RDW3NAIQMQEKQ3LJQOYNG",
+  receptionist: "CBOGIAFA5RNQVSBGAE62GGLJEBVCFNM7EQHQNDQTD7OJ23YJPZLAWBAB",
   manaUsdSac: "CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR",
   usdcSac: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
   // Public testnet account used only to simulate read calls, so judges can
@@ -35,19 +35,28 @@ const ARBITER_ERRORS = {
   1: "referee panel needs three different referees", 2: "this address is not a referee",
   3: "split must be 0 to 10000", 4: "no dispute is open for this escrow",
   5: "dispute already decided", 6: "dispute already exists",
+  7: "escrow did not open this dispute", 8: "dispute window has closed",
 };
+const RECEPTIONIST_ERRORS = {
+  1: "CCTP message is too short", 2: "CCTP message is not for Stellar",
+  3: "CCTP hook data is invalid", 4: "CCTP hook does not name the Mana receptionist",
+  5: "Mana CCTP payload is invalid", 6: "no USDC arrived from CCTP",
+  7: "CCTP amount does not match the mint", 8: "only the receptionist owner can sweep",
+};
+const ERROR_TABLES = { escrow: CONTRACT_ERRORS, arbiter: ARBITER_ERRORS, receptionist: RECEPTIONIST_ERRORS, factory: {} };
 
 export class ManaError extends Error {
   constructor(message, details = {}) { super(message); this.name = "ManaError"; Object.assign(this, details); }
 }
 
-export function plainError(error) {
+export function plainError(error, context = "escrow") {
   const text = String(error?.message || error || "");
   const match = text.match(/Error\(Contract,\s*#(\d+)\)/);
   if (match) {
     const code = Number(match[1]);
-    const reason = CONTRACT_ERRORS[code] || ARBITER_ERRORS[code] || `contract refused, code ${code}`;
-    return new ManaError(reason, { code, cause: error });
+    const table = ERROR_TABLES[context] || CONTRACT_ERRORS;
+    const reason = table[code] || `${context} contract refused, code ${code}`;
+    return new ManaError(reason, { code, context, cause: error });
   }
   if (/simulation/i.test(text)) return new ManaError(`transaction would fail: ${text}`, { cause: error });
   return error instanceof Error ? error : new ManaError(text);
@@ -107,6 +116,8 @@ export class Mana {
     this.arbiter = options.arbiter || TESTNET.arbiter;
     this.receptionist = options.receptionist || TESTNET.receptionist;
     this.rpc = new StellarSdk.rpc.Server(this.rpcUrl);
+    this.pollTimeoutMs = options.pollTimeoutMs ?? 120000;
+    this.pollIntervalMs = options.pollIntervalMs ?? 2000;
     this.signers = new Map();
     for (const [address, secret] of Object.entries(options.signers || {})) this.addSigner(secret, address);
     if (options.secret) this.addSigner(options.secret);
@@ -125,6 +136,13 @@ export class Mana {
     const kp = this.signers.get(address);
     if (!kp) throw new ManaError(`no secret key loaded for signer ${address}`);
     return kp;
+  }
+
+  errorContext(contractId) {
+    if (contractId === this.arbiter) return "arbiter";
+    if (contractId === this.receptionist) return "receptionist";
+    if (contractId === this.factory) return "factory";
+    return "escrow";
   }
 
   async invoke(contractId, method, args = [], signerAddress = this.source) {
@@ -155,11 +173,16 @@ export class Mana {
       const sent = await this.rpc.sendTransaction(assembled);
       if (sent.status === "ERROR") throw new ManaError(`send failed: ${JSON.stringify(sent)}`);
       let got = await this.rpc.getTransaction(sent.hash);
-      while (got.status === "NOT_FOUND") { await new Promise((r) => setTimeout(r, 2000)); got = await this.rpc.getTransaction(sent.hash); }
+      const pollDeadline = Date.now() + this.pollTimeoutMs;
+      while (got.status === "NOT_FOUND") {
+        if (Date.now() >= pollDeadline) throw new ManaError(`transaction ${sent.hash} was not confirmed within ${Math.round(this.pollTimeoutMs / 1000)} seconds`);
+        await new Promise((r) => setTimeout(r, this.pollIntervalMs));
+        got = await this.rpc.getTransaction(sent.hash);
+      }
       if (got.status !== "SUCCESS") throw new ManaError(`transaction failed: ${got.status}`);
       const value = got.returnValue ? clean(StellarSdk.scValToNative(got.returnValue)) : null;
       return { hash: sent.hash, value };
-    } catch (e) { throw plainError(e); }
+    } catch (e) { throw plainError(e, this.errorContext(contractId)); }
   }
 
   async read(contractId, method, args = [], sourceAddress = this.source) {
@@ -172,7 +195,7 @@ export class Mana {
       const sim = await this.rpc.simulateTransaction(tx);
       if (StellarSdk.rpc.Api.isSimulationError(sim)) throw new ManaError(sim.error);
       return clean(StellarSdk.scValToNative(sim.result.retval));
-    } catch (e) { throw plainError(e); }
+    } catch (e) { throw plainError(e, this.errorContext(contractId)); }
   }
 
   async createEscrow({ sender, recipient, arbiter = this.arbiter, token, amount, cureWindowSecs = 3600, deadline, refundRule = "sender", disputeWindowSecs = 3600, timeoutRule = "split", salt }) {
@@ -195,11 +218,12 @@ export class Mana {
   async waitingFor(address, factory = this.factory) {
     const escrows = await this.escrows(factory);
     const out = [];
-    for (const escrow of escrows) {
-      const terms = await this.terms(escrow);
-      if (terms.recipient !== address) continue;
-      const state = await this.state(escrow);
-      if (state.name === "Proposed") out.push({ escrow, terms, state });
+    for (let i = 0; i < escrows.length; i += 8) {
+      const batch = await Promise.all(escrows.slice(i, i + 8).map(async (escrow) => {
+        const [terms, state] = await Promise.all([this.terms(escrow), this.state(escrow)]);
+        return terms.recipient === address && state.name === "Proposed" ? { escrow, terms, state } : null;
+      }));
+      out.push(...batch.filter(Boolean));
     }
     return out;
   }
@@ -239,7 +263,10 @@ export class Mana {
         out.push(...await this.read(factory, "get_escrows_page", [u32(start), u32(100)]));
       }
       return out;
-    } catch {
+    } catch (e) {
+      // Compatibility only for older factories without paged reads.
+      // New factory has no unbounded get_escrows method.
+      if (factory === this.factory) throw e;
       return this.read(factory, "get_escrows");
     }
   }

@@ -201,7 +201,74 @@ node examples/live-proof.mjs
 
 ## Judge proof
 
-Every flow below ran live on Stellar testnet on 21 Dec 2026. Full record in [TESTNET.md](TESTNET.md).
+Current contracts ran live money flows on Stellar testnet on 22 Dec 2026: factory v9, arbiter v3, receptionist v4 check. Fresh sender and recipient started 1,000 MANAUSD and 4 test USDC each, ended sender 500 MANAUSD and 4 USDC, recipient 1,470 MANAUSD and 4 USDC. Full hashes and balances in [TESTNET.md](TESTNET.md).
+
+### Current normal release
+
+Deposit 100, release paid full 100, escrow 0.
+
+Key hash, Release:
+[`d6659de907ee96900d8e22c2df301aaef9bfa18fbf67d0ee9dd3610862636c6b`](https://stellar.expert/explorer/testnet/tx/d6659de907ee96900d8e22c2df301aaef9bfa18fbf67d0ee9dd3610862636c6b)
+
+### Current clawback cure
+
+Deposit 100, issuer clawed back 30, release refused shortfall 30 paid 0, cure 30, release paid full 100.
+
+Key hash, Clawback:
+[`80638d29acd6e3eaefbcc4dbfffc60e7f1c81eae0b86f85cd9ab3f9695aafe17`](https://stellar.expert/explorer/testnet/tx/80638d29acd6e3eaefbcc4dbfffc60e7f1c81eae0b86f85cd9ab3f9695aafe17)
+
+Key hash, Release refused:
+[`1068ccfa3d4389ee2260a26dc4e7141adf6c0aa0dea26876c627c26ca4226166`](https://stellar.expert/explorer/testnet/tx/1068ccfa3d4389ee2260a26dc4e7141adf6c0aa0dea26876c627c26ca4226166)
+
+Key hash, Release:
+[`0b38dcaec2f7260b23ded5bb669a3191f29f4ead5ba2bf70129f579c520fe8e5`](https://stellar.expert/explorer/testnet/tx/0b38dcaec2f7260b23ded5bb669a3191f29f4ead5ba2bf70129f579c520fe8e5)
+
+### Current dispute split
+
+Deposit 100, dispute, two matching referee votes 60/40, recipient 60 sender 40.
+
+Key hash, Deciding vote:
+[`cbdbb2254908ecf7e599a612f3ad9183643b223517dc00939b73eeb57145186b`](https://stellar.expert/explorer/testnet/tx/cbdbb2254908ecf7e599a612f3ad9183643b223517dc00939b73eeb57145186b)
+
+### Current referee silence
+
+Deposit 100, dispute, zero votes, 60 second window passed, timeout split 50 and 50.
+
+Key hash, Timeout:
+[`45d2b410b0dd5c17cc069df699c31a9645127b54fb797292a0c9f58fadb569c9`](https://stellar.expert/explorer/testnet/tx/45d2b410b0dd5c17cc069df699c31a9645127b54fb797292a0c9f58fadb569c9)
+
+### Current sweep
+
+Extra 25 MANAUSD and wrong asset 1 USDC sent to escrow, third party swept both back to sender only, locked 100 released.
+
+Key hash, Sweep:
+[`251c19ac920c35d2c41455c733cb1858bbcce627c6faeb74787a1f57489eb3eb`](https://stellar.expert/explorer/testnet/tx/251c19ac920c35d2c41455c733cb1858bbcce627c6faeb74787a1f57489eb3eb)
+
+Key hash, Sweep wrong asset:
+[`1c6c0d06a324b1a9301ec3f7b4a6abe4168d0b0149f7cd382ce5c5e75d7fffa5`](https://stellar.expert/explorer/testnet/tx/1c6c0d06a324b1a9301ec3f7b4a6abe4168d0b0149f7cd382ce5c5e75d7fffa5)
+
+### Current waiting deals
+
+Factory scan by recipient address found 2 waiting deals, recipient accepted one and rejected the other, deposit on rejected deal blocked.
+
+Key hash, Accept:
+[`8f459a559f28220f5a50130362b61cfb8ce8fde8885a550cf7eccea464642d1f`](https://stellar.expert/explorer/testnet/tx/8f459a559f28220f5a50130362b61cfb8ce8fde8885a550cf7eccea464642d1f)
+
+Key hash, Reject:
+[`c475809ba3a313244d2239584aac8531aaa1dc4552775996cd57cfa5a9b88e04`](https://stellar.expert/explorer/testnet/tx/c475809ba3a313244d2239584aac8531aaa1dc4552775996cd57cfa5a9b88e04)
+
+### Current frozen pending claim
+
+Recipient frozen during 60/40 split, sender paid 40, recipient 60 pending, sweep and frozen claim paid 0, unfreeze then claim pending paid 60.
+
+Key hash, Claim pending:
+[`864daf612ebe59f2ccf20120b57dd526c9d90db3df6bb0e985c5c134e6df639a`](https://stellar.expert/explorer/testnet/tx/864daf612ebe59f2ccf20120b57dd526c9d90db3df6bb0e985c5c134e6df639a)
+
+### Current CCTP check
+
+Base Sepolia sender held ETH gas but 0 test USDC on 22 Dec 2026, so no fresh burn was sent into receptionist v4. Earlier CCTP end to end proof below remains the CCTP money proof until faucet refill.
+
+Earlier flows below ran live on Stellar testnet on 21 Dec 2026. Full record in [TESTNET.md](TESTNET.md).
 
 ### Clawback cure
 

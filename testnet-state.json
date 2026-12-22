@@ -802,5 +802,433 @@
       "senderAfter": "9167.0000000",
       "recipientAfter": "613.0000001"
     }
+  },
+  "currentProof": {
+    "contracts": {
+      "factory": "CBCOBOIH32P36NCFLUQFC2DMBDQ7L7S4K4PWRRB32VT7JPWAIKJNACYP",
+      "arbiter": "CBHSYXVNLTMHYFRKG4Z3E2D7PDL4E5VOTMYZGFTTA2RF6SIJPWFEUFCV",
+      "receptionist": "CCGDWBXCOPLR5TEVSQWIDBINCNHX4QUS2ISOUHBPB2LWQLXUY5IKPLAG"
+    },
+    "steps": {
+      "senderSetup": {
+        "address": "GAFD4HS3FZQNEPKFKGADJDHSQM536KBJADWXCW5LPOY3LDA3MQQNCKPE",
+        "trustlineHash": "27b1300a5eae41a7f77628824c492dde8b2d15ca2f25b6b63af5479bdacfdb20",
+        "fundingHash": "3241172e5947b852232d1dfd28abff88473f4abda53f671e64073690da05a2da",
+        "poolClaimHash": "dcd04fd118519f359c268914170036b2cfcad35d96b46da62cd76515dee09d61"
+      },
+      "recipientSetup": {
+        "address": "GDKUD5BI22AXG2Z34JESWVYMGTCAZHEFDUZ2CDJ2QSOT7VG4547N7VD5",
+        "trustlineHash": "2e18ee75c20b2f81a103ba9b7892adc83313a323b3851f338e5174112729629f",
+        "fundingHash": "cb14ce44ead1a04f4969a2cfde1e0b233889087c5d044864033338393c392914",
+        "poolClaimHash": "39f4701e88f5da9f5824e0f30b84f8bbccfa6787d2183869cfd3ea4b81101203"
+      },
+      "normalCreate": {
+        "hash": "e6644b29474fe5f4be618c3aa43488c9c7efb075d93aec2235e42670be0a9d17",
+        "value": "CB2Q7QIN4F7W2AAOH2D7M2BZPVL527UGPTLJLRLPHDP76XBUT7DP3F3X"
+      },
+      "normalAccept": {
+        "hash": "5aa9242affe9074ae894f8d5c2136c2ef447c81c5c7eac8b21b2e09122fe655e",
+        "value": null
+      },
+      "normalDeposit": {
+        "hash": "537b6987bc8f1c567ce5af7620176f7eee73cdf0c97430d6c56b9d49817800f9",
+        "value": null
+      },
+      "normalRelease": {
+        "hash": "d6659de907ee96900d8e22c2df301aaef9bfa18fbf67d0ee9dd3610862636c6b",
+        "value": {
+          "code": 0,
+          "paid": "1000000000",
+          "shortfall": "0"
+        }
+      },
+      "clawbackCreate": {
+        "hash": "8b6975b2718d80a508c53f8be0c71ecc84f5487b7c037de48334e62348da87d4",
+        "value": "CCNZ2SQKZ5CP3ZG66R7MYVY27FWNW4P6E7ETGYTPTWQ43ZYEOIG3VDQK"
+      },
+      "clawbackAccept": {
+        "hash": "86231cee5a721025e5213b82d6816e7645dfd5b8d87ac7046c20da7780d514c9",
+        "value": null
+      },
+      "clawbackDeposit": {
+        "hash": "7bb7fc7ad91f299f041e1f451943b4a108cf9698ec4f77d554e0f45df544d9b1",
+        "value": null
+      },
+      "clawbackIssuer30": {
+        "hash": "80638d29acd6e3eaefbcc4dbfffc60e7f1c81eae0b86f85cd9ab3f9695aafe17",
+        "value": null
+      },
+      "clawbackReleaseRefused": {
+        "hash": "1068ccfa3d4389ee2260a26dc4e7141adf6c0aa0dea26876c627c26ca4226166",
+        "value": {
+          "code": 1,
+          "paid": "0",
+          "shortfall": "300000000"
+        }
+      },
+      "clawbackCure30": {
+        "hash": "27ca9f2d43f0d4138f2eee047553159fcacd5395fd7372631ed4e46c4717a54c",
+        "value": "0"
+      },
+      "clawbackRelease": {
+        "hash": "0b38dcaec2f7260b23ded5bb669a3191f29f4ead5ba2bf70129f579c520fe8e5",
+        "value": {
+          "code": 0,
+          "paid": "1000000000",
+          "shortfall": "0"
+        }
+      },
+      "disputeCreate": {
+        "hash": "db9637158aac49ff1d29499810d8142b8b3bd6cfbed28a0f7fffce9c012b39ee",
+        "value": "CA4LKXIDW32MWYC2SJBTW7F3UK2FZ6RE33NDUV76ZDKG6IJ6DSS77B2E"
+      },
+      "disputeAccept": {
+        "hash": "b165b29a93e3df7a759074c47b08ba693d68c3c55ca140e176205325f66ac647",
+        "value": null
+      },
+      "disputeDeposit": {
+        "hash": "9a7056c3e262e49bcf354f0de2f913c69baa39b3e1992bb82d23df0632aeba2c",
+        "value": null
+      },
+      "disputeOpen": {
+        "hash": "14b475cdc857caa3312abce612d2a6481f949c954f7cdf0ff9834f9384b48414",
+        "value": 0
+      },
+      "disputeVote1": {
+        "hash": "8057946875b3168f01afca76a5169dc3470e2a926a73824ad5de67447ef21309",
+        "value": false
+      },
+      "disputeVote2": {
+        "hash": "cbdbb2254908ecf7e599a612f3ad9183643b223517dc00939b73eeb57145186b",
+        "value": true
+      },
+      "timeoutCreate": {
+        "hash": "8dbb3c6a731ecaa59f7b28e0b4ebf91a27723cdbd0017e24aaf3dc81188c29dc",
+        "value": "CAE5USKXQZUIRQ3VBRFXW6QEZ3WESWRKT4LCJ5HU55LHW75XIVRWWVCF"
+      },
+      "timeoutAccept": {
+        "hash": "391d2fe0d0eab68b6fefe4821156a5332a891259e83e2b7ccf1e72a50c773ee6",
+        "value": null
+      },
+      "timeoutDeposit": {
+        "hash": "22b1d64cd5adaf7fc2dfcaa3b41efd37c0a375b746e1a7f2d4662f822caa4246",
+        "value": null
+      },
+      "timeoutDispute": {
+        "hash": "1dca7dc9cb769c61937f2cc8099da3772b21f27d8c1f8b82193cec5da5a7d5b9",
+        "value": 0
+      },
+      "timeoutExpire": {
+        "hash": "45d2b410b0dd5c17cc069df699c31a9645127b54fb797292a0c9f58fadb569c9",
+        "value": "500000000"
+      },
+      "sweepCreate": {
+        "hash": "bf7a03a4e537f9eb4e9a9652c1f75571279942ac50310635766f511b90dd33be",
+        "value": "CC2K5JR33TQMVFGV45DRAM4QMSIBRHIILSDS2U3VSQ6ZTJJMOXH377ZS"
+      },
+      "sweepAccept": {
+        "hash": "890987fa267fd0814f5a07e80d695a6354d87be2ea68a5599da3dae324fa927d",
+        "value": null
+      },
+      "sweepDeposit": {
+        "hash": "51844ee357ddf793e6d2709623b133259e008168dda43dff1737c76c0f90837a",
+        "value": null
+      },
+      "sweepExtra25": {
+        "hash": "fab3490d5fcfdfc1b6f28f2e130ce198cf58e384eeb1f6657103c3fa701fa86b",
+        "value": null
+      },
+      "sweepWrongUsdc1": {
+        "hash": "b723c8297340ff02b8b417e1dd2b68f7096a0d5a940d01c6fb5a9eca328dec9a",
+        "value": null
+      },
+      "sweepSurplus": {
+        "hash": "251c19ac920c35d2c41455c733cb1858bbcce627c6faeb74787a1f57489eb3eb",
+        "value": "250000000"
+      },
+      "sweepOtherUsdc": {
+        "hash": "1c6c0d06a324b1a9301ec3f7b4a6abe4168d0b0149f7cd382ce5c5e75d7fffa5",
+        "value": "10000000"
+      },
+      "sweepRelease": {
+        "hash": "ef868441eeb3adf9cd6103006ac1cc377e7affab2e72af4dcb2edc2b32710fe7",
+        "value": {
+          "code": 0,
+          "paid": "1000000000",
+          "shortfall": "0"
+        }
+      },
+      "waitingAcceptCreate": {
+        "hash": "c2f42021e0be9ece8bf5e15ea5dc6c9a1a499e926724385b00cb2d9364dedcbe",
+        "value": "CCOVCIZFZ44MAJVUWBUFE5AJNGCGQ3KVZUK6YRSHQWEVU2HFL3Q2PPCS"
+      },
+      "waitingRejectCreate": {
+        "hash": "1a8054e59572c6d06f5f8b8f518dcdf3245d2eca9286a1f01694be254b22969c",
+        "value": "CAT2TVD4WXL3OU6BNSKMMJVDIOLRMILHSQQU4KJYNQAHTNILLBCV6NZF"
+      },
+      "waitingAcceptDeal": {
+        "hash": "8f459a559f28220f5a50130362b61cfb8ce8fde8885a550cf7eccea464642d1f",
+        "value": null
+      },
+      "waitingRejectDeal": {
+        "hash": "c475809ba3a313244d2239584aac8531aaa1dc4552775996cd57cfa5a9b88e04",
+        "value": null
+      },
+      "frozenCreate": {
+        "hash": "07934157da28a4520a253516cff9e9d1e1659a6283692b36a430f31641435a88",
+        "value": "CD47TA3ZKTVHF3HQ3UMBTOVIVOIDUOALCCLL2UOBG4MX7KC5NTKMBMOU"
+      },
+      "frozenAccept": {
+        "hash": "53ef5b3aa1dabc346b07d2b8b0a09c35cdd06b9a333432ff5efb98f34d986e60",
+        "value": null
+      },
+      "frozenDeposit": {
+        "hash": "62f375d9f83ca241a068a4d3bfe1ea11103bb09c27269ff4ea21e003d1aa2c57",
+        "value": null
+      },
+      "frozenDispute": {
+        "hash": "6b69e267b10ed9f9fdd9bd12850c35282b5bdb9aaa106276ad7c7cc9b7884207",
+        "value": 0
+      },
+      "frozenRecipient": {
+        "hash": "e1aea17883ebdbb4230f0b95744e3df4acd8dfab841d633ae2d59640df0bc1ca",
+        "value": null
+      },
+      "frozenVote1": {
+        "hash": "ce52eae93d51910b3ea14a72e792ff3f911fe04b86a457231d620012944982b4",
+        "value": false
+      },
+      "frozenVote2": {
+        "hash": "510c99c256404036773372fa3c08345055bb584d0546510bbe0dd0fccd01022d",
+        "value": true
+      },
+      "frozenSweepPending": {
+        "hash": "42317d780afd065ba07fd7c792b8a3486269ad05d6d62fcbe0f4c4fb0aff861b",
+        "value": "0"
+      },
+      "frozenClaimWhileFrozen": {
+        "hash": "03033b735573c4c9c0ada41ae77a181baaba85971394e6428c11c621524b412e",
+        "value": "0"
+      },
+      "frozenUnfreezeRecipient": {
+        "hash": "44b08cec8cbfee1f7be15378a411188f497b8875c16c912b326155467b09a652",
+        "value": null
+      },
+      "frozenClaimPending": {
+        "hash": "864daf612ebe59f2ccf20120b57dd526c9d90db3df6bb0e985c5c134e6df639a",
+        "value": "600000000"
+      }
+    },
+    "flows": {
+      "normalRelease": {
+        "escrow": "CB2Q7QIN4F7W2AAOH2D7M2BZPVL527UGPTLJLRLPHDP76XBUT7DP3F3X",
+        "amount": "100",
+        "releaseHash": "d6659de907ee96900d8e22c2df301aaef9bfa18fbf67d0ee9dd3610862636c6b",
+        "releaseOutcome": {
+          "code": 0,
+          "paid": "1000000000",
+          "shortfall": "0"
+        },
+        "state": 5,
+        "escrowBalance": "0",
+        "balancesBefore": {
+          "senderMana": "1000.0000000",
+          "recipientMana": "1000.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        },
+        "balancesAfter": {
+          "senderMana": "900.0000000",
+          "recipientMana": "1100.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        }
+      },
+      "clawbackCure": {
+        "escrow": "CCNZ2SQKZ5CP3ZG66R7MYVY27FWNW4P6E7ETGYTPTWQ43ZYEOIG3VDQK",
+        "amount": "100",
+        "clawbackHash": "80638d29acd6e3eaefbcc4dbfffc60e7f1c81eae0b86f85cd9ab3f9695aafe17",
+        "refusedHash": "1068ccfa3d4389ee2260a26dc4e7141adf6c0aa0dea26876c627c26ca4226166",
+        "refusedOutcome": {
+          "code": 1,
+          "paid": "0",
+          "shortfall": "300000000"
+        },
+        "cureHash": "27ca9f2d43f0d4138f2eee047553159fcacd5395fd7372631ed4e46c4717a54c",
+        "releaseHash": "0b38dcaec2f7260b23ded5bb669a3191f29f4ead5ba2bf70129f579c520fe8e5",
+        "releaseOutcome": {
+          "code": 0,
+          "paid": "1000000000",
+          "shortfall": "0"
+        },
+        "state": 5,
+        "escrowBalance": "0",
+        "balancesBefore": {
+          "senderMana": "900.0000000",
+          "recipientMana": "1100.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        },
+        "balancesAfter": {
+          "senderMana": "770.0000000",
+          "recipientMana": "1200.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        }
+      },
+      "disputeSplit": {
+        "escrow": "CA4LKXIDW32MWYC2SJBTW7F3UK2FZ6RE33NDUV76ZDKG6IJ6DSS77B2E",
+        "amount": "100",
+        "disputeHash": "14b475cdc857caa3312abce612d2a6481f949c954f7cdf0ff9834f9384b48414",
+        "vote1Hash": "8057946875b3168f01afca76a5169dc3470e2a926a73824ad5de67447ef21309",
+        "vote2Hash": "cbdbb2254908ecf7e599a612f3ad9183643b223517dc00939b73eeb57145186b",
+        "state": 7,
+        "escrowBalance": "0",
+        "balancesBefore": {
+          "senderMana": "770.0000000",
+          "recipientMana": "1200.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        },
+        "balancesAfter": {
+          "senderMana": "710.0000000",
+          "recipientMana": "1260.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        }
+      },
+      "timeoutSilence": {
+        "escrow": "CAE5USKXQZUIRQ3VBRFXW6QEZ3WESWRKT4LCJ5HU55LHW75XIVRWWVCF",
+        "amount": "100",
+        "disputeHash": "1dca7dc9cb769c61937f2cc8099da3772b21f27d8c1f8b82193cec5da5a7d5b9",
+        "expireHash": "45d2b410b0dd5c17cc069df699c31a9645127b54fb797292a0c9f58fadb569c9",
+        "expirePaid": "500000000",
+        "state": 7,
+        "escrowBalance": "0",
+        "balancesBefore": {
+          "senderMana": "710.0000000",
+          "recipientMana": "1260.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        },
+        "balancesAfter": {
+          "senderMana": "660.0000000",
+          "recipientMana": "1310.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        }
+      },
+      "sweep": {
+        "escrow": "CC2K5JR33TQMVFGV45DRAM4QMSIBRHIILSDS2U3VSQ6ZTJJMOXH377ZS",
+        "amount": "100",
+        "extraHash": "fab3490d5fcfdfc1b6f28f2e130ce198cf58e384eeb1f6657103c3fa701fa86b",
+        "wrongAssetHash": "b723c8297340ff02b8b417e1dd2b68f7096a0d5a940d01c6fb5a9eca328dec9a",
+        "surplusBefore": "250000000",
+        "sweepHash": "251c19ac920c35d2c41455c733cb1858bbcce627c6faeb74787a1f57489eb3eb",
+        "swept": "250000000",
+        "sweepOtherHash": "1c6c0d06a324b1a9301ec3f7b4a6abe4168d0b0149f7cd382ce5c5e75d7fffa5",
+        "sweptOther": "10000000",
+        "releaseHash": "ef868441eeb3adf9cd6103006ac1cc377e7affab2e72af4dcb2edc2b32710fe7",
+        "state": 5,
+        "escrowBalance": "0",
+        "balancesBefore": {
+          "senderMana": "660.0000000",
+          "recipientMana": "1310.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        },
+        "balancesAfter": {
+          "senderMana": "560.0000000",
+          "recipientMana": "1410.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        }
+      },
+      "waiting": {
+        "acceptEscrow": "CCOVCIZFZ44MAJVUWBUFE5AJNGCGQ3KVZUK6YRSHQWEVU2HFL3Q2PPCS",
+        "rejectEscrow": "CAT2TVD4WXL3OU6BNSKMMJVDIOLRMILHSQQU4KJYNQAHTNILLBCV6NZF",
+        "factoryCount": 8,
+        "scanWaitingFound": 2,
+        "scanFoundAccept": true,
+        "scanFoundReject": true,
+        "acceptHash": "8f459a559f28220f5a50130362b61cfb8ce8fde8885a550cf7eccea464642d1f",
+        "rejectHash": "c475809ba3a313244d2239584aac8531aaa1dc4552775996cd57cfa5a9b88e04",
+        "acceptState": 1,
+        "rejectState": 8,
+        "depositOnRejectedBlocked": true,
+        "balancesBefore": {
+          "senderMana": "560.0000000",
+          "recipientMana": "1410.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        },
+        "balancesAfter": {
+          "senderMana": "560.0000000",
+          "recipientMana": "1410.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        }
+      },
+      "frozenPending": {
+        "escrow": "CD47TA3ZKTVHF3HQ3UMBTOVIVOIDUOALCCLL2UOBG4MX7KC5NTKMBMOU",
+        "amount": "100",
+        "disputeHash": "6b69e267b10ed9f9fdd9bd12850c35282b5bdb9aaa106276ad7c7cc9b7884207",
+        "vote1Hash": "ce52eae93d51910b3ea14a72e792ff3f911fe04b86a457231d620012944982b4",
+        "vote2Hash": "510c99c256404036773372fa3c08345055bb584d0546510bbe0dd0fccd01022d",
+        "pendingRecipient": "600000000",
+        "sweepWhilePending": "0",
+        "claimWhileFrozen": "0",
+        "claimHash": "864daf612ebe59f2ccf20120b57dd526c9d90db3df6bb0e985c5c134e6df639a",
+        "claimPaid": "600000000",
+        "pendingAfter": "0",
+        "state": 7,
+        "escrowBalance": "0",
+        "balancesBefore": {
+          "senderMana": "560.0000000",
+          "recipientMana": "1410.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        },
+        "balancesAfter": {
+          "senderMana": "500.0000000",
+          "recipientMana": "1470.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        }
+      },
+      "cctp": {
+        "skipped": "Base Sepolia wallet lacks ETH gas or 1 USDC",
+        "baseAddress": "0xe855a83c942BbC8349F5BdBbF670dD2BF9a3d3d1",
+        "baseEthWei": "11997994228602014",
+        "baseUsdc6": "0",
+        "balancesBefore": {
+          "senderMana": "500.0000000",
+          "recipientMana": "1470.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        },
+        "balancesAfter": {
+          "senderMana": "500.0000000",
+          "recipientMana": "1470.0000000",
+          "senderUsdc": "4.0000000",
+          "recipientUsdc": "4.0000000"
+        }
+      }
+    },
+    "sender": "GAFD4HS3FZQNEPKFKGADJDHSQM536KBJADWXCW5LPOY3LDA3MQQNCKPE",
+    "recipient": "GDKUD5BI22AXG2Z34JESWVYMGTCAZHEFDUZ2CDJ2QSOT7VG4547N7VD5",
+    "balancesBefore": {
+      "senderMana": "1000.0000000",
+      "recipientMana": "1000.0000000",
+      "senderUsdc": "4.0000000",
+      "recipientUsdc": "4.0000000"
+    },
+    "balancesAfter": {
+      "senderMana": "500.0000000",
+      "recipientMana": "1470.0000000",
+      "senderUsdc": "4.0000000",
+      "recipientUsdc": "4.0000000"
+    },
+    "completedAt": "2026-12-22T02:05:57.715Z"
   }
 }

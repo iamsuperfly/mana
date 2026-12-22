@@ -10,7 +10,7 @@
 
 Built for **Stellar Hacks: Full Orbit**
 
-### [Live app](https://mana-escrow.vercel.app) · [GitHub](https://github.com/iamsuperfly/mana) · [Testnet proof](TESTNET.md) · [SDK](sdk/README.md) · [Contracts](contracts)
+### [Live app](https://mana-escrow.vercel.app) · [Demo video](https://youtu.be/cUAiL6hg67I) · [GitHub](https://github.com/iamsuperfly/mana) · [Testnet proof](TESTNET.md) · [SDK](sdk/README.md) · [Contracts](contracts)
 
 ---
 
@@ -51,7 +51,9 @@ The clawback and cure path applies to clawback enabled assets. MANAUSD is our te
 
 ## Judge path
 
-Open the live app: https://mana-escrow.vercel.app
+Watch the demo first: https://youtu.be/cUAiL6hg67I
+
+Then open the live app: https://mana-escrow.vercel.app
 
 1. Create test wallet. The wallet is funded with 1,000 MANAUSD and 4 test USDC while the pool lasts. No wallet connect and no account.
 2. Open New escrow. Create recipient wallet, or paste a recipient address. Pick MANAUSD for the clawback demo or USDC for a normal escrow, set the amount, cure window, dispute window, and timeout rule, then create the escrow.

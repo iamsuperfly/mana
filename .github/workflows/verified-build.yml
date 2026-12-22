@@ -25,38 +25,88 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  escrow:
-    uses: stellar-expert/soroban-build-workflow/.github/workflows/release.yml@main
-    with:
-      package: mana-escrow
-      release_name: ${{ inputs.release_name || format('verified-{0}', github.run_number) }}
-      release_description: "Verified build of mana-escrow from ${{ github.repository }} at ${{ github.sha }}."
-    secrets:
-      release_token: ${{ secrets.GITHUB_TOKEN }}
+  build:
+    name: Build ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: mana-escrow
+            wasm: mana_escrow.wasm
+          - package: mana-arbiter
+            wasm: mana_arbiter.wasm
+          - package: mana-factory
+            wasm: mana_factory.wasm
+          - package: mana-receptionist
+            wasm: mana_receptionist.wasm
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
 
-  arbiter:
-    uses: stellar-expert/soroban-build-workflow/.github/workflows/release.yml@main
-    with:
-      package: mana-arbiter
-      release_name: ${{ inputs.release_name || format('verified-{0}', github.run_number) }}
-      release_description: "Verified build of mana-arbiter from ${{ github.repository }} at ${{ github.sha }}."
-    secrets:
-      release_token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Add Wasm target
+        run: rustup target add wasm32v1-none
 
-  factory:
-    uses: stellar-expert/soroban-build-workflow/.github/workflows/release.yml@main
-    with:
-      package: mana-factory
-      release_name: ${{ inputs.release_name || format('verified-{0}', github.run_number) }}
-      release_description: "Verified build of mana-factory from ${{ github.repository }} at ${{ github.sha }}."
-    secrets:
-      release_token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Stellar CLI
+        uses: stellar/stellar-cli@v30.1.0
+        with:
+          version: "30.1.0"
 
-  receptionist:
-    uses: stellar-expert/soroban-build-workflow/.github/workflows/release.yml@main
-    with:
-      package: mana-receptionist
-      release_name: ${{ inputs.release_name || format('verified-{0}', github.run_number) }}
-      release_description: "Verified build of mana-receptionist from ${{ github.repository }} at ${{ github.sha }}."
-    secrets:
-      release_token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build contract with source repository metadata
+        run: |
+          mkdir -p dist
+          stellar contract build \
+            --locked \
+            --package "${{ matrix.package }}" \
+            --meta "source_repo=github:${{ github.repository }}" \
+            --out-dir dist
+          test -f "dist/${{ matrix.wasm }}"
+          stellar contract info meta --wasm "dist/${{ matrix.wasm }}"
+          sha256sum "dist/${{ matrix.wasm }}"
+
+      - name: Attest contract Wasm
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/${{ matrix.wasm }}
+          subject-name: ${{ matrix.wasm }}
+
+      - name: Publish contract release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_INPUT: ${{ inputs.release_name }}
+        run: |
+          if [ -n "$RELEASE_INPUT" ]; then
+            BASE="$RELEASE_INPUT"
+          else
+            BASE="verified-${GITHUB_SHA::12}"
+          fi
+          TAG="${BASE}-${{ matrix.package }}-cli30.1.0"
+          gh release create "$TAG" "dist/${{ matrix.wasm }}" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --notes "SEP-55 verified build of ${{ matrix.package }} from ${{ github.repository }} at ${{ github.sha }}. Deploy this exact Wasm file."
+
+      - name: Register build with StellarExpert validation
+        env:
+          PACKAGE_NAME: ${{ matrix.package }}
+          WASM_FILE: dist/${{ matrix.wasm }}
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+          COMMIT_HASH: ${{ github.sha }}
+          JOB_ID: ${{ github.job }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          CONTRACT_HASH=$(sha256sum "$WASM_FILE" | cut -d ' ' -f 1)
+          JSON_OBJECT=$(CONTRACT_HASH="$CONTRACT_HASH" node -e "console.log(JSON.stringify({
+            repository: process.env.REPOSITORY,
+            commitHash: process.env.COMMIT_HASH,
+            jobId: process.env.JOB_ID,
+            runId: process.env.RUN_ID,
+            contractHash: process.env.CONTRACT_HASH,
+            packageName: process.env.PACKAGE_NAME
+          }))")
+          echo "Validation payload: $JSON_OBJECT"
+          curl --fail-with-body -X POST \
+            "https://api.stellar.expert/explorer/testnet/contract-validation/match" \
+            -H "Content-Type: application/json" \
+            -d "$JSON_OBJECT" \
+            --max-time 15

@@ -715,21 +715,48 @@ impl ManaEscrow {
         }
         let sac = StellarAssetClient::new(&env, &t.token);
         let escrow_authorized = sac.authorized(&env.current_contract_address());
+        let recipient_payable = escrow_authorized && sac.authorized(&t.recipient);
+        let sender_payable = escrow_authorized && sac.authorized(&t.sender);
+        // Floor allocations can leave one stroop unallocated when the
+        // balance is below total pending. Give that stroop to the payable
+        // share with the largest fractional remainder, recipient on a tie,
+        // so a tiny balance does not sit in escrow forever. A frozen share
+        // keeps its floor allocation reserved and untouched.
+        let mut allocations = [pending_recipient, pending_sender];
+        if balance < total_pending {
+            allocations = [
+                balance * pending_recipient / total_pending,
+                balance * pending_sender / total_pending,
+            ];
+            let dust = balance - allocations[0] - allocations[1];
+            if dust > 0 {
+                let recipient_remainder = balance * pending_recipient % total_pending;
+                let sender_remainder = balance * pending_sender % total_pending;
+                let dust_to_recipient = if recipient_payable && sender_payable {
+                    recipient_remainder >= sender_remainder
+                } else {
+                    recipient_payable
+                };
+                if dust_to_recipient && recipient_payable {
+                    allocations[0] += dust;
+                } else if sender_payable {
+                    allocations[1] += dust;
+                }
+            }
+        }
         let mut paid_total = 0i128;
         let mut balance_left = balance;
-        for (recipient, amount) in [(true, pending_recipient), (false, pending_sender)] {
+        for (index, (recipient, amount)) in
+            [(true, pending_recipient), (false, pending_sender)].into_iter().enumerate()
+        {
             if amount <= 0 || balance_left <= 0 {
                 continue;
             }
             let to = if recipient { &t.recipient } else { &t.sender };
-            if !escrow_authorized || !sac.authorized(to) {
+            if (recipient && !recipient_payable) || (!recipient && !sender_payable) {
                 continue;
             }
-            let allocation = if balance >= total_pending {
-                amount
-            } else {
-                balance * amount / total_pending
-            };
+            let allocation = allocations[index];
             let payable_now = core::cmp::min(amount, core::cmp::min(allocation, balance_left));
             if payable_now <= 0 {
                 continue;

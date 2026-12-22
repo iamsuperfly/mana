@@ -87,7 +87,7 @@ One contract per deal is the isolation guarantee. A clawback against one escrow 
 **Escrow**, [contracts/escrow/src/lib.rs](contracts/escrow/src/lib.rs)
 One instance per deal. States: Proposed, Accepted, Funded, Cure, Disputed, Released, Refunded, Settled, Cancelled.
 Contract address, example deal escrow, one escrow contract per deal created through the factory:
-`CDCXMDDSAY2IYSDM7W7M5IUAZHJQRCTV4ZD5H2EHTYVM7E5YV242YDS6`
+`CADJMT4AWTWBLZHRGU765WEYYJTX5PCPDK5XFP4R7KTLWA5XRTCSSCU7`
 
 **Arbiter**, [contracts/arbiter/src/lib.rs](contracts/arbiter/src/lib.rs)
 Three referee panel, two matching votes execute on the escrow. Holds no money. Each dispute has its own persistent entry.
@@ -97,7 +97,7 @@ Contract address, Stellar testnet:
 **Factory**, [contracts/factory/src/lib.rs](contracts/factory/src/lib.rs)
 Deploys a fresh escrow per deal and records each escrow in its own persistent entry, with paged reads for waiting deal scans. Old factories remain in the page scan for existing deals.
 Contract address, Stellar testnet:
-`CA2WHSXUL3PJQGWXTUX62DXKUDHJNG4W3ZUI7SEDKU6VH3RKVQH5XWGI`
+`CBBDSLS5GIBDR6BFUMJ2UOZ73WDVNU6NYLLKVY3GNA425KUUWEMARE72`
 
 **Receptionist**, [contracts/receptionist/src/lib.rs](contracts/receptionist/src/lib.rs)
 Finishes CCTP delivery into a named escrow, short arrival enters cure. Owner can sweep tokens sent directly outside receive back to owner.
@@ -276,7 +276,7 @@ Key hash, Sender claim:
 Key hash, Recipient claim:
 [`94746b90b8d46a552805c4e4c1933d90f03bdea93947eefbc7e4a4a81a2df47f`](https://stellar.expert/explorer/testnet/tx/94746b90b8d46a552805c4e4c1933d90f03bdea93947eefbc7e4a4a81a2df47f)
 
-Tests: 46 contract tests pass, 0 failed. SDK unit tests: 4 pass, 0 failed.
+Tests: 47 contract tests pass, 0 failed. SDK unit tests: 4 pass, 0 failed.
 
 ---
 
@@ -310,7 +310,7 @@ Claim pending partial hash:
 - The asset must be a Stellar classic asset used through its Stellar Asset Contract, because release checks `authorized` on the SAC. Any such asset works; the clawback path only triggers for clawback enabled assets.
 - Referees are trusted by both sides who chose them. The contract limits what they can do, it cannot make them honest. It does stop them holding money hostage by silence: an undecided dispute settles by the timeout rule in the terms once the dispute deadline passes, proven live on testnet with no votes at all, hashes in [TESTNET.md](TESTNET.md).
 - Nothing stays stuck by design: surplus above the locked amount, post settlement remainders, and mistaken other assets all sweep back to the sender. The one exception is issuer power: if the issuer freezes the escrow or the sender, transfers fail until the freeze lifts. That is the issuer control Mana cannot override, stated above.
-- Browser test wallet keys live in browser local storage on the judge device. That is a testnet judge path, not custody for real money. The USDC pool is small test money and can run out, then the Circle faucet route on the home screen applies.
+- Browser test wallet keys live in browser local storage on the judge device. That is a testnet judge path, not custody for real money. The USDC pool is small test money and can run out, then the Circle faucet route on the home screen applies. Pool claim markers use one account data entry per claimant, so the pool account has Stellar subentry and reserve limits. That is fine for this testnet demo pool, not a production claim registry.
 - CCTP funding is proven end to end on testnet with real Base Sepolia burn, Circle attestation, Stellar mint and release hashes in [TESTNET.md](TESTNET.md). Unit tests also cover short arrival, over arrival, wrong escrow and replay with a mock forwarder.
 - Cure window and dispute window bounds are both 60 seconds to 30 days. The cure demo used 1 hour, the silence timeout proof used 60 seconds.
 

@@ -659,3 +659,24 @@ fn claim_pending_after_post_settlement_clawback_pays_both_shares_partially() {
     assert_eq!(escrow.get_balance(), 0);
     assert_eq!(escrow.claim_pending(), 0);
 }
+
+#[test]
+fn claim_pending_one_stroop_balance_uses_largest_remainder() {
+    let s = setup();
+    let (addr, escrow) = funded(&s, RefundRule::Arbiter);
+    escrow.dispute(&s.sender);
+    StellarAssetClient::new(&s.env, &s.token).set_authorized(&s.recipient, &false);
+    StellarAssetClient::new(&s.env, &s.token).set_authorized(&s.sender, &false);
+    let panel = ManaArbiterClient::new(&s.env, &s.arbiter);
+    assert!(!panel.vote(&addr, &s.referees[0], &5_000));
+    assert!(panel.vote(&addr, &s.referees[1], &5_000));
+    StellarAssetClient::new(&s.env, &s.token).clawback(&addr, &(AMOUNT - 1));
+    StellarAssetClient::new(&s.env, &s.token).set_authorized(&s.recipient, &true);
+    StellarAssetClient::new(&s.env, &s.token).set_authorized(&s.sender, &true);
+    assert_eq!(escrow.get_balance(), 1);
+    assert_eq!(escrow.claim_pending(), 1);
+    assert_eq!(balance(&s, &s.recipient), 1);
+    assert_eq!(escrow.get_pending_recipient(), 50_0000000 - 1);
+    assert_eq!(escrow.get_pending_sender(), 50_0000000);
+    assert_eq!(escrow.get_balance(), 0);
+}

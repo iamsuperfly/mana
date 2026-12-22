@@ -107,7 +107,7 @@ Contract address, Stellar testnet:
 MANAUSD test asset SAC:
 `CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR`
 
-Attested build: factory, arbiter, receptionist and example escrow above use exact Wasm files built and attested by GitHub Actions run 50936823687 at commit `29717ee576f9dc1f4abfc068a88ddbe0b1f9bf3c`, with `source_repo=github:iamsuperfly/mana` in Wasm metadata. StellarExpert validation registration run [50947011265](https://github.com/iamsuperfly/mana/actions/runs/50947011265) at commit `61292c03bef1eb3e43eca192ba1a9d62ee2e9da3` returned `{"ok":1}`, so the request was accepted into their queue. At last check on 22 Dec 2026 the four contract pages still showed no `Source code` row and the StellarExpert API returned no `validation` field, so source validation display is pending on StellarExpert side, either still queued or dropped there. We do not claim the explorer source link until it appears. Wasm hashes and release links are in [TESTNET.md](TESTNET.md).
+Attested build: the contracts above were deployed from exact GitHub attested Wasm with `source_repo=github:iamsuperfly/mana` metadata. StellarExpert does not show a `Source code` row yet because its trusted build workflow still uses Stellar CLI 28.1.0, while Mana uses soroban-sdk 30.1.0 and needs Stellar CLI 30 or newer. Wasm hashes are in [TESTNET.md](TESTNET.md).
 
 Token calls use the Stellar Asset Contract interface: `balance`, `transfer`, `authorized`, `clawback`. Docs: https://developers.stellar.org/docs/build/guides/tokens/stellar-asset-contract
 

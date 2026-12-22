@@ -16,7 +16,6 @@ on:
         type: string
 
 permissions:
-  actions: read
   contents: write
   id-token: write
   attestations: write
@@ -89,29 +88,25 @@ jobs:
 
       - name: Register build with StellarExpert validation
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PACKAGE_NAME: ${{ matrix.package }}
           WASM_FILE: dist/${{ matrix.wasm }}
           REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
           COMMIT_HASH: ${{ github.sha }}
-          JOB_NAME: Build ${{ matrix.package }}
+          JOB_ID: ${{ github.job }}
           RUN_ID: ${{ github.run_id }}
         run: |
           CONTRACT_HASH=$(sha256sum "$WASM_FILE" | cut -d ' ' -f 1)
-          JOB_ID=$(gh api "repos/${{ github.repository }}/actions/runs/$RUN_ID/jobs?per_page=100" \
-            --jq ".jobs[] | select(.name == \"$JOB_NAME\") | .id")
-          test -n "$JOB_ID"
-          JSON_OBJECT=$(JOB_ID="$JOB_ID" CONTRACT_HASH="$CONTRACT_HASH" node -e "console.log(JSON.stringify({
+          JSON_OBJECT=$(CONTRACT_HASH="$CONTRACT_HASH" node -e "console.log(JSON.stringify({
             repository: process.env.REPOSITORY,
             commitHash: process.env.COMMIT_HASH,
-            jobId: Number(process.env.JOB_ID),
-            runId: Number(process.env.RUN_ID),
+            jobId: process.env.JOB_ID,
+            runId: process.env.RUN_ID,
             contractHash: process.env.CONTRACT_HASH,
             packageName: process.env.PACKAGE_NAME
           }))")
           echo "Validation payload: $JSON_OBJECT"
           curl --fail-with-body -X POST \
-            "https://api.stellar.expert/explorer/public/contract-validation/match" \
+            "https://api.stellar.expert/explorer/testnet/contract-validation/match" \
             -H "Content-Type: application/json" \
             -d "$JSON_OBJECT" \
             --max-time 15

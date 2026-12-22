@@ -87,25 +87,27 @@ One contract per deal is the isolation guarantee. A clawback against one escrow 
 **Escrow**, [contracts/escrow/src/lib.rs](contracts/escrow/src/lib.rs)
 One instance per deal. States: Proposed, Accepted, Funded, Cure, Disputed, Released, Refunded, Settled, Cancelled.
 Contract address, example deal escrow, one escrow contract per deal created through the factory:
-`CADJMT4AWTWBLZHRGU765WEYYJTX5PCPDK5XFP4R7KTLWA5XRTCSSCU7`
+`CDEOONPBACXIMV4LBPW2JOY2UCN7KWSXDXK2MAOF4NSIVV5MIWZHQK3P`
 
 **Arbiter**, [contracts/arbiter/src/lib.rs](contracts/arbiter/src/lib.rs)
 Three referee panel, two matching votes execute on the escrow. Holds no money. Each dispute has its own persistent entry.
 Contract address, Stellar testnet:
-`CCJCJ5ESZ4SU6LRETMDC2YTGECNHE77UT3I4RCXVR5HBAX25EJGYVS4X`
+`CBHSYXVNLTMHYFRKG4Z3E2D7PDL4E5VOTMYZGFTTA2RF6SIJPWFEUFCV`
 
 **Factory**, [contracts/factory/src/lib.rs](contracts/factory/src/lib.rs)
 Deploys a fresh escrow per deal and records each escrow in its own persistent entry, with paged reads for waiting deal scans. Old factories remain in the page scan for existing deals.
 Contract address, Stellar testnet:
-`CBBDSLS5GIBDR6BFUMJ2UOZ73WDVNU6NYLLKVY3GNA425KUUWEMARE72`
+`CBCOBOIH32P36NCFLUQFC2DMBDQ7L7S4K4PWRRB32VT7JPWAIKJNACYP`
 
 **Receptionist**, [contracts/receptionist/src/lib.rs](contracts/receptionist/src/lib.rs)
 Finishes CCTP delivery into a named escrow, short arrival enters cure. Owner can sweep tokens sent directly outside receive back to owner.
 Contract address, Stellar testnet:
-`CBOGIAFA5RNQVSBGAE62GGLJEBVCFNM7EQHQNDQTD7OJ23YJPZLAWBAB`
+`CCGDWBXCOPLR5TEVSQWIDBINCNHX4QUS2ISOUHBPB2LWQLXUY5IKPLAG`
 
 MANAUSD test asset SAC:
 `CDSR64XMIJJKYDPQ7ZDGSY4J3NDBWV77RRPZ2EQIAEYBHBLXZOJEZ2RR`
+
+Verified build: factory, arbiter, receptionist and example escrow above use exact Wasm files built and attested by GitHub Actions run 50936823687 at commit `29717ee576f9dc1f4abfc068a88ddbe0b1f9bf3c`, with `source_repo=github:iamsuperfly/mana` in Wasm metadata. Wasm hashes and release links are in [TESTNET.md](TESTNET.md).
 
 Token calls use the Stellar Asset Contract interface: `balance`, `transfer`, `authorized`, `clawback`. Docs: https://developers.stellar.org/docs/build/guides/tokens/stellar-asset-contract
 

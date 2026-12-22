@@ -730,5 +730,77 @@
         "CADJMT4AWTWBLZHRGU765WEYYJTX5PCPDK5XFP4R7KTLWA5XRTCSSCU7"
       ]
     }
+  },
+  "verifiedBuild": {
+    "commit": "29717ee576f9dc1f4abfc068a88ddbe0b1f9bf3c",
+    "uploads": {
+      "escrow": {
+        "hash": "3685819910cdb7dbc849db013345314dc9afac8210e33845463065a45cc49af9",
+        "wasmHash": "05f870ece25f62408736ca6a13423d435eb6104295d3137947b4b05b8feb7005"
+      },
+      "arbiter": {
+        "hash": "57653b5354c0754a72be3d488fd78ec6a3b0c53641e213ae654af4f18d7f5720",
+        "wasmHash": "4bd29cbe22ac9f0feda6dbe6e53f7fa5f0eb4a1944353970bac171fff1e02fed"
+      },
+      "factory": {
+        "hash": "09d0deb70b24da29f8be0604fde2c5c0b49c60c825e09d6366041fed0a4a881c",
+        "wasmHash": "06364a75d457e1f637c8e9eb248846dd7037f67302185aa15ea799b766e74322"
+      },
+      "receptionist": {
+        "hash": "265b5a5052d399198920430777dc75da09b2540fcb574b355c5d05e11bba5492",
+        "wasmHash": "9410a8a535c35f0374934ae35762887d5662ab9f5974d78320f576f828705c2a"
+      }
+    },
+    "releases": {
+      "escrow": {
+        "tag": "verified-29717ee576f9-mana-escrow-cli30.1.0",
+        "url": "https://github.com/iamsuperfly/mana/releases/download/verified-29717ee576f9-mana-escrow-cli30.1.0/mana_escrow.wasm",
+        "wasmHash": "05f870ece25f62408736ca6a13423d435eb6104295d3137947b4b05b8feb7005",
+        "attestations": 1
+      },
+      "arbiter": {
+        "tag": "verified-29717ee576f9-mana-arbiter-cli30.1.0",
+        "url": "https://github.com/iamsuperfly/mana/releases/download/verified-29717ee576f9-mana-arbiter-cli30.1.0/mana_arbiter.wasm",
+        "wasmHash": "4bd29cbe22ac9f0feda6dbe6e53f7fa5f0eb4a1944353970bac171fff1e02fed",
+        "attestations": 1
+      },
+      "factory": {
+        "tag": "verified-29717ee576f9-mana-factory-cli30.1.0",
+        "url": "https://github.com/iamsuperfly/mana/releases/download/verified-29717ee576f9-mana-factory-cli30.1.0/mana_factory.wasm",
+        "wasmHash": "06364a75d457e1f637c8e9eb248846dd7037f67302185aa15ea799b766e74322",
+        "attestations": 1
+      },
+      "receptionist": {
+        "tag": "verified-29717ee576f9-mana-receptionist-cli30.1.0",
+        "url": "https://github.com/iamsuperfly/mana/releases/download/verified-29717ee576f9-mana-receptionist-cli30.1.0/mana_receptionist.wasm",
+        "wasmHash": "9410a8a535c35f0374934ae35762887d5662ab9f5974d78320f576f828705c2a",
+        "attestations": 1
+      }
+    },
+    "arbiter": "CBHSYXVNLTMHYFRKG4Z3E2D7PDL4E5VOTMYZGFTTA2RF6SIJPWFEUFCV",
+    "arbiterDeployHash": "9ffbf4b9f74d57e4af0174316e83c1c96718a5293e04d7cf752a7230d96616bc",
+    "factory": "CBCOBOIH32P36NCFLUQFC2DMBDQ7L7S4K4PWRRB32VT7JPWAIKJNACYP",
+    "factoryDeployHash": "363b927167150418e4dc8cfde6a133df8a579a38590e0d8c23c83e08acabaf2a",
+    "receptionistSalt": "7d3d80c5cd8d09bd58790f188b775eda5634d212bdd86343daba3002b8b99fa1",
+    "receptionist": "CCGDWBXCOPLR5TEVSQWIDBINCNHX4QUS2ISOUHBPB2LWQLXUY5IKPLAG",
+    "receptionistDeployHash": "98bccddcd581f13c1db1a1bbde53de239fede90a0c5a1de4abb08bf8b8847f66",
+    "proof": {
+      "escrow": "CDEOONPBACXIMV4LBPW2JOY2UCN7KWSXDXK2MAOF4NSIVV5MIWZHQK3P",
+      "createHash": "3d9e7ea123126ae4287b480dae7ddff703861f6c09c2aad3f879b6eaa9bec279",
+      "acceptHash": "431c5d588cdaca21c1bae1bf02ae39999b6265dc149a4542622d19f741f17667",
+      "depositHash": "4c72f9b46fad7cb1a7a77c242dd9db861099813c6f2ad387d74ec83d4f39c8af",
+      "releaseHash": "2ef900332a97f925fce3f20ab043c8f858fc1121746afc9fcb16feb505223a50",
+      "releaseValue": "{\"code\":0,\"paid\":\"1000000000\",\"shortfall\":\"0\"}",
+      "finalState": 5,
+      "finalBalance": "0",
+      "factoryCount": 1,
+      "factoryPage": [
+        "CDEOONPBACXIMV4LBPW2JOY2UCN7KWSXDXK2MAOF4NSIVV5MIWZHQK3P"
+      ],
+      "senderBefore": "9267.0000000",
+      "recipientBefore": "513.0000001",
+      "senderAfter": "9167.0000000",
+      "recipientAfter": "613.0000001"
+    }
   }
 }

@@ -1017,6 +1017,37 @@
       "frozenClaimPending": {
         "hash": "864daf612ebe59f2ccf20120b57dd526c9d90db3df6bb0e985c5c134e6df639a",
         "value": "600000000"
+      },
+      "cctpCreate": {
+        "hash": "aa34b49f710a7c0d6f3722df25034b581b2707dc63d2649f909206aadf6eefe5",
+        "value": "CCWX5U6VVWSZXIMVPC3M7426FUYTNIBBVRJM7XE42WC6X3LP3RKRHN7B"
+      },
+      "cctpAccept": {
+        "hash": "d64496cee2928af10bceced7b8005fa96630c3abe6f5bc39f129442be77b123a",
+        "value": null
+      },
+      "cctpBaseApprove": {
+        "hash": "0x3351f33c8b2a2f1ee6d0f7654f8c5550e81bea4be858af8337b2e4ec486265cd"
+      },
+      "cctpBaseBurn": {
+        "hash": "0xb5d3ee830e1547d6500c061dc282849ca2b42510e5a0f8f068c228949f514462"
+      },
+      "cctpReceive": {
+        "hash": "f7a02be1362584c7e2912a41471983d664585bfb8e98f5eb93e545b01cf81e3e",
+        "value": {
+          "arrived": "10000000",
+          "escrow": "CCWX5U6VVWSZXIMVPC3M7426FUYTNIBBVRJM7XE42WC6X3LP3RKRHN7B",
+          "funding_code": 0,
+          "shortfall": "0"
+        }
+      },
+      "cctpRelease": {
+        "hash": "31d2e5a738f057f21b18533bdb00983b205080190899f67e148df1cab2f4d363",
+        "value": {
+          "code": 0,
+          "paid": "10000000",
+          "shortfall": "0"
+        }
       }
     },
     "flows": {
@@ -1197,10 +1228,32 @@
         }
       },
       "cctp": {
-        "skipped": "Base Sepolia wallet lacks ETH gas or 1 USDC",
+        "escrow": "CCWX5U6VVWSZXIMVPC3M7426FUYTNIBBVRJM7XE42WC6X3LP3RKRHN7B",
+        "amount": "1 USDC",
         "baseAddress": "0xe855a83c942BbC8349F5BdBbF670dD2BF9a3d3d1",
-        "baseEthWei": "11997994228602014",
-        "baseUsdc6": "0",
+        "baseEthWeiBefore": "11997994228602014",
+        "baseUsdc6Before": "20000000",
+        "baseEthWeiAfter": "11996969948806794",
+        "baseUsdc6After": "19000000",
+        "createHash": "aa34b49f710a7c0d6f3722df25034b581b2707dc63d2649f909206aadf6eefe5",
+        "acceptHash": "d64496cee2928af10bceced7b8005fa96630c3abe6f5bc39f129442be77b123a",
+        "approveHash": "0x3351f33c8b2a2f1ee6d0f7654f8c5550e81bea4be858af8337b2e4ec486265cd",
+        "burnHash": "0xb5d3ee830e1547d6500c061dc282849ca2b42510e5a0f8f068c228949f514462",
+        "receiveHash": "f7a02be1362584c7e2912a41471983d664585bfb8e98f5eb93e545b01cf81e3e",
+        "receiveOutcome": {
+          "arrived": "10000000",
+          "escrow": "CCWX5U6VVWSZXIMVPC3M7426FUYTNIBBVRJM7XE42WC6X3LP3RKRHN7B",
+          "funding_code": 0,
+          "shortfall": "0"
+        },
+        "releaseHash": "31d2e5a738f057f21b18533bdb00983b205080190899f67e148df1cab2f4d363",
+        "releaseOutcome": {
+          "code": 0,
+          "paid": "10000000",
+          "shortfall": "0"
+        },
+        "state": 5,
+        "escrowBalance": "0",
         "balancesBefore": {
           "senderMana": "500.0000000",
           "recipientMana": "1470.0000000",
@@ -1211,7 +1264,7 @@
           "senderMana": "500.0000000",
           "recipientMana": "1470.0000000",
           "senderUsdc": "4.0000000",
-          "recipientUsdc": "4.0000000"
+          "recipientUsdc": "5.0000000"
         }
       }
     },
@@ -1227,8 +1280,10 @@
       "senderMana": "500.0000000",
       "recipientMana": "1470.0000000",
       "senderUsdc": "4.0000000",
-      "recipientUsdc": "4.0000000"
+      "recipientUsdc": "5.0000000"
     },
-    "completedAt": "2026-12-22T02:05:57.715Z"
+    "completedAt": "2026-12-22T02:29:43.375Z",
+    "cctpMessage": "0x00000001000000060000001b3591308168c97be0115faed811324e5341aea1405782faa2e0835321d1ca429b0000000000000000000000008fe6b999dc680ccfdd5bf7eb0974218be2542daada6f9ee0786c812344d82817ef19b648b4af120f8bd10bf658e6b99eacff24b83de86ac50b47eaf2840fe23e48179551660fd1072fba6f445d4a6bd7af4ab93e000007d0000007d000000001000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e3de86ac50b47eaf2840fe23e48179551660fd1072fba6f445d4a6bd7af4ab93e00000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000e855a83c942bbc8349f5bdbbf670dd2bf9a3d3d1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003843434744574258434f504c5235544556535157494442494e434e4858345155533249534f5548425042324c57514c58555935494b504c41474d414e4143435758355536565657535a58494d565043334d37343236465559544e49424256524a4d375845343257433658334c5033524b52484e3742",
+    "cctpAttestation": "0xa6535c46b3658fe617a2cca18cc35b290c0d623b2e5ad5f89ff89ee3daaad82c418eadafc4e706e24b0deae7abeccb19f0dcbd63d440b8860c254d62a4a56f531b2cf4594746ac548d25c0cd4585f10daeef772eae835020de5e8b5061a519dfef6754157355d2ff130ad9b468bb053cc3f9c799758c8799ac293e47a85dfe71bd1b"
   }
 }

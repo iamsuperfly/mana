@@ -130,7 +130,13 @@ async function funded(label,amount=100,disputeWindow=3600){
  await invoke(label+"Deposit",kp.freshSender,escrow,"deposit");
  return escrow;
 }
-async function finishFlow(name,data){ const prior=w.flows[name]||{}; w.flows[name]={...prior,...data,balancesBefore:prior.balancesBefore||data.balancesBefore,balancesAfter:prior.balancesAfter||await balances()}; save(); console.log("flow",name,JSON.stringify(w.flows[name])); }
+async function finishFlow(name,data){
+ const prior=w.flows[name]||{};
+ if(prior.escrow&&!prior.skipped){ console.log("flow already recorded",name); return; }
+ const {skipped,baseEthWei,baseUsdc6,...cleanPrior}=prior;
+ w.flows[name]={...cleanPrior,...data,balancesBefore:prior.balancesBefore||data.balancesBefore,balancesAfter:await balances()};
+ save(); console.log("flow",name,JSON.stringify(w.flows[name]));
+}
 
 // Normal release
 {
@@ -268,7 +274,9 @@ async function finishFlow(name,data){ const prior=w.flows[name]||{}; w.flows[nam
    StellarSdk.xdr.ScVal.scvBytes(Buffer.from(w.cctpMessage.replace(/^0x/,""),"hex")),
    StellarSdk.xdr.ScVal.scvBytes(Buffer.from(w.cctpAttestation.replace(/^0x/,""),"hex"))]);
   const rel=await invoke("cctpRelease",kp.freshSender,escrow,"release",[addr(w.sender)]);
-  await finishFlow("cctp",{escrow,amount:"1 USDC",baseAddress:evm.address,baseEthWeiBefore:eth.toString(),baseUsdc6Before:usdc.toString(),approveHash:w.steps.cctpBaseApprove.hash,burnHash:w.steps.cctpBaseBurn.hash,receiveHash:receive.hash,receiveOutcome:receive.value,releaseHash:rel.hash,releaseOutcome:rel.value,state:Number(await read(escrow,"get_state")),escrowBalance:String(await read(escrow,"get_balance")),balancesBefore:before});
+  const ethAfter=await pub.getBalance({address:evm.address});
+  const usdcAfter=await pub.readContract({address:baseUsdc,abi:erc20,functionName:"balanceOf",args:[evm.address]});
+  await finishFlow("cctp",{escrow,amount:"1 USDC",baseAddress:evm.address,baseEthWeiBefore:eth.toString(),baseUsdc6Before:usdc.toString(),baseEthWeiAfter:ethAfter.toString(),baseUsdc6After:usdcAfter.toString(),createHash:w.steps.cctpCreate.hash,acceptHash:w.steps.cctpAccept.hash,approveHash:w.steps.cctpBaseApprove.hash,burnHash:w.steps.cctpBaseBurn.hash,receiveHash:receive.hash,receiveOutcome:receive.value,releaseHash:rel.hash,releaseOutcome:rel.value,state:Number(await read(escrow,"get_state")),escrowBalance:String(await read(escrow,"get_balance")),balancesBefore:before});
  }
 }
 w.balancesAfter=await balances(); w.completedAt=new Date().toISOString(); save();

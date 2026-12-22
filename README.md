@@ -201,7 +201,7 @@ node examples/live-proof.mjs
 
 ## Judge proof
 
-Current contracts ran live money flows on Stellar testnet on 22 Dec 2026: factory v9, arbiter v3, receptionist v4 check. Fresh sender and recipient started 1,000 MANAUSD and 4 test USDC each, ended sender 500 MANAUSD and 4 USDC, recipient 1,470 MANAUSD and 4 USDC. Full hashes and balances in [TESTNET.md](TESTNET.md).
+Current contracts ran live money flows on Stellar testnet on 22 Dec 2026: factory v9, arbiter v3, receptionist v4. Fresh sender and recipient started 1,000 MANAUSD and 4 test USDC each, ended sender 500 MANAUSD and 4 USDC, recipient 1,470 MANAUSD and 5 USDC after the current CCTP release. Full hashes and balances in [TESTNET.md](TESTNET.md).
 
 ### Current normal release
 
@@ -264,9 +264,18 @@ Recipient frozen during 60/40 split, sender paid 40, recipient 60 pending, sweep
 Key hash, Claim pending:
 [`864daf612ebe59f2ccf20120b57dd526c9d90db3df6bb0e985c5c134e6df639a`](https://stellar.expert/explorer/testnet/tx/864daf612ebe59f2ccf20120b57dd526c9d90db3df6bb0e985c5c134e6df639a)
 
-### Current CCTP check
+### Current CCTP funding
 
-Base Sepolia sender held ETH gas but 0 test USDC on 22 Dec 2026, so no fresh burn was sent into receptionist v4. Earlier CCTP end to end proof below remains the CCTP money proof until faucet refill.
+Base Sepolia sender verified at 20 test USDC, burned 1 USDC with hook naming receptionist v4 and a factory v9 escrow. Circle attestation completed, receptionist v4 minted and forwarded 1 USDC into escrow shortfall 0, release paid recipient 1 USDC. Base sender ended 19 test USDC, recipient Stellar USDC 4 to 5, escrow 0.
+
+Key hash, Base burn:
+[`0xb5d3ee830e1547d6500c061dc282849ca2b42510e5a0f8f068c228949f514462`](https://sepolia.basescan.org/tx/0xb5d3ee830e1547d6500c061dc282849ca2b42510e5a0f8f068c228949f514462)
+
+Key hash, Receive:
+[`f7a02be1362584c7e2912a41471983d664585bfb8e98f5eb93e545b01cf81e3e`](https://stellar.expert/explorer/testnet/tx/f7a02be1362584c7e2912a41471983d664585bfb8e98f5eb93e545b01cf81e3e)
+
+Key hash, Release:
+[`31d2e5a738f057f21b18533bdb00983b205080190899f67e148df1cab2f4d363`](https://stellar.expert/explorer/testnet/tx/31d2e5a738f057f21b18533bdb00983b205080190899f67e148df1cab2f4d363)
 
 Earlier flows below ran live on Stellar testnet on 21 Dec 2026. Full record in [TESTNET.md](TESTNET.md).
 

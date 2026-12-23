@@ -308,7 +308,6 @@ img,input,select,button{max-width:100%}
 .full-app-bar p{color:#b7aa9b;margin:0;line-height:1.5}
 .full-app-bar .judge-status{flex-basis:100%;margin:0}
 .full-app-bar .judge-status:empty{display:none}
-@media(max-width:900px){.judge-grid{grid-template-columns:1fr}.wallet-card{order:-1}.judge-hero{padding:30px 0 22px}}
 @media(max-width:640px){
  .judge{padding:16px 0 28px}.judge-top .side-brand{font-size:20px}.judge-top .net{font-size:12px;padding:6px 10px}
  .judge-hero h1{font-size:clamp(38px,11vw,54px)}.judge-card{padding:19px;border-radius:22px}
@@ -324,12 +323,11 @@ img,input,select,button{max-width:100%}
 .judge-run-wrap{grid-area:run;background:linear-gradient(160deg,rgba(35,24,17,.96),rgba(18,15,14,.98));border:1px solid #3a2a1e;border-top:0;border-radius:0 0 26px 26px;padding:0 24px 24px;margin-top:-20px}
 .judge-run-wrap .judge-run{margin-top:20px}
 @media(max-width:900px){
+ .judge-hero{padding:30px 0 22px}
  .judge-grid{display:flex;flex-direction:column}
  .wallet-card{order:1}.judge-run-wrap{order:2;margin-top:0;border-top:1px solid #3a2a1e;border-radius:22px;padding:19px}
  .proof-card{order:3;border-radius:22px}
  .judge-run-wrap .judge-run{margin-top:0}
-}
-@media(max-width:900px){
  .judge-address{display:none}
- .wallet-card:not([data-stage="done"]) .judge-receipt{display:none}
+ .wallet-card[data-stage="preparing"] .judge-receipt,.wallet-card[data-stage="ready"] .judge-receipt{display:none}
 }

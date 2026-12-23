@@ -180,16 +180,31 @@ async function claimPool(address){
  if(!res.ok)throw new Error(data.error||"USDC pool claim failed.");
  return data;
 }
-async function fundWallet(kp,onStep,claimUsdc=false){
- onStep&&onStep("friendbot");
- const fb=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(kp.publicKey()));
- if(!fb.ok)throw new Error("Friendbot funding failed. Try again.");
+async function ensureAccountAndTrustlines(kp,onStep){
+ let acct=await server.loadAccount(kp.publicKey()).catch(()=>null);
+ if(!acct){
+  onStep&&onStep("friendbot");
+  const fb=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(kp.publicKey()));
+  if(!fb.ok){
+   acct=await server.loadAccount(kp.publicKey()).catch(()=>null);
+   if(!acct)throw new Error("Friendbot funding failed. Try again.");
+  }else{
+   acct=await server.loadAccount(kp.publicKey());
+  }
+ }
  onStep&&onStep("trustline");
- const acct=await server.loadAccount(kp.publicKey());
- const tx=new StellarSdk.TransactionBuilder(acct,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
-  .addOperation(StellarSdk.Operation.changeTrust({asset:ASSET}))
-  .addOperation(StellarSdk.Operation.changeTrust({asset:USDC_ASSET})).setTimeout(60).build();
- tx.sign(kp);await server.submitTransaction(tx);
+ const hasMana=acct.balances.some(b=>b.asset_code==="MANAUSD"&&b.asset_issuer===ISSUER);
+ const hasUsdc=acct.balances.some(b=>b.asset_code==="USDC"&&b.asset_issuer===USDC_ISSUER);
+ if(!hasMana||!hasUsdc){
+  const tb=new StellarSdk.TransactionBuilder(acct,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET});
+  if(!hasMana)tb.addOperation(StellarSdk.Operation.changeTrust({asset:ASSET}));
+  if(!hasUsdc)tb.addOperation(StellarSdk.Operation.changeTrust({asset:USDC_ASSET}));
+  const tx=tb.setTimeout(60).build();
+  tx.sign(kp);await server.submitTransaction(tx);
+ }
+}
+async function fundWallet(kp,onStep,claimUsdc=false){
+ await ensureAccountAndTrustlines(kp,onStep);
  onStep&&onStep("fund");
  const res=await fetch(FUND_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({address:kp.publicKey()})});
  const data=await res.json().catch(()=>({}));
@@ -206,7 +221,7 @@ async function create(){
   wallet={publicKey:kp.publicKey(),secret:kp.secret(),balance:"1000",usdcBalance:"0",hasUsdcTrustline:true};save();step("wallet","done");
   const stages=["friendbot","trustline","fund","pool"];let i=0;
   const funded=await fundWallet(kp,s=>{step(s,"active");$("status").textContent={friendbot:"Funding test XLM...",trustline:"Adding MANAUSD and USDC to your wallet...",fund:"Sending 1,000 MANAUSD test money...",pool:"Sending 4 test USDC from the pool..."}[s];if(i>0)step(stages[i-1],"done");i++},true);
-  wallet.fundingHash=funded.hash;wallet.poolHash=funded.poolHash;wallet.poolError=funded.poolError;wallet.poolClaimed=!!(funded.poolHash||funded.poolAlready);
+  wallet.fundingHash=funded.hash;wallet.poolHash=funded.poolHash;wallet.poolError=funded.poolError;wallet.poolClaimed=!!(funded.poolHash||funded.poolAlready);wallet.funded=true;
   if(funded.poolHash)wallet.usdcBalance="4";
   step("pool","done");save();$("status").textContent=funded.poolError?"Wallet ready. "+funded.poolError:"Wallet ready.";showHome();
   if(funded.poolError)setUsdcStatus(funded.poolError);
@@ -235,7 +250,7 @@ $("reset-wallet").addEventListener("click",e=>{
   setTimeout(()=>{resetArmed=false;b.textContent="Reset test wallet";b.classList.remove("armed")},5000);return;}
  resetArmed=false;
  ["mana-wallet","mana-recipient","mana-deals","mana-funded-seen"].forEach(k=>localStorage.removeItem(k));
- wallet=null;recipientWallet=null;deals=[];
+ wallet=null;recipientWallet=null;deals=[];ownWalletExisted=false;
  $("shell").hidden=true;$("welcome").hidden=true;$("judge").hidden=false;$("welcome").classList.remove("creating");renderJudge();prepareJudge().catch(()=>{});
  $("progress").hidden=true;$("status").textContent="";$("create").disabled=false;
  document.querySelectorAll("#steps li").forEach(li=>li.className="");
@@ -796,7 +811,7 @@ $("success-open").addEventListener("click",()=>openDeal(0));
    Judge keys are separate from the full app own wallet and stay in this browser. */
 let judge=load("mana-judge-proof",null);
 let judgeBusy=false;
-const ownWalletExisted=!!(wallet&&wallet.publicKey);
+let ownWalletExisted=!!(wallet&&wallet.publicKey&&wallet.funded!==false);
 const judgeStages=["ready","locked","clawed","refused","cured","done"];
 function saveJudge(){localStorage.setItem("mana-judge-proof",JSON.stringify(judge))}
 function judgeStatus(text){$("judge-status").textContent=text}
@@ -823,6 +838,10 @@ function renderJudge(){
   li.classList.toggle("done",i<=doneThrough);
   li.classList.toggle("active",li.dataset.jstep===activeStep);
  });
+ $("jr-claw").textContent=judge&&judge.clawbackHash?"30 MANAUSD":"—";
+ $("jr-shortfall").textContent=judge&&judge.refusedHash?"30 MANAUSD (paid 0)":"—";
+ $("jr-cure").textContent=judge&&judge.cureHash?"30 MANAUSD":"—";
+ $("jr-paid").textContent=judge&&judge.releaseHash?"100 MANAUSD":"—";
  $("jr-escrow").textContent=(judge&&judge.escrowBalance!==undefined?judge.escrowBalance:"0")+" MANAUSD";
  $("judge-receipt-state").textContent=stage==="done"?"Confirmed":ready?"Live proof":"After proof";
  const hashes=judge?judgeHashRow("Escrow creation hash",judge.createHash)+judgeHashRow("Recipient accept hash",judge.acceptHash)+judgeHashRow("Deposit lock hash",judge.depositHash)+judgeHashRow("Issuer clawback hash",judge.clawbackHash)+judgeHashRow("Release refused hash",judge.refusedHash)+judgeHashRow("Cure top up hash",judge.cureHash)+judgeHashRow("Release paid hash",judge.releaseHash):"";
@@ -830,7 +849,7 @@ function renderJudge(){
  const btn=$("judge-run");
  btn.disabled=!ready||judgeBusy;
  btn.textContent=!ready?"Preparing funded wallet...":judgeBusy?"Running live proof...":stage==="done"?"Run clawback proof again":stage==="ready"?"Run clawback proof":"Continue clawback proof";
- if(!judgeBusy&&judge&&judge.status)judgeStatus(judge.status);
+ if(judge&&judge.status)judgeStatus(judge.status);
 }
 async function judgeBalances(){
  if(!judge||!judge.sender)return;
@@ -852,13 +871,7 @@ async function judgeBalances(){
  renderJudge();
 }
 async function prepareJudgeRecipient(kp){
- const fb=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(kp.publicKey()));
- if(!fb.ok)throw new Error("Recipient test wallet funding failed. Try again.");
- const acct=await server.loadAccount(kp.publicKey());
- const tx=new StellarSdk.TransactionBuilder(acct,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
-  .addOperation(StellarSdk.Operation.changeTrust({asset:ASSET}))
-  .addOperation(StellarSdk.Operation.changeTrust({asset:USDC_ASSET})).setTimeout(60).build();
- tx.sign(kp);await server.submitTransaction(tx);
+ await ensureAccountAndTrustlines(kp,null);
 }
 async function prepareJudge(){
  if(judgeBusy)return;
@@ -871,7 +884,7 @@ async function prepareJudge(){
   saveJudge();
  }
  if(judge.senderFunded&&judge.recipientReady){
-  if(!judgeStages.includes(judge.stage))judge.stage="ready";
+  if(!judgeStages.includes(judge.stage)){resetJudgeProof();judge.status="Funded test wallet ready. Run the clawback proof.";saveJudge();}
   renderJudge();await judgeBalances();return;
  }
  judgeBusy=true;judge.stage="preparing";
@@ -880,7 +893,7 @@ async function prepareJudge(){
  try{
   const jobs=[];
   if(!judge.senderFunded)jobs.push((async()=>{
-   const funded=await fundWallet(StellarSdk.Keypair.fromSecret(judge.sender.secret),null,true);
+   const funded=await fundWallet(StellarSdk.Keypair.fromSecret(judge.sender.secret),null,false);
    judge.senderFundingHash=funded.hash;judge.senderPoolHash=funded.poolHash;
    judge.senderPoolError=funded.poolError;judge.senderFunded=true;saveJudge();renderJudge();
   })());
@@ -910,7 +923,7 @@ async function ensureJudgeSenderBalance(){
  const kp=StellarSdk.Keypair.random();
  judge.sender={publicKey:kp.publicKey(),secret:kp.secret()};
  judge.senderFunded=false;saveJudge();
- const funded=await fundWallet(kp,null,true);
+ const funded=await fundWallet(kp,null,false);
  judge.senderFundingHash=funded.hash;judge.senderPoolHash=funded.poolHash;
  judge.senderPoolError=funded.poolError;judge.senderFunded=true;saveJudge();
  await judgeBalances();
@@ -1006,13 +1019,13 @@ async function openFullApp(){
  try{
   if(!wallet||!wallet.publicKey){
    const kp=StellarSdk.Keypair.random();
-   wallet={publicKey:kp.publicKey(),secret:kp.secret(),balance:"1000",usdcBalance:"0",hasUsdcTrustline:true};
+   wallet={publicKey:kp.publicKey(),secret:kp.secret(),balance:"0",usdcBalance:"0",hasUsdcTrustline:true,funded:false};
    save();
   }
   status.textContent="Creating your own wallet in this browser and funding it...";
   const funded=await fundWallet(StellarSdk.Keypair.fromSecret(wallet.secret),null,true);
-  wallet.fundingHash=funded.hash;wallet.poolHash=funded.poolHash;wallet.poolError=funded.poolError;
-  wallet.poolClaimed=!!(funded.poolHash||funded.poolAlready);wallet.funded=true;
+  wallet.balance="1000";wallet.fundingHash=funded.hash;wallet.poolHash=funded.poolHash;wallet.poolError=funded.poolError;
+  wallet.poolClaimed=!!(funded.poolHash||funded.poolAlready);wallet.funded=true;ownWalletExisted=true;
   if(funded.poolHash)wallet.usdcBalance="4";
   save();status.textContent="";showHome();
   if(funded.poolError)setUsdcStatus(funded.poolError);

@@ -55,9 +55,9 @@ Watch the demo first: https://youtu.be/cUAiL6hg67I
 
 Then open the live app: https://mana-escrow.vercel.app
 
-1. The first screen prepares a funded test wallet for you: 1,000 MANAUSD and 4 test USDC while the pool lasts. No wallet connect and no account.
+1. The first screen prepares a funded test wallet with 1,000 MANAUSD for the clawback proof. No wallet connect and no account.
 2. Click Run clawback proof. It locks 100 MANAUSD, the issuer claws back 30, release refuses with shortfall 30 and paid 0, the sender cures 30, and the recipient is paid the full 100. Every step is a real Stellar testnet transaction and the receipt hashes open on the explorer.
-3. Click Open full app with my own wallet to test the full escrow flow. Your own wallet is created once and stays in this browser.
+3. Click Open full app with my own wallet to test the full escrow flow. Your own wallet is created once, stays in this browser, and is funded with 1,000 MANAUSD and 4 test USDC while the pool lasts.
 4. In the full app, open New escrow. Create recipient wallet, or paste a recipient address. Pick MANAUSD for the clawback demo or USDC for a normal escrow, set the amount, cure window, dispute window, and timeout rule, then create the escrow.
 5. Open the deal. A recipient in the same browser switches to Recipient and accepts. A recipient on another phone opens Mana, sees the deal under Waiting for you, and accepts or rejects it there. No deal link.
 6. Switch to Sender and deposit. The deal locks and the escrow balance shows on the deal screen.

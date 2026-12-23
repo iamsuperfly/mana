@@ -148,7 +148,7 @@ function setUsdcStatus(text){
  ["usdc-action-status","settings-status"].forEach(id=>{const el=$(id);if(el)el.textContent=text});
 }
 function showHome(){
- $("welcome").hidden=true;$("shell").hidden=false;
+ $("judge").hidden=true;$("welcome").hidden=true;$("shell").hidden=false;
  renderSettings();
  if(wallet.balance)$("balance").textContent=fmtBal(wallet.balance);
  $("balance-usdc").textContent=fmtBal(wallet.usdcBalance);
@@ -236,7 +236,7 @@ $("reset-wallet").addEventListener("click",e=>{
  resetArmed=false;
  ["mana-wallet","mana-recipient","mana-deals","mana-funded-seen"].forEach(k=>localStorage.removeItem(k));
  wallet=null;recipientWallet=null;deals=[];
- $("shell").hidden=true;$("welcome").hidden=false;$("welcome").classList.remove("creating");
+ $("shell").hidden=true;$("welcome").hidden=true;$("judge").hidden=false;$("welcome").classList.remove("creating");renderJudge();prepareJudge().catch(()=>{});
  $("progress").hidden=true;$("status").textContent="";$("create").disabled=false;
  document.querySelectorAll("#steps li").forEach(li=>li.className="");
  showView("home");window.scrollTo(0,0);
@@ -419,7 +419,7 @@ $("new-form").addEventListener("submit",async e=>{
  }catch(err){$("new-status").textContent=err.message||"Create escrow failed. Try again."}
  btn.disabled=false;
 });
-if(wallet&&wallet.publicKey)showHome();
+/* Funded judge proof is the first screen. Full app opens the saved own wallet. */
 
 $("amount").addEventListener("wheel",e=>{if(document.activeElement===e.target)e.target.blur()},{passive:true});
 
@@ -791,3 +791,236 @@ async function cureDeal(){
 }
 document.querySelectorAll("#view-deal .role").forEach(b=>b.addEventListener("click",()=>{currentRole=b.dataset.role;renderDeal()}));
 $("success-open").addEventListener("click",()=>openDeal(0));
+
+/* Funded judge wallet: sponsor failure first, real Stellar testnet transactions.
+   Judge keys are separate from the full app own wallet and stay in this browser. */
+let judge=load("mana-judge-proof",null);
+let judgeBusy=false;
+const ownWalletExisted=!!(wallet&&wallet.publicKey);
+const judgeStages=["ready","locked","clawed","refused","cured","done"];
+function saveJudge(){localStorage.setItem("mana-judge-proof",JSON.stringify(judge))}
+function judgeStatus(text){$("judge-status").textContent=text}
+function judgeHashRow(label,hash){return hash?`<p><span>${esc(label)}</span>${hashLink(hash)}</p>`:""}
+function renderJudge(){
+ const ready=!!(judge&&judge.senderFunded&&judge.recipientReady);
+ const stage=judge&&judge.stage||"preparing";document.querySelector(".wallet-card").dataset.stage=stage;
+ $("judge-ready").textContent=ready?"Ready to test":"Preparing";
+ $("judge-ready").classList.toggle("preparing",!ready);
+ $("judge-balance").textContent=judge&&judge.senderBalance!==undefined?fmtBal(judge.senderBalance):"...";
+ $("judge-usdc").textContent=judge&&judge.senderUsdc!==undefined?fmtBal(judge.senderUsdc):"...";
+ if(judge&&judge.sender){
+  $("judge-sender").textContent=short(judge.sender.publicKey);
+  $("judge-sender").href=explorerAccount(judge.sender.publicKey);
+  $("judge-copy").dataset.copy=judge.sender.publicKey;
+ }
+ if(judge&&judge.recipient){
+  $("judge-recipient").textContent=short(judge.recipient.publicKey);
+  $("judge-recipient").href=explorerAccount(judge.recipient.publicKey);
+ }
+ const doneThrough={preparing:-1,ready:-1,locking:-1,locked:0,clawing:0,clawed:1,refusing:1,refused:2,curing:2,cured:3,releasing:3,done:4}[stage]??-1;
+ const activeStep={locking:"lock",clawing:"claw",refusing:"refuse",curing:"cure",releasing:"paid"}[stage];
+ document.querySelectorAll("[data-jstep]").forEach((li,i)=>{
+  li.classList.toggle("done",i<=doneThrough);
+  li.classList.toggle("active",li.dataset.jstep===activeStep);
+ });
+ $("jr-escrow").textContent=(judge&&judge.escrowBalance!==undefined?judge.escrowBalance:"0")+" MANAUSD";
+ $("judge-receipt-state").textContent=stage==="done"?"Confirmed":ready?"Live proof":"After proof";
+ const hashes=judge?judgeHashRow("Escrow creation hash",judge.createHash)+judgeHashRow("Recipient accept hash",judge.acceptHash)+judgeHashRow("Deposit lock hash",judge.depositHash)+judgeHashRow("Issuer clawback hash",judge.clawbackHash)+judgeHashRow("Release refused hash",judge.refusedHash)+judgeHashRow("Cure top up hash",judge.cureHash)+judgeHashRow("Release paid hash",judge.releaseHash):"";
+ $("judge-hashes").innerHTML=hashes||`<p class="muted">Proof hashes will show here as each transaction confirms.</p>`;
+ const btn=$("judge-run");
+ btn.disabled=!ready||judgeBusy;
+ btn.textContent=!ready?"Preparing funded wallet...":judgeBusy?"Running live proof...":stage==="done"?"Run clawback proof again":stage==="ready"?"Run clawback proof":"Continue clawback proof";
+ if(!judgeBusy&&judge&&judge.status)judgeStatus(judge.status);
+}
+async function judgeBalances(){
+ if(!judge||!judge.sender)return;
+ try{
+  const [senderAcct,recipientAcct]=await Promise.all([
+   server.loadAccount(judge.sender.publicKey),
+   judge.recipient?server.loadAccount(judge.recipient.publicKey).catch(()=>null):Promise.resolve(null)
+  ]);
+  const m=senderAcct.balances.find(b=>b.asset_code==="MANAUSD"&&b.asset_issuer===ISSUER);
+  const u=senderAcct.balances.find(b=>b.asset_code==="USDC"&&b.asset_issuer===USDC_ISSUER);
+  judge.senderBalance=m?m.balance:"0";
+  judge.senderUsdc=u?u.balance:"0";
+  if(recipientAcct){
+   const r=recipientAcct.balances.find(b=>b.asset_code==="MANAUSD"&&b.asset_issuer===ISSUER);
+   judge.recipientBalance=r?r.balance:"0";
+  }
+  saveJudge();
+ }catch{}
+ renderJudge();
+}
+async function prepareJudgeRecipient(kp){
+ const fb=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(kp.publicKey()));
+ if(!fb.ok)throw new Error("Recipient test wallet funding failed. Try again.");
+ const acct=await server.loadAccount(kp.publicKey());
+ const tx=new StellarSdk.TransactionBuilder(acct,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
+  .addOperation(StellarSdk.Operation.changeTrust({asset:ASSET}))
+  .addOperation(StellarSdk.Operation.changeTrust({asset:USDC_ASSET})).setTimeout(60).build();
+ tx.sign(kp);await server.submitTransaction(tx);
+}
+async function prepareJudge(){
+ if(judgeBusy)return;
+ if(!judge||!judge.sender||!judge.recipient){
+  const senderKp=StellarSdk.Keypair.random(),recipientKp=StellarSdk.Keypair.random();
+  judge={stage:"preparing",sender:{publicKey:senderKp.publicKey(),secret:senderKp.secret()},
+   recipient:{publicKey:recipientKp.publicKey(),secret:recipientKp.secret()},
+   senderFunded:false,recipientReady:false,escrowBalance:"0",
+   status:"Preparing your funded test wallet on Stellar testnet..."};
+  saveJudge();
+ }
+ if(judge.senderFunded&&judge.recipientReady){
+  if(!judgeStages.includes(judge.stage))judge.stage="ready";
+  renderJudge();await judgeBalances();return;
+ }
+ judgeBusy=true;judge.stage="preparing";
+ judge.status="Preparing your funded test wallet on Stellar testnet...";
+ saveJudge();renderJudge();
+ try{
+  const jobs=[];
+  if(!judge.senderFunded)jobs.push((async()=>{
+   const funded=await fundWallet(StellarSdk.Keypair.fromSecret(judge.sender.secret),null,true);
+   judge.senderFundingHash=funded.hash;judge.senderPoolHash=funded.poolHash;
+   judge.senderPoolError=funded.poolError;judge.senderFunded=true;saveJudge();renderJudge();
+  })());
+  if(!judge.recipientReady)jobs.push((async()=>{
+   await prepareJudgeRecipient(StellarSdk.Keypair.fromSecret(judge.recipient.secret));
+   judge.recipientReady=true;saveJudge();renderJudge();
+  })());
+  await Promise.all(jobs);
+  judge.stage="ready";
+  judge.status="Funded test wallet ready. Run the clawback proof.";
+  saveJudge();
+ }catch(e){
+  judge.status=(e.message||"Funded wallet preparation failed.")+" Reload to try again.";
+  saveJudge();
+ }finally{
+  judgeBusy=false;renderJudge();await judgeBalances();
+ }
+}
+function resetJudgeProof(){
+ ["escrow","createHash","acceptHash","depositHash","clawbackHash","refusedHash","cureHash","releaseHash"].forEach(k=>delete judge[k]);
+ judge.stage="ready";judge.escrowBalance="0";judge.error=null;
+}
+async function ensureJudgeSenderBalance(){
+ await judgeBalances();
+ if(Number(judge.senderBalance||0)>=130)return;
+ judge.status="Funding a fresh test wallet for the next proof...";renderJudge();
+ const kp=StellarSdk.Keypair.random();
+ judge.sender={publicKey:kp.publicKey(),secret:kp.secret()};
+ judge.senderFunded=false;saveJudge();
+ const funded=await fundWallet(kp,null,true);
+ judge.senderFundingHash=funded.hash;judge.senderPoolHash=funded.poolHash;
+ judge.senderPoolError=funded.poolError;judge.senderFunded=true;saveJudge();
+ await judgeBalances();
+}
+async function runJudgeProof(){
+ if(judgeBusy||!judge||!judge.senderFunded||!judge.recipientReady)return;
+ judgeBusy=true;judge.error=null;renderJudge();
+ const senderKp=()=>StellarSdk.Keypair.fromSecret(judge.sender.secret);
+ const recipientKp=()=>StellarSdk.Keypair.fromSecret(judge.recipient.secret);
+ const addr=a=>StellarSdk.nativeToScVal(a,{type:"address"});
+ try{
+  if(judge.stage==="done")resetJudgeProof();
+  if(judge.stage==="ready"){
+   await ensureJudgeSenderBalance();
+   judge.stage="locking";judge.status="Locking 100 MANAUSD in a fresh escrow...";saveJudge();renderJudge();
+  }
+  if(judge.stage==="locking"){
+   if(!judge.escrow){
+    const salt=crypto.getRandomValues(new Uint8Array(32));
+    const out=await invoke(FACTORY,"create_escrow",[
+     addr(judge.sender.publicKey),addr(judge.recipient.publicKey),addr(ARBITER),addr(SAC),
+     StellarSdk.nativeToScVal(parseUnits("100"),{type:"i128"}),
+     StellarSdk.nativeToScVal(86400n,{type:"u64"}),
+     StellarSdk.nativeToScVal(BigInt(Math.floor(Date.now()/1000)+7*86400),{type:"u64"}),
+     StellarSdk.nativeToScVal(0,{type:"u32"}),
+     StellarSdk.nativeToScVal(86400n,{type:"u64"}),
+     StellarSdk.nativeToScVal(2,{type:"u32"}),
+     StellarSdk.xdr.ScVal.scvBytes(salt)
+    ],senderKp());
+    judge.escrow=String(out.value);judge.createHash=out.hash;saveJudge();renderJudge();
+   }
+   if(!judge.acceptHash){
+    judge.status="Recipient accepting the deal...";renderJudge();
+    const out=await invoke(judge.escrow,"accept",[],recipientKp());
+    judge.acceptHash=out.hash;saveJudge();renderJudge();
+   }
+   if(!judge.depositHash){
+    judge.status="Sender depositing 100 MANAUSD. Money locking...";renderJudge();
+    const out=await invoke(judge.escrow,"deposit",[],senderKp());
+    judge.depositHash=out.hash;saveJudge();
+   }
+   judge.stage="locked";judge.escrowBalance="100";
+   judge.status="Locked 100 MANAUSD. Issuer clawing back 30...";saveJudge();renderJudge();
+  }
+  if(judge.stage==="locked"){
+   judge.stage="clawing";saveJudge();renderJudge();
+   const res=await fetch(FUND_URL,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({action:"clawback",escrow:judge.escrow,amountUnits:parseUnits("30").toString(),dealAmountUnits:parseUnits("100").toString()})});
+   const data=await res.json().catch(()=>({}));
+   if(!res.ok)throw new Error(data.error||"Issuer clawback failed. Try again.");
+   judge.clawbackHash=data.hash;judge.stage="clawed";judge.escrowBalance="70";
+   judge.status="Issuer clawed back 30. Escrow holds 70. Trying release...";saveJudge();renderJudge();
+  }
+  if(judge.stage==="clawed"){
+   judge.stage="refusing";saveJudge();renderJudge();
+   const out=await invoke(judge.escrow,"release",[addr(judge.sender.publicKey)],senderKp());
+   const o=out.value||{};
+   if(Number(o.code)!==1||unitsText(o.paid||0)!=="0"||unitsText(o.shortfall||0)!=="30")
+    throw new Error("Release did not refuse with shortfall 30 and paid 0.");
+   judge.refusedHash=out.hash;judge.stage="refused";judge.escrowBalance="70";
+   judge.status="Release refused. Shortfall 30. Paid 0. Sender curing 30...";saveJudge();renderJudge();
+  }
+  if(judge.stage==="refused"){
+   judge.stage="curing";saveJudge();renderJudge();
+   const out=await invoke(judge.escrow,"top_up",[StellarSdk.nativeToScVal(parseUnits("30"),{type:"i128"})],senderKp());
+   judge.cureHash=out.hash;judge.stage="cured";judge.escrowBalance="100";
+   judge.status="Cured 30. Escrow back to 100. Releasing to recipient...";saveJudge();renderJudge();
+  }
+  if(judge.stage==="cured"){
+   judge.stage="releasing";saveJudge();renderJudge();
+   const out=await invoke(judge.escrow,"release",[addr(judge.sender.publicKey)],senderKp());
+   const o=out.value||{};
+   if(Number(o.code)!==0||unitsText(o.paid||0)!=="100"||unitsText(o.shortfall||0)!=="0")
+    throw new Error("Final release did not pay the full 100.");
+   judge.releaseHash=out.hash;judge.stage="done";judge.escrowBalance="0";
+   judge.status="Recipient paid 100 MANAUSD. Escrow balance 0. Receipt confirmed on Stellar testnet.";
+   saveJudge();renderJudge();
+  }
+ }catch(e){
+  const resume={locking:"locking",clawing:"locked",refusing:"clawed",curing:"refused",releasing:"cured"}[judge.stage];
+  if(resume)judge.stage=resume;
+  judge.error=e.message||"Proof failed. Try again.";
+  judge.status=judge.error+" Continue the proof to retry this step.";
+  saveJudge();
+ }finally{
+  judgeBusy=false;renderJudge();await judgeBalances();
+ }
+}
+async function openFullApp(){
+ const btn=$("judge-full-app"),status=$("judge-full-status");
+ if(wallet&&wallet.publicKey&&(ownWalletExisted||wallet.funded)){showHome();return;}
+ btn.disabled=true;
+ try{
+  if(!wallet||!wallet.publicKey){
+   const kp=StellarSdk.Keypair.random();
+   wallet={publicKey:kp.publicKey(),secret:kp.secret(),balance:"1000",usdcBalance:"0",hasUsdcTrustline:true};
+   save();
+  }
+  status.textContent="Creating your own wallet in this browser and funding it...";
+  const funded=await fundWallet(StellarSdk.Keypair.fromSecret(wallet.secret),null,true);
+  wallet.fundingHash=funded.hash;wallet.poolHash=funded.poolHash;wallet.poolError=funded.poolError;
+  wallet.poolClaimed=!!(funded.poolHash||funded.poolAlready);wallet.funded=true;
+  if(funded.poolHash)wallet.usdcBalance="4";
+  save();status.textContent="";showHome();
+  if(funded.poolError)setUsdcStatus(funded.poolError);
+ }catch(e){
+  status.textContent=(e.message||"Own wallet creation failed.")+" Tap again to retry with the wallet saved in this browser.";
+ }finally{btn.disabled=false}
+}
+$("judge-run").addEventListener("click",runJudgeProof);
+$("judge-full-app").addEventListener("click",openFullApp);
+renderJudge();
+prepareJudge().catch(()=>{});

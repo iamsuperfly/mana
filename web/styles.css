@@ -251,3 +251,85 @@ img,input,select,button{max-width:100%}
 .referee-pick.active{background:#2a180c;border-color:#ef6200;color:#fff}
 .vote-line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #26262f}
 .sweep-panel{border:1px solid #34343f;border-radius:18px;padding:16px;margin-top:14px;background:#121218}
+
+/* Funded judge wallet first screen */
+.judge{position:relative;padding:22px 0 34px;min-height:100svh}
+.judge::before{content:"";position:absolute;inset:0 50% auto;height:520px;transform:translateX(-50%);width:min(1100px,140vw);background:radial-gradient(circle at 42% 8%,rgba(255,106,0,.24),rgba(120,45,0,.08) 42%,transparent 70%);filter:blur(8px);pointer-events:none}
+.judge>*{position:relative;z-index:1}
+.judge-top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #2a211a;padding-bottom:16px}
+.judge-top .side-brand{letter-spacing:.18em}
+.judge-hero{padding:38px 0 28px;max-width:900px}
+.judge-hero h1{font-size:clamp(42px,6vw,72px);line-height:1.02}
+.judge-hero p{color:#b7aa9b;font-size:clamp(17px,2vw,21px);margin:18px 0 0}
+.judge-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.9fr);gap:20px;align-items:stretch}
+.judge-card{background:linear-gradient(160deg,rgba(35,24,17,.96),rgba(18,15,14,.98));border:1px solid #3a2a1e;border-radius:26px;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.38)}
+.judge-card-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.judge-card h2{margin:0;font-size:23px}.judge-card h3{margin:0;font-size:19px}
+.live-pill,.ready-pill{border:1px solid #6b4a2a;color:#ffb26b;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.ready-pill{border-color:#28543a;color:#7ee2a8;background:rgba(20,70,42,.22)}
+.ready-pill.preparing{border-color:#6b4a2a;color:#ffb26b;background:transparent}
+.judge-steps{list-style:none;margin:0;padding:0;display:grid}
+.judge-steps li{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:16px;padding:17px 14px;border-radius:18px;color:#9d9184}
+.judge-steps li+li{border-top:1px solid rgba(255,255,255,.05)}
+.judge-steps li::before{content:"";position:absolute;left:37px;top:-18px;height:36px;border-left:2px dotted #5a4633}
+.judge-steps li:first-child::before{display:none}
+.jnum{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid #7a4a20;color:#ffb26b;font-weight:850;font-size:19px;background:#1d130c;z-index:1}
+.judge-steps strong{display:block;color:#d8cdbc;font-size:19px;line-height:1.25}
+.judge-steps small{display:block;color:#9d9184;margin-top:4px;line-height:1.4}
+.jbal{border:1px solid #3a332d;background:rgba(255,255,255,.025);border-radius:14px;padding:11px 14px;color:#cbbfa9;font-weight:700;white-space:nowrap}
+.jbal b{color:#fff}.jbal.danger{color:#ff9c8a;border-color:#7a3a30}.jbal.good{color:#7ee2a8;border-color:#28543a}
+.judge-steps li.active{background:linear-gradient(90deg,rgba(239,98,0,.16),rgba(239,98,0,.04));box-shadow:inset 0 0 0 1px rgba(239,98,0,.35)}
+.judge-steps li.active .jnum{background:#ef6200;color:#180a00;border-color:#ef6200;box-shadow:0 0 24px rgba(239,98,0,.45)}
+.judge-steps li.active strong{color:#fff}
+.judge-steps li.done{color:#cbbfa9}.judge-steps li.done .jnum{border-color:#2f7a4d;color:#7ee2a8;background:#0d2117}
+.judge-steps li.done strong{color:#fff7ea}
+.judge-steps li[data-jstep="refuse"].done{background:linear-gradient(90deg,rgba(160,45,30,.22),rgba(160,45,30,.05));box-shadow:inset 0 0 0 1px rgba(255,110,85,.28)}
+.judge-steps li[data-jstep="refuse"].done .jnum{background:#c93a26;border-color:#ff7a5c;color:#fff}
+.judge-run{width:100%;margin-top:20px;border-radius:18px}
+.judge-status{min-height:24px;color:#f2c894;line-height:1.5;margin:14px 0 0}
+.judge-note{color:#9d9184;line-height:1.5;margin:10px 0 0;text-align:center}
+.wallet-card{display:flex;flex-direction:column}
+.judge-asset{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:14px;border:1px solid #332b25;background:rgba(255,255,255,.025);border-radius:18px;padding:16px;margin-bottom:12px}
+.asset-mark{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:22px}
+.mana-mark{background:#5a2b08;color:#ff9a3d}.usdc-mark{background:#1d4e89;color:#fff}
+.judge-asset strong{display:block;color:#fff;font-size:18px}.judge-asset small{display:block;color:#9d9184;margin-top:3px}
+.judge-asset p{margin:0;text-align:right}.judge-asset p b{font-size:30px;color:#fff}
+.judge-address{display:flex;align-items:center;gap:10px;border-top:1px solid #2d2620;padding:13px 0;color:#9d9184}
+.judge-address span{flex:0 0 auto}.judge-address a{min-width:0}
+.judge-receipt{border:1px solid #332b25;border-radius:18px;padding:18px;margin-top:8px;background:rgba(0,0,0,.16)}
+.judge-receipt>p{display:flex;justify-content:space-between;gap:18px;border-top:1px solid #2d2620;padding:11px 0;margin:0;color:#b7aa9b}
+.judge-receipt>p strong{color:#fff7ea;text-align:right}
+.judge-hashes{border-top:1px solid #2d2620;margin-top:4px;padding-top:12px;display:grid;gap:10px}
+.judge-hashes p{margin:0;line-height:1.45;color:#b7aa9b;overflow-wrap:anywhere}
+.judge-hashes span{display:block;color:#9d9184;font-size:13px;margin-bottom:3px}
+.judge-hashes code{color:#ffb26b;font-size:12px}
+.full-app-bar{margin-top:20px;border:1px solid #3a2a1e;border-radius:24px;padding:20px;background:rgba(21,17,15,.92);display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.full-app-btn{font-size:17px;font-weight:750;padding:16px 22px;color:#fff7ea}
+.full-app-bar p{color:#b7aa9b;margin:0;line-height:1.5}
+.full-app-bar .judge-status{flex-basis:100%;margin:0}
+.full-app-bar .judge-status:empty{display:none}
+@media(max-width:900px){.judge-grid{grid-template-columns:1fr}.wallet-card{order:-1}.judge-hero{padding:30px 0 22px}}
+@media(max-width:640px){
+ .judge{padding:16px 0 28px}.judge-top .side-brand{font-size:20px}.judge-top .net{font-size:12px;padding:6px 10px}
+ .judge-hero h1{font-size:clamp(38px,11vw,54px)}.judge-card{padding:19px;border-radius:22px}
+ .judge-steps li{grid-template-columns:42px minmax(0,1fr);gap:13px;padding:15px 8px}.judge-steps li::before{left:28px}
+ .jnum{width:40px;height:40px}.jbal{grid-column:2;justify-self:start;padding:8px 11px}
+ .judge-steps strong{font-size:18px}.judge-asset{grid-template-columns:46px minmax(0,1fr) auto;padding:14px;gap:11px}
+ .asset-mark{width:42px;height:42px}.judge-asset p b{font-size:25px}
+ .judge-address{align-items:flex-start;flex-wrap:wrap}.full-app-bar{display:grid;gap:14px}.full-app-btn{width:100%}
+}
+.judge-grid{grid-template-areas:"proof wallet" "run wallet"}
+.proof-card{grid-area:proof;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.wallet-card{grid-area:wallet}
+.judge-run-wrap{grid-area:run;background:linear-gradient(160deg,rgba(35,24,17,.96),rgba(18,15,14,.98));border:1px solid #3a2a1e;border-top:0;border-radius:0 0 26px 26px;padding:0 24px 24px;margin-top:-20px}
+.judge-run-wrap .judge-run{margin-top:20px}
+@media(max-width:900px){
+ .judge-grid{display:flex;flex-direction:column}
+ .wallet-card{order:1}.judge-run-wrap{order:2;margin-top:0;border-top:1px solid #3a2a1e;border-radius:22px;padding:19px}
+ .proof-card{order:3;border-radius:22px}
+ .judge-run-wrap .judge-run{margin-top:0}
+}
+@media(max-width:900px){
+ .judge-address{display:none}
+ .wallet-card:not([data-stage="done"]) .judge-receipt{display:none}
+}

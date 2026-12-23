@@ -2,10 +2,48 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mana, Clawback Aware Escrow on Stellar</title>
 <meta name="description" content="Mana is an escrow for regulated Stellar assets that cannot release money the issuer already clawed back.">
-<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=22"></head>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=23"></head>
 <body>
 <main id="app">
-<section id="welcome" class="welcome">
+<section id="judge" class="judge">
+<header class="judge-top"><div class="side-brand"><img class="logo small" src="logo.svg" alt="Mana logo"><span>M A N A</span></div><span class="net">Stellar testnet</span></header>
+<div class="judge-hero"><h1>Escrow that cannot pay<br><span class="grad">clawed back money.</span></h1>
+<p>Funded test wallet ready. Try the failure first.</p></div>
+<div class="judge-grid">
+<article class="judge-card proof-card">
+<div class="judge-card-head"><h2>Clawback proof</h2><span class="live-pill">Live test flow</span></div>
+<ol class="judge-steps">
+<li data-jstep="lock"><span class="jnum">1</span><div><strong>Lock 100 MANAUSD</strong><small>Recipient accepts, sender deposits</small></div><span class="jbal">Escrow <b data-jbal="lock">100</b></span></li>
+<li data-jstep="claw"><span class="jnum">2</span><div><strong>Issuer claws back 30</strong><small>Issuer destroys 30 from escrow</small></div><span class="jbal">Escrow <b data-jbal="claw">70</b></span></li>
+<li data-jstep="refuse"><span class="jnum">3</span><div><strong>Release refused</strong><small>Shortfall 30. Paid 0.</small></div><span class="jbal danger">Refused</span></li>
+<li data-jstep="cure"><span class="jnum">4</span><div><strong>Cure 30</strong><small>Sender tops up exact shortfall</small></div><span class="jbal">Cure <b>+30</b></span></li>
+<li data-jstep="paid"><span class="jnum check">&#10003;</span><div><strong>Recipient paid 100</strong><small>Full agreed amount released</small></div><span class="jbal good">100 MANAUSD</span></li>
+</ol>
+</article>
+<div class="judge-run-wrap"><button id="judge-run" class="primary judge-run" type="button" disabled>Preparing funded wallet...</button>
+<p id="judge-status" class="judge-status" role="status">Preparing your funded test wallet on Stellar testnet...</p>
+<p class="judge-note">No wallet setup. Test money only. Every step is a real testnet transaction.</p></div>
+<aside class="judge-card wallet-card">
+<div class="judge-card-head"><h2>Funded test wallet</h2><span id="judge-ready" class="ready-pill">Preparing</span></div>
+<div class="judge-asset"><span class="asset-mark mana-mark">M</span><div><strong>MANAUSD</strong><small>Test asset</small></div><p><b id="judge-balance">...</b><small>MANAUSD</small></p></div>
+<div class="judge-asset"><span class="asset-mark usdc-mark">$</span><div><strong>USDC</strong><small>Test asset</small></div><p><b id="judge-usdc">...</b><small>test USDC</small></p></div>
+<div class="judge-address"><span>Sender address</span><a id="judge-sender" class="xlink mono" target="_blank" rel="noopener" href="#">Preparing...</a><button id="judge-copy" class="ghost copy-chip" type="button">Copy</button></div>
+<div class="judge-address"><span>Recipient address</span><a id="judge-recipient" class="xlink mono" target="_blank" rel="noopener" href="#">Preparing...</a></div>
+<div class="judge-receipt"><div class="judge-card-head"><h3>Receipt</h3><span id="judge-receipt-state" class="live-pill">After proof</span></div>
+<p><span>Clawed back</span><strong id="jr-claw">30</strong></p>
+<p><span>Shortfall</span><strong id="jr-shortfall">30</strong></p>
+<p><span>Cure top up</span><strong id="jr-cure">30</strong></p>
+<p><span>Paid recipient</span><strong id="jr-paid">100</strong></p>
+<p><span>Escrow balance</span><strong id="jr-escrow">0 MANAUSD</strong></p>
+<div id="judge-hashes" class="judge-hashes"><p class="muted">Proof hashes will show here as each transaction confirms.</p></div>
+</div>
+<p class="judge-note">Test money only. Fees covered.</p>
+</aside>
+</div>
+<div class="full-app-bar"><button id="judge-full-app" class="ghost full-app-btn" type="button">Open full app with my own wallet <span aria-hidden="true">&#8594;</span></button><p>Your wallet stays in this browser. Test the full escrow flow.</p><p id="judge-full-status" class="judge-status" role="status"></p></div>
+</section>
+
+<section id="welcome" class="welcome" hidden>
 <div class="hero-glow" aria-hidden="true"></div>
 <img class="logo" src="logo.svg" alt="Mana logo">
 <p class="brand">M a n a</p><p class="brand-sub">E S C R O W</p>
@@ -142,5 +180,5 @@
 </section>
 <div id="picker-backdrop" class="picker-backdrop" hidden></div>
 </main>
-<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=22"></script>
+<script src="vendor/stellar-sdk.min.js"></script><script src="app.js?v=23"></script>
 </body></html>

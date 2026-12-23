@@ -55,13 +55,15 @@ Watch the demo first: https://youtu.be/cUAiL6hg67I
 
 Then open the live app: https://mana-escrow.vercel.app
 
-1. Create test wallet. The wallet is funded with 1,000 MANAUSD and 4 test USDC while the pool lasts. No wallet connect and no account.
-2. Open New escrow. Create recipient wallet, or paste a recipient address. Pick MANAUSD for the clawback demo or USDC for a normal escrow, set the amount, cure window, dispute window, and timeout rule, then create the escrow.
-3. Open the deal. A recipient in the same browser switches to Recipient and accepts. A recipient on another phone opens Mana, sees the deal under Waiting for you, and accepts or rejects it there. No deal link.
-4. Switch to Sender and deposit. The deal locks and the escrow balance shows on the deal screen.
-5. Release for the normal path, or run the clawback demo on MANAUSD: simulate issuer clawback, try release and see the exact shortfall refusal with 0 paid, cure the shortfall, then release the full amount.
-6. For a dispute, open dispute on a locked deal, switch to Referee, vote a recipient share with two referees, and read the settlement receipt. A 60 second dispute window shows the silence timeout path.
-7. Check the receipt. Contract addresses and hashes on the deal screen open on Stellar testnet explorer, and the proof panel on the home screen links the recorded flows.
+1. The first screen prepares a funded test wallet for you: 1,000 MANAUSD and 4 test USDC while the pool lasts. No wallet connect and no account.
+2. Click Run clawback proof. It locks 100 MANAUSD, the issuer claws back 30, release refuses with shortfall 30 and paid 0, the sender cures 30, and the recipient is paid the full 100. Every step is a real Stellar testnet transaction and the receipt hashes open on the explorer.
+3. Click Open full app with my own wallet to test the full escrow flow. Your own wallet is created once and stays in this browser.
+4. In the full app, open New escrow. Create recipient wallet, or paste a recipient address. Pick MANAUSD for the clawback demo or USDC for a normal escrow, set the amount, cure window, dispute window, and timeout rule, then create the escrow.
+5. Open the deal. A recipient in the same browser switches to Recipient and accepts. A recipient on another phone opens Mana, sees the deal under Waiting for you, and accepts or rejects it there. No deal link.
+6. Switch to Sender and deposit. The deal locks and the escrow balance shows on the deal screen.
+7. Release for the normal path, or run the clawback demo on MANAUSD: simulate issuer clawback, try release and see the exact shortfall refusal with 0 paid, cure the shortfall, then release the full amount.
+8. For a dispute, open dispute on a locked deal, switch to Referee, vote a recipient share with two referees, and read the settlement receipt. A 60 second dispute window shows the silence timeout path.
+9. Check the receipt. Contract addresses and hashes on the deal screen open on Stellar testnet explorer, and the proof panel on the home screen links the recorded flows.
 
 ---
 

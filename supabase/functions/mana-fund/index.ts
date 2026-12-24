@@ -70,6 +70,7 @@ async function invokeAs(contractId:string,method:string,args:any[],signer:any){
 
 const JUDGE_POOL_TARGET=10;
 const JUDGE_POOL_LOW=6;
+const JUDGE_REFILL_BATCH=2;
 function serviceHeaders(){
  const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
  if(!url||!key)throw new Error("Judge pool is not configured");
@@ -89,22 +90,38 @@ async function judgeReadyCount(){
  const total=Number(range.split("/")[1]);
  return Number.isFinite(total)?total:0;
 }
-async function friendbotFund(publicKey:string){
+async function friendbotFund(server:any,publicKey:string){
  for(let attempt=0;attempt<3;attempt++){
+  if(await server.loadAccount(publicKey).catch(()=>null))return;
   const res=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(publicKey)).catch(()=>null);
   if(res&&res.ok)return;
+  if(await server.loadAccount(publicKey).catch(()=>null))return;
   await new Promise(r=>setTimeout(r,1500*(attempt+1)));
  }
  throw new Error("Friendbot funding failed");
 }
 async function addTrustlines(server:any,kp:any){
- const acct=await server.loadAccount(kp.publicKey());
- const tx=new StellarSdk.TransactionBuilder(acct,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
-  .addOperation(StellarSdk.Operation.changeTrust({asset:new StellarSdk.Asset("MANAUSD",ISSUER)}))
-  .addOperation(StellarSdk.Operation.changeTrust({asset:new StellarSdk.Asset("USDC",USDC_ISSUER)}))
-  .setTimeout(60).build();
+ let acct:any=null;
+ for(let attempt=0;attempt<3;attempt++){
+  acct=await server.loadAccount(kp.publicKey()).catch(()=>null);
+  if(acct)break;
+  await new Promise(r=>setTimeout(r,1000*(attempt+1)));
+ }
+ if(!acct)throw new Error("Account not found after Friendbot");
+ const hasMana=acct.balances.some((b:any)=>b.asset_code==="MANAUSD"&&b.asset_issuer===ISSUER);
+ const hasUsdc=acct.balances.some((b:any)=>b.asset_code==="USDC"&&b.asset_issuer===USDC_ISSUER);
+ if(hasMana&&hasUsdc)return;
+ const builder=new StellarSdk.TransactionBuilder(acct,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET});
+ if(!hasMana)builder.addOperation(StellarSdk.Operation.changeTrust({asset:new StellarSdk.Asset("MANAUSD",ISSUER)}));
+ if(!hasUsdc)builder.addOperation(StellarSdk.Operation.changeTrust({asset:new StellarSdk.Asset("USDC",USDC_ISSUER)}));
+ const tx=builder.setTimeout(60).build();
  tx.sign(kp);
  await server.submitTransaction(tx);
+}
+async function prepareJudgePair(server:any,pair:{sender:any,recipient:any}){
+ await Promise.all([friendbotFund(server,pair.sender.publicKey()),friendbotFund(server,pair.recipient.publicKey())]);
+ await Promise.all([addTrustlines(server,pair.sender),addTrustlines(server,pair.recipient)]);
+ return pair;
 }
 async function refillJudgePool(issuer:any){
  const leased=await poolRpc("claim_mana_judge_refill");
@@ -114,20 +131,27 @@ async function refillJudgePool(issuer:any){
   const need=Math.min(JUDGE_POOL_TARGET-ready,JUDGE_POOL_TARGET);
   if(need<=0)return {created:0,ready};
   const server=new StellarSdk.Horizon.Server("https://horizon-testnet.stellar.org");
-  const pairs=Array.from({length:need},()=>({sender:StellarSdk.Keypair.random(),recipient:StellarSdk.Keypair.random()}));
-  await Promise.all(pairs.flatMap(pair=>[friendbotFund(pair.sender.publicKey()),friendbotFund(pair.recipient.publicKey())]));
-  await Promise.all(pairs.flatMap(pair=>[addTrustlines(server,pair.sender),addTrustlines(server,pair.recipient)]));
+  const candidates=Array.from({length:need},()=>({sender:StellarSdk.Keypair.random(),recipient:StellarSdk.Keypair.random()}));
+  const readyPairs:{sender:any,recipient:any}[]=[];
+  for(let i=0;i<candidates.length;i+=JUDGE_REFILL_BATCH){
+   const batch=candidates.slice(i,i+JUDGE_REFILL_BATCH);
+   const settled=await Promise.allSettled(batch.map(pair=>prepareJudgePair(server,pair)));
+   for(const result of settled){
+    if(result.status==="fulfilled")readyPairs.push(result.value);
+   }
+  }
+  if(readyPairs.length===0)throw new Error("All judge pair preparations failed");
   const source=await server.loadAccount(ISSUER);
   const builder=new StellarSdk.TransactionBuilder(source,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET});
-  for(const pair of pairs)builder.addOperation(StellarSdk.Operation.payment({destination:pair.sender.publicKey(),asset:new StellarSdk.Asset("MANAUSD",ISSUER),amount:"1000"}));
+  for(const pair of readyPairs)builder.addOperation(StellarSdk.Operation.payment({destination:pair.sender.publicKey(),asset:new StellarSdk.Asset("MANAUSD",ISSUER),amount:"1000"}));
   const tx=builder.setTimeout(60).build();
   tx.sign(issuer);
   await server.submitTransaction(tx);
   const {url,headers}=serviceHeaders();
-  const rows=pairs.map(pair=>({sender_public:pair.sender.publicKey(),sender_secret:pair.sender.secret(),recipient_public:pair.recipient.publicKey(),recipient_secret:pair.recipient.secret()}));
+  const rows=readyPairs.map(pair=>({sender_public:pair.sender.publicKey(),sender_secret:pair.sender.secret(),recipient_public:pair.recipient.publicKey(),recipient_secret:pair.recipient.secret()}));
   const res=await fetch(url+"/rest/v1/mana_judge_pool",{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify(rows)});
   if(!res.ok)throw new Error("Judge pool insert failed");
-  return {created:need,ready:ready+need};
+  return {created:readyPairs.length,failed:need-readyPairs.length,ready:ready+readyPairs.length};
  }finally{
   await poolRpc("release_mana_judge_refill").catch(()=>null);
  }

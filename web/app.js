@@ -885,7 +885,7 @@ async function claimJudgePair(){
    senderFunded:true,recipientReady:true,escrowBalance:"0",
    senderBalance:data.senderBalance||"1000",senderUsdc:data.senderUsdc||"0",recipientBalance:"0",
    status:"Funded test wallet ready. Run the clawback proof."};
-  saveJudge();renderJudge();
+  saveJudge();
   return true;
  }catch{return false}finally{clearTimeout(timer)}
 }
@@ -895,7 +895,7 @@ async function prepareJudge(){
   judgeBusy=true;renderJudge();
   const claimed=await claimJudgePair();
   judgeBusy=false;
-  if(claimed){judgeBalances();return}
+  if(claimed){renderJudge();judgeBalances();return}
  }
  if(!judge||!judge.sender||!judge.recipient){
   const senderKp=StellarSdk.Keypair.random(),recipientKp=StellarSdk.Keypair.random();
@@ -942,7 +942,7 @@ async function ensureJudgeSenderBalance(){
  await judgeBalances();
  if(Number(judge.senderBalance||0)>=130)return;
  judge.status="Funding a fresh test wallet for the next proof...";renderJudge();
- if(await claimJudgePair()){judgeBalances();return}
+ if(await claimJudgePair()){renderJudge();judgeBalances();return}
  const kp=StellarSdk.Keypair.random();
  judge.sender={publicKey:kp.publicKey(),secret:kp.secret()};
  judge.senderFunded=false;saveJudge();

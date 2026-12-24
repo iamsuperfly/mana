@@ -7,6 +7,9 @@
 // Supabase secrets as MANA_REFEREE1_SECRET and so on. Pool action
 // sends exactly 4 test USDC once per main wallet address from the
 // prefunded pool, pool secret in Supabase as MANA_POOL_SECRET.
+// Judge pool action hands one pre-funded sender and recipient pair
+// from a server side pool so the first screen is ready at once.
+// Pool secrets live only in the database table, service role only.
 // Testnet only.
 import * as StellarSdk from "npm:@stellar/stellar-sdk@17.5.0";
 const ISSUER="GDSAAANA337M2MZ6OGBJHZAACWQHK7ZVPTJH5RZGIZ2NKLNBCGVLLRSO";
@@ -64,6 +67,71 @@ async function invokeAs(contractId:string,method:string,args:any[],signer:any){
  if(got.status!=="SUCCESS")throw new Error("Transaction failed: "+got.status);
  return {hash:sent.hash,value:got.returnValue?StellarSdk.scValToNative(got.returnValue):null};
 }
+
+const JUDGE_POOL_TARGET=10;
+const JUDGE_POOL_LOW=6;
+function serviceHeaders(){
+ const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+ if(!url||!key)throw new Error("Judge pool is not configured");
+ return {url,key,headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"}};
+}
+async function poolRpc(name:string){
+ const {url,headers}=serviceHeaders();
+ const res=await fetch(url+"/rest/v1/rpc/"+name,{method:"POST",headers,body:"{}"});
+ if(!res.ok)throw new Error("Judge pool request failed");
+ return await res.json().catch(()=>null);
+}
+async function judgeReadyCount(){
+ const {url,headers}=serviceHeaders();
+ const res=await fetch(url+"/rest/v1/mana_judge_pool?select=id&status=eq.ready&limit=1",{headers:{...headers,Prefer:"count=exact"}});
+ if(!res.ok)throw new Error("Judge pool count failed "+res.status+" "+(await res.text()).slice(0,200));
+ const range=res.headers.get("content-range")||"";
+ const total=Number(range.split("/")[1]);
+ return Number.isFinite(total)?total:0;
+}
+async function friendbotFund(publicKey:string){
+ for(let attempt=0;attempt<3;attempt++){
+  const res=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(publicKey)).catch(()=>null);
+  if(res&&res.ok)return;
+  await new Promise(r=>setTimeout(r,1500*(attempt+1)));
+ }
+ throw new Error("Friendbot funding failed");
+}
+async function addTrustlines(server:any,kp:any){
+ const acct=await server.loadAccount(kp.publicKey());
+ const tx=new StellarSdk.TransactionBuilder(acct,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
+  .addOperation(StellarSdk.Operation.changeTrust({asset:new StellarSdk.Asset("MANAUSD",ISSUER)}))
+  .addOperation(StellarSdk.Operation.changeTrust({asset:new StellarSdk.Asset("USDC",USDC_ISSUER)}))
+  .setTimeout(60).build();
+ tx.sign(kp);
+ await server.submitTransaction(tx);
+}
+async function refillJudgePool(issuer:any){
+ const leased=await poolRpc("claim_mana_judge_refill");
+ if(leased!==true)return {created:0,skipped:true};
+ try{
+  const ready=await judgeReadyCount();
+  const need=Math.min(JUDGE_POOL_TARGET-ready,JUDGE_POOL_TARGET);
+  if(need<=0)return {created:0,ready};
+  const server=new StellarSdk.Horizon.Server("https://horizon-testnet.stellar.org");
+  const pairs=Array.from({length:need},()=>({sender:StellarSdk.Keypair.random(),recipient:StellarSdk.Keypair.random()}));
+  await Promise.all(pairs.flatMap(pair=>[friendbotFund(pair.sender.publicKey()),friendbotFund(pair.recipient.publicKey())]));
+  await Promise.all(pairs.flatMap(pair=>[addTrustlines(server,pair.sender),addTrustlines(server,pair.recipient)]));
+  const source=await server.loadAccount(ISSUER);
+  const builder=new StellarSdk.TransactionBuilder(source,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET});
+  for(const pair of pairs)builder.addOperation(StellarSdk.Operation.payment({destination:pair.sender.publicKey(),asset:new StellarSdk.Asset("MANAUSD",ISSUER),amount:"1000"}));
+  const tx=builder.setTimeout(60).build();
+  tx.sign(issuer);
+  await server.submitTransaction(tx);
+  const {url,headers}=serviceHeaders();
+  const rows=pairs.map(pair=>({sender_public:pair.sender.publicKey(),sender_secret:pair.sender.secret(),recipient_public:pair.recipient.publicKey(),recipient_secret:pair.recipient.secret()}));
+  const res=await fetch(url+"/rest/v1/mana_judge_pool",{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify(rows)});
+  if(!res.ok)throw new Error("Judge pool insert failed");
+  return {created:need,ready:ready+need};
+ }finally{
+  await poolRpc("release_mana_judge_refill").catch(()=>null);
+ }
+}
 Deno.serve(async(req)=>{
  if(req.method==="OPTIONS")return new Response(null,{headers:cors});
  if(req.method!=="POST")return json({error:"POST only"},405);
@@ -73,6 +141,32 @@ Deno.serve(async(req)=>{
   if(!secret)return json({error:"Funding is not configured"},500);
   const issuer=StellarSdk.Keypair.fromSecret(secret);
   if(issuer.publicKey()!==ISSUER)return json({error:"Funding is not configured"},500);
+
+  if(body.action==="judge-claim"){
+   const rows=await poolRpc("claim_mana_judge_pair");
+   const row=Array.isArray(rows)?rows[0]:null;
+   if(!row||!row.sender_public){
+    const refill=refillJudgePool(issuer).catch(e=>console.error("judge refill failed",e));
+    // @ts-ignore EdgeRuntime is provided by Supabase
+    if(typeof EdgeRuntime!=="undefined")EdgeRuntime.waitUntil(refill);
+    return json({error:"Judge pool is refilling"},503);
+   }
+   if(Number(row.ready_left)<JUDGE_POOL_LOW){
+    const refill=refillJudgePool(issuer).catch(e=>console.error("judge refill failed",e));
+    // @ts-ignore EdgeRuntime is provided by Supabase
+    if(typeof EdgeRuntime!=="undefined")EdgeRuntime.waitUntil(refill);
+   }
+   return json({ok:true,
+    sender:{publicKey:row.sender_public,secret:row.sender_secret},
+    recipient:{publicKey:row.recipient_public,secret:row.recipient_secret},
+    senderBalance:"1000",senderUsdc:"0"});
+  }
+  if(body.action==="judge-refill"){
+   try{
+    const out=await refillJudgePool(issuer);
+    return json({ok:true,...out,ready:await judgeReadyCount()});
+   }catch(e){return json({error:"Judge refill failed: "+(e&&e.message?e.message:String(e))},500)}
+  }
   if(body.action==="pool-claim"){
    const {address}=body;
    if(!address||!/^G[A-Z2-7]{55}$/.test(address)||address===POOL)return json({error:"Valid Stellar address needed"},400);

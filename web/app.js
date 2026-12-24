@@ -873,8 +873,30 @@ async function judgeBalances(){
 async function prepareJudgeRecipient(kp){
  await ensureAccountAndTrustlines(kp,null);
 }
+
+async function claimJudgePair(){
+ const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),6000);
+ try{
+  const res=await fetch(FUND_URL,{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({action:"judge-claim"}),signal:ctrl.signal});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||!data.sender||!data.recipient)return false;
+  judge={stage:"ready",sender:data.sender,recipient:data.recipient,
+   senderFunded:true,recipientReady:true,escrowBalance:"0",
+   senderBalance:data.senderBalance||"1000",senderUsdc:data.senderUsdc||"0",recipientBalance:"0",
+   status:"Funded test wallet ready. Run the clawback proof."};
+  saveJudge();renderJudge();
+  return true;
+ }catch{return false}finally{clearTimeout(timer)}
+}
 async function prepareJudge(){
  if(judgeBusy)return;
+ if((!judge||!judge.senderFunded||!judge.recipientReady)&&(!judge||!judge.escrow)&&(!judge||!judge.createHash)){
+  judgeBusy=true;renderJudge();
+  const claimed=await claimJudgePair();
+  judgeBusy=false;
+  if(claimed){judgeBalances();return}
+ }
  if(!judge||!judge.sender||!judge.recipient){
   const senderKp=StellarSdk.Keypair.random(),recipientKp=StellarSdk.Keypair.random();
   judge={stage:"preparing",sender:{publicKey:senderKp.publicKey(),secret:senderKp.secret()},
@@ -920,6 +942,7 @@ async function ensureJudgeSenderBalance(){
  await judgeBalances();
  if(Number(judge.senderBalance||0)>=130)return;
  judge.status="Funding a fresh test wallet for the next proof...";renderJudge();
+ if(await claimJudgePair()){judgeBalances();return}
  const kp=StellarSdk.Keypair.random();
  judge.sender={publicKey:kp.publicKey(),secret:kp.secret()};
  judge.senderFunded=false;saveJudge();

@@ -10,12 +10,40 @@
 
 Built for **Stellar Hacks: Full Orbit**
 
-### [Live app](https://mana-escrow.vercel.app) · [Demo video](https://youtu.be/cUAiL6hg67I) · [GitHub](https://github.com/iamsuperfly/mana) · [Testnet proof](TESTNET.md) · [SDK](sdk/README.md) · [Contracts](contracts)
+### [Live app](https://mana-escrow.vercel.app) · [Demo video](https://youtu.be/gbFzRHogsHY) · [GitHub](https://github.com/iamsuperfly/mana) · [Testnet proof](TESTNET.md) · [SDK](sdk/README.md) · [Contracts](contracts)
+
+---
+
+## One minute judge check
+
+Open the live app and click one button. The proof column is the recorded demo run on Stellar testnet. Your run makes fresh hashes on the receipt.
+
+| Try this | What happens | Proof |
+|---|---|---|
+| Open [live app](https://mana-escrow.vercel.app) | Pre-funded test wallet claims in seconds with 1,000 MANAUSD. No wallet connect, no account. | [Live app](https://mana-escrow.vercel.app) |
+| Click **Run clawback proof** | Escrow is created, recipient accepts, sender locks 100 MANAUSD. | [Creation](https://stellar.expert/explorer/testnet/tx/40851945649227ee7aae34a93f9290df685b5234aae2e72f1ac13d1ca2055720) · [Accept](https://stellar.expert/explorer/testnet/tx/fc4204e0c7bed63c340d714f2eac5548ad36d839f478eea0401b67577d9a74eb) · [Deposit](https://stellar.expert/explorer/testnet/tx/37bf47f2c301d3c31435fa3003036e75b7d493dc9b2fd848b545ee644d4ceb8d) |
+| Watch the issuer step | Issuer claws back 30 MANAUSD. Escrow now holds 70. | [Clawback](https://stellar.expert/explorer/testnet/tx/c782d4f2835c03d1332707ed3fc4cf9eb898c13e51a824d8b0d898cb565a8340) |
+| Watch the release attempt | Release refuses. Shortfall 30, paid 0. | [Release refused](https://stellar.expert/explorer/testnet/tx/be5b798bfe121fde79baad2677697e63bd3f92a99470b860d3c28d416a0ef420) |
+| Watch cure and release | Sender tops up 30. Recipient is paid the full 100. Escrow ends 0. | [Cure](https://stellar.expert/explorer/testnet/tx/3ccdac2a8d2700a4be91a61c2fec8fa3df95c117b81384734ccb350900826056) · [Release paid](https://stellar.expert/explorer/testnet/tx/763809a315399c717b046fafe06869d11339967d4e11e25b77c248b8996f6cf8) |
+| Click **Open full app with my own wallet** | Your own browser wallet is funded with 1,000 MANAUSD and 4 test USDC while the pool lasts. Test every deal flow there. | [Judge path](#judge-path) |
+
+**Factory contract address**, Stellar testnet: [StellarExpert](https://stellar.expert/explorer/testnet/contract/CBCOBOIH32P36NCFLUQFC2DMBDQ7L7S4K4PWRRB32VT7JPWAIKJNACYP)
+`CBCOBOIH32P36NCFLUQFC2DMBDQ7L7S4K4PWRRB32VT7JPWAIKJNACYP`
+
+**Arbiter contract address**, Stellar testnet: [StellarExpert](https://stellar.expert/explorer/testnet/contract/CBHSYXVNLTMHYFRKG4Z3E2D7PDL4E5VOTMYZGFTTA2RF6SIJPWFEUFCV)
+`CBHSYXVNLTMHYFRKG4Z3E2D7PDL4E5VOTMYZGFTTA2RF6SIJPWFEUFCV`
+
+**Receptionist contract address**, Stellar testnet: [StellarExpert](https://stellar.expert/explorer/testnet/contract/CCGDWBXCOPLR5TEVSQWIDBINCNHX4QUS2ISOUHBPB2LWQLXUY5IKPLAG)
+`CCGDWBXCOPLR5TEVSQWIDBINCNHX4QUS2ISOUHBPB2LWQLXUY5IKPLAG`
+
+**Example deal escrow contract address**, one escrow contract per deal created through the factory: [StellarExpert](https://stellar.expert/explorer/testnet/contract/CDEOONPBACXIMV4LBPW2JOY2UCN7KWSXDXK2MAOF4NSIVV5MIWZHQK3P)
+`CDEOONPBACXIMV4LBPW2JOY2UCN7KWSXDXK2MAOF4NSIVV5MIWZHQK3P`
 
 ---
 
 ## Table of contents
 
+- [One minute judge check](#one-minute-judge-check)
 - [Overview](#overview)
 - [Judge path](#judge-path)
 - [How a deal works](#how-a-deal-works)
@@ -51,11 +79,11 @@ The clawback and cure path applies to clawback enabled assets. MANAUSD is our te
 
 ## Judge path
 
-Watch the demo first: https://youtu.be/cUAiL6hg67I
+Watch the demo first: https://youtu.be/gbFzRHogsHY
 
 Then open the live app: https://mana-escrow.vercel.app
 
-1. The first screen prepares a funded test wallet with 1,000 MANAUSD for the clawback proof. No wallet connect and no account.
+1. The first screen claims a pre-funded test wallet with 1,000 MANAUSD for the clawback proof, ready in seconds. No wallet connect and no account. Each browser gets its own sender and recipient pair from the pool.
 2. Click Run clawback proof. It locks 100 MANAUSD, the issuer claws back 30, release refuses with shortfall 30 and paid 0, the sender cures 30, and the recipient is paid the full 100. Every step is a real Stellar testnet transaction and the receipt hashes open on the explorer.
 3. Click Open full app with my own wallet to test the full escrow flow. Your own wallet is created once, stays in this browser, and is funded with 1,000 MANAUSD and 4 test USDC while the pool lasts.
 4. In the full app, open New escrow. Create recipient wallet, or paste a recipient address. Pick MANAUSD for the clawback demo or USDC for a normal escrow, set the amount, cure window, dispute window, and timeout rule, then create the escrow.
